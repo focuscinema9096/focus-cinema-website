@@ -63,6 +63,18 @@
 .marq-track{display:flex;width:max-content;animation:marq 50s linear infinite}
 .marq-track:hover{animation-play-state:paused}
 .marq-track span{font-family:'Outfit',sans-serif;font-weight:600;font-size:16px;letter-spacing:.08em;text-transform:uppercase;color:#F1ECE6;padding:0 28px;white-space:nowrap}
+.ds-box{position:relative;background:#0D0C0B;color:#F1ECE6;border-radius:28px;overflow:hidden;border:1px solid rgba(255,255,255,.12);box-shadow:0 36px 80px -28px rgba(20,18,16,.65)}
+.ds-code-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:.22;mask-image:radial-gradient(ellipse at 70% 50%,#000 35%,transparent 85%);-webkit-mask-image:radial-gradient(ellipse at 70% 50%,#000 35%,transparent 85%)}
+.ds-code-scroll{font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.75;color:#8E8880;white-space:pre;padding:24px;animation:codeScroll 28s linear infinite}
+.ds-code-scroll .kw{color:#FF5A4D}
+.ds-code-scroll .fn{color:#66D9EF}
+.ds-code-scroll .str{color:#A6E22E}
+.ds-code-scroll .num{color:#AE81FF}
+.ds-grid-bg{position:absolute;inset:0;opacity:.08;background-image:linear-gradient(rgba(255,255,255,.25) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.25) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+.ds-card{background:rgba(24,22,20,.88);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:24px;backdrop-filter:blur(8px);transition:border-color .25s ease,transform .25s ease}
+.ds-card:hover{border-color:#FF5A4D;transform:translateY(-3px)}
+@keyframes codeScroll{0%{transform:translateY(0)}100%{transform:translateY(-50%)}}
+@media(prefers-reduced-motion:reduce){.ds-code-scroll{animation:none!important}}
 .marq-track i{display:block;flex:none;width:7px;height:7px;background:#E10600;transform:rotate(45deg);align-self:center}
 @keyframes gridmove{to{background-position:64px 64px,64px 64px}}
 @keyframes scan{to{top:100%}}
@@ -185,8 +197,9 @@ html{scroll-behavior:smooth}
 <svg width="30" height="30" viewBox="0 0 28 28" fill="none" stroke="#141210" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="M3 9V3h6M19 3h6v6M25 19v6h-6M9 25H3v-6"></path><circle cx="14" cy="14" r="3.2" fill="#D90000" stroke="none"></circle></svg>
 <span>Foc<span style="color:#D90000">us</span> Cinema</span>
 </a>
-<nav class="nav" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 32px;font-size:15px;font-weight:500;color:#55504A">
+<nav class="nav" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;font-size:15px;font-weight:500;color:#55504A">
 <a href="portfolio.html" style="padding:12px 0">Portfolio</a>
+<a href="digital-solution.html" style="padding:12px 0;color:#141210;font-weight:600;display:inline-flex;align-items:center;gap:6px"><span style="width:7px;height:7px;border-radius:50%;background:#D90000" aria-hidden="true"></span>Digital Solution</a>
 <a href="#services" style="padding:12px 0">Services</a>
 <a href="packages.html" style="padding:12px 0">Packages</a>
 <a href="#process" style="padding:12px 0">Process</a>
@@ -210,6 +223,7 @@ html{scroll-behavior:smooth}
 <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:36px">
 <a href="#contact" style="display:inline-flex;align-items:center;gap:12px;min-height:56px;padding:0 32px;background:#D90000;color:#FFFFFF;border-radius:999px;font-weight:600;font-size:17px">Book a call
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+<a href="digital-solution.html" style="display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:0 28px;background:#141210;color:#F1ECE6;border-radius:999px;font-weight:600;font-size:17px"><span style="font-family:'JetBrains Mono',monospace;font-size:13px;color:#FF5A4D">&lt;/&gt;</span>Focus Digital Solution</a>
 <a href="https://wa.me/919096012144" style="display:inline-flex;align-items:center;min-height:56px;padding:0 28px;border:2px solid #141210;color:#141210;border-radius:999px;font-weight:600;font-size:17px">Chat on WhatsApp</a>
 </div>
 </div>
@@ -334,6 +348,86 @@ Watch on YouTube</a>
 </div>
 </section>
 
+<!-- FOCUS DIGITAL SOLUTION -->
+<section id="digital-solution" aria-label="Focus Digital Solution" style="max-width:1280px;margin:0 auto;padding:0 32px 120px">
+<div class="ds-box">
+<div class="ds-grid-bg" aria-hidden="true"></div>
+<div class="ds-code-bg" aria-hidden="true">
+<div class="ds-code-scroll"><span class="kw">import</span> { <span class="fn">TowerViewer3D</span>, <span class="fn">UnitInventory</span>, <span class="fn">SiteVisitCRM</span> } <span class="kw">from</span> <span class="str">'@focus-digital/real-estate'</span>;
+<span class="kw">export const</span> <span class="fn">FocusDigitalSolution</span> = ({ client, projectType }) =&gt; {
+  <span class="kw">const</span> stack = [<span class="str">'Custom Web Apps'</span>, <span class="str">'Real Estate 3D Showcase'</span>, <span class="str">'SaaS Dashboards'</span>];
+  <span class="kw">const</span> templates = { websites: <span class="num">15</span>, softwareDesigns: <span class="num">15</span>, frameRate: <span class="str">'60fps'</span> };
+  <span class="kw">return</span> &lt;<span class="fn">TowerViewer3D</span> tower=<span class="str">"A"</span> floors={<span class="num">42</span>} status=<span class="str">"LIVE_SYNC"</span> theme=<span class="str">"obsidian"</span> /&gt;;
+};
+<span class="kw">async function</span> <span class="fn">deployClientBuild</span>(repo: <span class="fn">string</span>) {
+  <span class="kw">await</span> <span class="fn">optimizeAssets</span>({ webp: <span class="num">true</span>, avif: <span class="num">true</span>, lighthouseScore: <span class="num">99</span> });
+  <span class="kw">return</span> { status: <span class="str">'PRODUCTION_READY'</span>, seo: <span class="str">'INDEXED'</span> };
+}
+<span class="kw">import</span> { <span class="fn">TowerViewer3D</span>, <span class="fn">UnitInventory</span>, <span class="fn">SiteVisitCRM</span> } <span class="kw">from</span> <span class="str">'@focus-digital/real-estate'</span>;
+<span class="kw">export const</span> <span class="fn">FocusDigitalSolution</span> = ({ client, projectType }) =&gt; {
+  <span class="kw">const</span> stack = [<span class="str">'Custom Web Apps'</span>, <span class="str">'Real Estate 3D Showcase'</span>, <span class="str">'SaaS Dashboards'</span>];
+  <span class="kw">const</span> templates = { websites: <span class="num">15</span>, softwareDesigns: <span class="num">15</span>, frameRate: <span class="str">'60fps'</span> };
+  <span class="kw">return</span> &lt;<span class="fn">TowerViewer3D</span> tower=<span class="str">"A"</span> floors={<span class="num">42</span>} status=<span class="str">"LIVE_SYNC"</span> theme=<span class="str">"obsidian"</span> /&gt;;
+};
+<span class="kw">async function</span> <span class="fn">deployClientBuild</span>(repo: <span class="fn">string</span>) {
+  <span class="kw">await</span> <span class="fn">optimizeAssets</span>({ webp: <span class="num">true</span>, avif: <span class="num">true</span>, lighthouseScore: <span class="num">99</span> });
+  <span class="kw">return</span> { status: <span class="str">'PRODUCTION_READY'</span>, seo: <span class="str">'INDEXED'</span> };
+}</div>
+</div>
+
+<div style="position:relative;z-index:2;padding:clamp(28px,5vw,64px)">
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-bottom:24px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:36px">
+<div style="display:flex;align-items:center;gap:10px;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#B7B0A7">
+<span style="width:10px;height:10px;border-radius:50%;background:#FF5A4D;display:inline-block"></span>
+<span style="width:10px;height:10px;border-radius:50%;background:#FFB400;display:inline-block"></span>
+<span style="width:10px;height:10px;border-radius:50%;background:#2ECC71;display:inline-block"></span>
+<span style="margin-left:8px;color:#F1ECE6">focus-digital-solution.tsx</span>
+</div>
+<div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#2ECC71;display:flex;align-items:center;gap:8px">
+<span style="width:8px;height:8px;border-radius:50%;background:#2ECC71"></span>WEB &amp; SOFTWARE DIVISION
+</div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:40px;align-items:center">
+<div>
+<div style="font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:0.08em;text-transform:uppercase;color:#FF5A4D;margin-bottom:14px">Focus Digital Solution</div>
+<h2 style="margin:0;font-family:'Outfit',sans-serif;font-weight:800;font-size:clamp(34px,4.8vw,58px);line-height:1.02;letter-spacing:-0.03em;text-wrap:balance">Websites &amp; custom <span style="color:#FF5A4D">software</span> built for brands.</h2>
+<p style="margin:20px 0 0;color:#B7B0A7;font-size:17px;line-height:1.55;max-width:520px">Beyond cinema, Focus Digital Solution designs and engineers high-converting websites, interactive <strong style="color:#F1ECE6">Real Estate Project Showcase Software</strong>, client portals, and custom business systems.</p>
+<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:32px">
+<a href="digital-solution.html" style="display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:0 28px;background:#D90000;color:#FFFFFF;border-radius:999px;font-weight:600;font-size:16px">Explore Focus Digital Solution
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+<a href="digital-solution.html#software" style="display:inline-flex;align-items:center;min-height:54px;padding:0 24px;border:1.5px solid rgba(255,255,255,.35);color:#F1ECE6;border-radius:999px;font-weight:600;font-size:15px">Real Estate Software Demos</a>
+</div>
+</div>
+
+<div style="display:grid;gap:16px">
+<a href="digital-solution.html#websites" class="ds-card" style="display:block">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px">
+<span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#FF5A4D;letter-spacing:.08em">01 / WEBSITE DEVELOPMENT</span>
+<span style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(255,90,77,.15);color:#FF5A4D">15 TEMPLATES</span>
+</div>
+<div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:24px;letter-spacing:-0.01em;margin-bottom:6px">15 Website Design Templates</div>
+<p style="margin:0;color:#B7B0A7;font-size:14.5px;line-height:1.5">Real Estate, Hospitality, Architecture, Spa, Fine Dining, E-Commerce, Healthcare &amp; SaaS — with interactive desktop &amp; mobile previews.</p>
+</a>
+
+<a href="digital-solution.html#software" class="ds-card" style="display:block">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px">
+<span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#66D9EF;letter-spacing:.08em">02 / SOFTWARE &amp; REAL ESTATE SHOWCASE</span>
+<span style="font-family:'JetBrains Mono',monospace;font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(102,217,239,.15);color:#66D9EF">15 DESIGNS</span>
+</div>
+<div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:24px;letter-spacing:-0.01em;margin-bottom:6px">15 Software &amp; Real Estate Showcase Templates</div>
+<p style="margin:0;color:#B7B0A7;font-size:14.5px;line-height:1.5">Interactive 3D Tower Explorers, Township Masterplans, Sales Lounge Touch Kiosks, Unit Inventory Matrices, Broker Portals &amp; CRMs.</p>
+<div style="margin-top:14px;padding:10px 14px;border-radius:10px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.08);font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#A6E22E;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px">
+<span>TOWER A · FLOOR 14 · 3BHK LUXE</span>
+<span>STATUS: AVAILABLE [12 UNITS]</span>
+</div>
+</a>
+</div>
+</div>
+</div>
+</div>
+</section>
+
 <!-- PROCESS -->
 <section id="process" style="background:#141210;color:#F1ECE6">
 <div style="max-width:1280px;margin:0 auto;padding:112px 32px">
@@ -400,18 +494,6 @@ Watch on YouTube</a>
 
 </div>
 </div>
-
-<div class="fc-frame" id="fc-frame" aria-hidden="true">
-  <svg viewBox="0 0 44 44" focusable="false">
-    <path class="fc-tl" d="M3 15V3h12"></path>
-    <path class="fc-tr" d="M29 3h12v12"></path>
-    <path class="fc-br" d="M41 29v12H29"></path>
-    <path class="fc-bl" d="M15 41H3V29"></path>
-  </svg>
-</div>
-<div class="fc-dot" id="fc-dot" aria-hidden="true"></div>
-
-<script src="/assets/cursor.js" defer></script>
 
 <script>
 (function(){

@@ -33,3 +33,6 @@ services:
       - type: rewrite
         source: /packages
         destination: /packages.html
+      - type: rewrite
+        source: /digital-solution
+        destination: /digital-solution.html

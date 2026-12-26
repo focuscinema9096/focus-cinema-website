@@ -73,74 +73,6 @@ a {
   outline-offset: 3px;
 }
 
-/* Custom Cinema Viewfinder Cursor */
-html.fc-cursor-on, html.fc-cursor-on * {
-  cursor: none !important;
-}
-
-.fc-frame, .fc-dot {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 2147483647;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity .25s ease;
-  will-change: transform;
-}
-html.fc-visible .fc-frame, html.fc-visible .fc-dot {
-  opacity: 1;
-}
-
-.fc-frame {
-  width: 44px;
-  height: 44px;
-  margin: -22px 0 0 -22px;
-  mix-blend-mode: difference;
-}
-.fc-frame svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  transition: transform .22s cubic-bezier(.2,.8,.2,1);
-}
-.fc-frame path {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 3.2;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
-  transition: transform .22s cubic-bezier(.2,.8,.2,1);
-}
-
-.fc-dot {
-  width: 12px;
-  height: 12px;
-  margin: -6px 0 0 -6px;
-  border-radius: 50%;
-  background: #D90000;
-  box-shadow: 0 0 0 2px rgba(255,255,255,.92), 0 0 0 3px rgba(20,18,16,.25);
-  transition: scale .2s ease, opacity .25s ease;
-}
-
-html.fc-link .fc-tl { transform: translate(5px, 5px); }
-html.fc-link .fc-tr { transform: translate(-5px, 5px); }
-html.fc-link .fc-br { transform: translate(-5px, -5px); }
-html.fc-link .fc-bl { transform: translate(5px, -5px); }
-html.fc-link .fc-dot { animation: fc-pulse 1s ease-in-out infinite; }
-@keyframes fc-pulse { 0%,100% { scale: 1.25; } 50% { scale: 1.75; } }
-
-html.fc-down .fc-tl { transform: translate(9px, 9px); }
-html.fc-down .fc-tr { transform: translate(-9px, 9px); }
-html.fc-down .fc-br { transform: translate(-9px, -9px); }
-html.fc-down .fc-bl { transform: translate(9px, -9px); }
-html.fc-down .fc-dot { animation: none; scale: .7; }
-
-@media (pointer: coarse), (hover: none) {
-  .fc-frame, .fc-dot { display: none !important; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001s !important;
@@ -151,7 +83,4 @@ html.fc-down .fc-dot { animation: none; scale: .7; }
   .bg *, .focus, .float, .vf, .marq-track, .bg-grid, .bg-scan, .floor, .beam, .wheel, .roll {
     animation: none !important;
   }
-  .fc-frame, .fc-dot { display: none !important; }
-  html.fc-link .fc-dot { animation: none; scale: 1.4; }
-  .fc-frame path { transition: none; }
 }
