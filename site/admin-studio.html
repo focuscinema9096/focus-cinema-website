@@ -11,7 +11,7 @@
 <link rel="preload" href="/assets/fonts/jetbrainsmono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
 <style>
-.cp-wrap{max-width:1380px;margin:0 auto;padding:28px 28px 80px}
+.cp-wrap{max-width:1420px;margin:0 auto;padding:28px 28px 80px}
 .cp-gate{max-width:420px;margin:10vh auto;padding:32px;border-radius:28px;background:rgba(255,255,255,.72);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.8);box-shadow:0 30px 70px -24px rgba(20,18,16,.3)}
 .cp-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding-bottom:20px;border-bottom:1.5px solid rgba(20,18,16,.12);margin-bottom:24px}
 .cp-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:22px}
@@ -19,6 +19,7 @@
 .cp-kpi small{display:block;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#55504A;margin-bottom:6px}
 .cp-kpi b{font-family:'Outfit',sans-serif;font-weight:800;font-size:26px;letter-spacing:-.02em}
 .cp-filters{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-radius:18px;background:#141210;color:#F1ECE6;margin-bottom:14px}
+.cp-paste-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-radius:16px;background:#FFFBEB;border:1.5px solid #F59E0B;color:#78350F;margin-bottom:14px;font-size:13.5px}
 .cp-months{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .cp-m{min-height:34px;padding:0 13px;border-radius:999px;border:1px solid rgba(20,18,16,.18);background:rgba(255,255,255,.65);color:#141210;font:600 12.5px 'Inter',sans-serif;cursor:pointer;transition:all .15s ease}
 .cp-m:hover{border-color:#141210}
@@ -27,12 +28,15 @@
 .cp-select option{color:#141210;background:#fff}
 .cp-select.light{border-color:rgba(20,18,16,.2);background:#fff;color:#141210}
 .cp-table-box{overflow-x:auto;border-radius:20px;border:1.5px solid rgba(20,18,16,.14);background:#FFFFFF;box-shadow:0 20px 50px -30px rgba(20,18,16,.3);margin-bottom:28px}
-.cp-table{width:100%;border-collapse:collapse;font-size:13px;min-width:1180px}
-.cp-table th,.cp-table td{padding:11px 10px;border-bottom:1px solid #ECE7E2;text-align:left;vertical-align:middle}
+.cp-table{width:100%;border-collapse:collapse;font-size:13px;min-width:1240px}
+.cp-table th,.cp-table td{padding:10px;border-bottom:1px solid #ECE7E2;text-align:left;vertical-align:middle}
 .cp-table th{font-family:'JetBrains Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;background:#F7F4F0;color:#55504A;position:sticky;top:0}
 .cp-table tr:hover td{background:#FAF8F5}
 .cp-table td[contenteditable="true"]:focus{outline:2px solid #D90000;outline-offset:-2px;background:#FFFDFB}
-.cp-cell-sel{border:1px solid #E2DCD5;border-radius:8px;padding:4px 7px;background:#FAF8F5;color:#141210;font:600 12px 'Inter',sans-serif}
+.cp-cell-sel{border:1px solid #E2DCD5;border-radius:8px;padding:5px 8px;background:#FAF8F5;color:#141210;font:600 12px 'Inter',sans-serif;cursor:pointer}
+.pay-paid{background:#DCFCE7!important;color:#15803D!important;border-color:#86EFAC!important}
+.pay-advance{background:#FEF3C7!important;color:#B45309!important;border-color:#FCD34D!important}
+.pay-pending{background:#FEE2E2!important;color:#B91C1C!important;border-color:#FCA5A5!important}
 .cp-panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:20px;margin-top:8px}
 .cp-card{padding:24px;border-radius:22px;background:rgba(255,255,255,.76);border:1.5px solid rgba(20,18,16,.12);box-shadow:0 16px 36px -24px rgba(20,18,16,.25)}
 .cp-card.dark{background:#141210;color:#F1ECE6;border-color:rgba(255,255,255,.14)}
@@ -110,6 +114,11 @@
     if (r.payment === "Paid") return 0;
     return Math.max(0, f - num(r.advance));
   }
+  function getPayClass(p) {
+    if (p === "Paid") return "pay-paid";
+    if (p === "Advance") return "pay-advance";
+    return "pay-pending";
+  }
 
   var root = document.getElementById("cp-root");
   var state = {
@@ -120,7 +129,10 @@
     m1: "October",
     y1: "2026",
     m2: "November",
-    y2: "2026"
+    y2: "2026",
+    copiedRow: null,
+    pasteMonth: "December",
+    pasteYear: "2026"
   };
 
   function renderGate() {
@@ -150,6 +162,7 @@
   }
 
   function calcMonthStats(rows, m, y) {
+    if (!m || m === "None" || !y || y === "None") return { count: 0, total: 0, collected: 0, pending: 0 };
     var total = 0, collected = 0, pending = 0, count = 0;
     rows.forEach(function (r) {
       if (r.month === m && r.year === y) {
@@ -169,23 +182,23 @@
       var okYear = state.year === "All" || r.year === state.year;
       var okMonth = state.month === "All" || r.month === state.month;
       var okPay = state.payFilter === "All" ||
+        (state.payFilter === "Advance" && r.payment === "Advance") ||
+        (state.payFilter === "Pending" && r.payment === "Pending") ||
         (state.payFilter === "Due" && getRowPending(r) > 0) ||
         (state.payFilter === "Paid" && getRowPending(r) === 0);
       var okQ = !state.q || JSON.stringify(r).toLowerCase().indexOf(state.q) !== -1;
       return okYear && okMonth && okPay && okQ;
     });
 
-    var totalFee = 0, totalAdvance = 0, totalCollected = 0, totalPending = 0, delivered = 0;
+    var totalFee = 0, totalCollected = 0, totalPending = 0, delivered = 0;
     filtered.forEach(function (item) {
       var r = item.r;
       totalFee += num(r.fee);
-      totalAdvance += num(r.advance);
       totalCollected += getRowCollected(r);
       totalPending += getRowPending(r);
       if (r.status === "Delivered") delivered++;
     });
 
-    // Global Advance & Pending Payment list (across all shoots with balance due > 0)
     var dueRows = rows.filter(function (r) { return getRowPending(r) > 0; });
     var allAdvanceSum = 0, allPendingSum = 0;
     dueRows.forEach(function (r) {
@@ -193,7 +206,6 @@
       allPendingSum += getRowPending(r);
     });
 
-    // 2-Month Income Calculator
     var s1 = calcMonthStats(rows, state.m1, state.y1);
     var s2 = calcMonthStats(rows, state.m2, state.y2);
     var twoTotal = s1.total + s2.total;
@@ -207,8 +219,9 @@
 
     var payBtns = [
       { k: "All", l: "All Payments" },
-      { k: "Due", l: "Advance & Pending Only" },
-      { k: "Paid", l: "Fully Paid" }
+      { k: "Advance", l: "Advance" },
+      { k: "Pending", l: "Pending" },
+      { k: "Paid", l: "Paid" }
     ].map(function (p) {
       return '<button type="button" class="cp-m' + (state.payFilter === p.k ? " is-active" : "") + '" data-pf="' + p.k + '">' + p.l + '</button>';
     }).join("");
@@ -222,6 +235,7 @@
       var r = item.r;
       var i = item.idx;
       var pending = getRowPending(r);
+      var payCls = getPayClass(r.payment);
       var mOpts = MONTHS.map(function (m) { return '<option value="' + m + '"' + (r.month === m ? " selected" : "") + '>' + m.slice(0, 3) + '</option>'; }).join("");
       var yOpts = YEARS.map(function (y) { return '<option value="' + y + '"' + (r.year === y ? " selected" : "") + '>' + y + '</option>'; }).join("");
       var payOpts = ["Paid", "Advance", "Pending"].map(function (p) { return '<option value="' + p + '"' + (r.payment === p ? " selected" : "") + '>' + p + '</option>'; }).join("");
@@ -237,24 +251,46 @@
           '<td contenteditable="true" data-row="' + i + '" data-col="location">' + esc(r.location) + '</td>' +
           '<td contenteditable="true" data-row="' + i + '" data-col="deliverables">' + esc(r.deliverables) + '</td>' +
           '<td contenteditable="true" data-row="' + i + '" data-col="fee">' + esc(r.fee) + '</td>' +
-          '<td contenteditable="true" data-row="' + i + '" data-col="advance">' + esc(r.advance) + '</td>' +
-          '<td style="font-family:\'JetBrains Mono\',monospace;font-weight:700;color:' + (pending > 0 ? '#D90000' : '#15803D') + '">' + formatINR(pending) + '</td>' +
-          '<td><select class="cp-cell-sel js-sel" data-row="' + i + '" data-col="payment">' + payOpts + '</select></td>' +
+          '<td contenteditable="true" data-row="' + i + '" data-col="advance" style="font-weight:700;color:' + (num(r.advance) > 0 && pending > 0 ? '#B45309' : '#141210') + '">' + esc(r.advance) + '</td>' +
+          '<td style="font-family:\'JetBrains Mono\',monospace;font-weight:700;color:' + (pending > 0 ? '#B91C1C' : '#15803D') + '">' + formatINR(pending) + '</td>' +
+          '<td><select class="cp-cell-sel js-sel ' + payCls + '" data-row="' + i + '" data-col="payment">' + payOpts + '</select></td>' +
           '<td><select class="cp-cell-sel js-sel" data-row="' + i + '" data-col="status">' + stOpts + '</select></td>' +
           '<td contenteditable="true" data-row="' + i + '" data-col="notes">' + esc(r.notes) + '</td>' +
-          '<td><button type="button" class="fc-adm-btn ghost js-del" data-row="' + i + '" style="min-height:28px;padding:0 10px;font-size:11px">Del</button></td>' +
+          '<td style="white-space:nowrap;display:flex;gap:5px">' +
+            '<button type="button" class="fc-adm-btn dark js-copy" data-row="' + i + '" style="min-height:28px;padding:0 10px;font-size:11px" title="Copy client to paste into another month">Copy</button>' +
+            '<button type="button" class="fc-adm-btn ghost js-del" data-row="' + i + '" style="min-height:28px;padding:0 9px;font-size:11px">Del</button>' +
+          '</td>' +
         '</tr>'
       );
     }).join("");
 
+    var pasteBarHtml = "";
+    if (state.copiedRow) {
+      var pmOpts = MONTHS.map(function (m) { return '<option value="' + m + '"' + (state.pasteMonth === m ? " selected" : "") + '>' + m + '</option>'; }).join("");
+      var pyOpts = YEARS.map(function (y) { return '<option value="' + y + '"' + (state.pasteYear === y ? " selected" : "") + '>' + y + '</option>'; }).join("");
+      pasteBarHtml =
+        '<div class="cp-paste-bar" id="cp-paste-bar">' +
+          '<div><strong>Copied Client:</strong> ' + esc(state.copiedRow.client) + ' (' + esc(state.copiedRow.project) + ' · ' + formatINR(state.copiedRow.fee) + ')</div>' +
+          '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">' +
+            '<span style="font-weight:600">Paste into:</span>' +
+            '<select id="cp-paste-m" class="cp-cell-sel">' + pmOpts + '</select>' +
+            '<select id="cp-paste-y" class="cp-cell-sel">' + pyOpts + '</select>' +
+            '<button type="button" id="cp-paste-go" class="fc-adm-btn" style="min-height:34px;padding:0 16px;font-size:12.5px">Paste Client Here</button>' +
+            '<button type="button" id="cp-paste-cancel" class="fc-adm-btn ghost" style="min-height:34px;padding:0 12px;font-size:12px">Cancel</button>' +
+          '</div>' +
+        '</div>';
+    }
+
     var dueListHtml = dueRows.length
       ? dueRows.map(function (r) {
+          var badgeCls = r.payment === "Advance" ? "pay-advance" : "pay-pending";
           return (
             '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:#FAF8F5;border:1px solid #E5DDD5">' +
               '<div><strong style="font-size:14px">' + esc(r.client) + '</strong> <span style="font-size:12px;color:#55504A">(' + esc(r.month) + ' ' + esc(r.year) + ' · ' + esc(r.project) + ')</span></div>' +
-              '<div style="font-family:\'JetBrains Mono\',monospace;font-size:12px;display:flex;gap:12px">' +
-                '<span>Adv: <strong>' + formatINR(r.advance) + '</strong></span>' +
-                '<span style="color:#D90000">Pending: <strong>' + formatINR(getRowPending(r)) + '</strong></span>' +
+              '<div style="font-family:\'JetBrains Mono\',monospace;font-size:12px;display:flex;align-items:center;gap:10px">' +
+                '<span class="' + badgeCls + '" style="padding:3px 9px;border-radius:999px;font-weight:700;border:1px solid">' + esc(r.payment.toUpperCase()) + '</span>' +
+                '<span style="color:#B45309">Adv: <strong>' + formatINR(r.advance) + '</strong></span>' +
+                '<span style="color:#B91C1C">Pending: <strong>' + formatINR(getRowPending(r)) + '</strong></span>' +
               '</div>' +
             '</div>'
           );
@@ -262,12 +298,12 @@
       : '<p style="margin:0;color:#15803D;font-weight:600;font-size:14px">All client payments are settled — ₹0 pending!</p>';
 
     function mSel(id, val) {
-      return '<select id="' + id + '" class="cp-select light">' + MONTHS.map(function (m) {
+      return '<select id="' + id + '" class="cp-select light"><option value="None"' + (val === "None" ? " selected" : "") + '>-- Month --</option>' + MONTHS.map(function (m) {
         return '<option value="' + m + '"' + (val === m ? " selected" : "") + '>' + m + '</option>';
       }).join("") + '</select>';
     }
     function ySel(id, val) {
-      return '<select id="' + id + '" class="cp-select light">' + YEARS.map(function (y) {
+      return '<select id="' + id + '" class="cp-select light"><option value="None"' + (val === "None" ? " selected" : "") + '>-- Year --</option>' + YEARS.map(function (y) {
         return '<option value="' + y + '"' + (val === y ? " selected" : "") + '>' + y + '</option>';
       }).join("") + '</select>';
     }
@@ -289,7 +325,7 @@
         '<div class="cp-kpi"><small>Shoots (' + esc(state.month) + ' ' + esc(state.year) + ')</small><b>' + filtered.length + '</b></div>' +
         '<div class="cp-kpi"><small>Total Billing</small><b>' + formatINR(totalFee) + '</b></div>' +
         '<div class="cp-kpi"><small>Advance / Collected</small><b style="color:#15803D">' + formatINR(totalCollected) + '</b></div>' +
-        '<div class="cp-kpi"><small>Pending Balance</small><b style="color:#D90000">' + formatINR(totalPending) + '</b></div>' +
+        '<div class="cp-kpi"><small>Pending Balance</small><b style="color:#B91C1C">' + formatINR(totalPending) + '</b></div>' +
         '<div class="cp-kpi"><small>Delivered</small><b>' + delivered + ' / ' + filtered.length + '</b></div>' +
       '</div>' +
 
@@ -304,6 +340,8 @@
         '<input type="search" id="cp-search" class="fc-adm-input" value="' + esc(state.q) + '" placeholder="Search client, location, deliverables..." style="max-width:280px">' +
       '</div>' +
 
+      pasteBarHtml +
+
       '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">' +
         '<div class="cp-months" aria-label="Filter by month">' + monthBtns + '</div>' +
         '<div class="cp-months" aria-label="Filter by payment">' + payBtns + '</div>' +
@@ -311,7 +349,7 @@
 
       '<div class="cp-table-box">' +
         '<table class="cp-table">' +
-          '<thead><tr><th>Month</th><th>Year</th><th>Client Name</th><th>Project / Shoot</th><th>Shoot Date</th><th>Location</th><th>Deliverables</th><th>Fee (₹)</th><th>Advance (₹)</th><th>Pending (₹)</th><th>Payment</th><th>Status</th><th>Notes</th><th>Action</th></tr></thead>' +
+          '<thead><tr><th>Month</th><th>Year</th><th>Client Name</th><th>Project / Shoot</th><th>Shoot Date</th><th>Location</th><th>Deliverables</th><th>Fee (₹)</th><th>Advance (₹)</th><th>Pending (₹)</th><th>Payment</th><th>Status</th><th>Notes</th><th>Actions</th></tr></thead>' +
           '<tbody>' + (trs || '<tr><td colspan="14" style="text-align:center;padding:36px;color:#55504A">No shoots match this filter. Click <strong>+ Add Shoot</strong> above to add one.</td></tr>') + '</tbody>' +
         '</table>' +
       '</div>' +
@@ -320,21 +358,23 @@
         '<section class="cp-card" aria-label="Advance and Pending Payment">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px">' +
             '<div><div style="font-family:\'JetBrains Mono\',monospace;font-size:11px;color:#D90000;font-weight:700">PAYMENT TRACKER</div><h2 style="margin:2px 0 0;font-family:\'Outfit\',sans-serif;font-weight:800;font-size:22px">Advance &amp; Pending Payments</h2></div>' +
-            '<div style="text-align:right;font-family:\'JetBrains Mono\',monospace;font-size:12px"><div>Advance: <strong>' + formatINR(allAdvanceSum) + '</strong></div><div style="color:#D90000">Pending: <strong>' + formatINR(allPendingSum) + '</strong></div></div>' +
+            '<div style="text-align:right;font-family:\'JetBrains Mono\',monospace;font-size:12px"><div style="color:#B45309">Advance: <strong>' + formatINR(allAdvanceSum) + '</strong></div><div style="color:#B91C1C">Pending: <strong>' + formatINR(allPendingSum) + '</strong></div></div>' +
           '</div>' +
           '<div style="display:grid;gap:8px;max-height:260px;overflow:auto">' + dueListHtml + '</div>' +
         '</section>' +
 
         '<section class="cp-card dark" aria-label="2-Month Income Calculator">' +
-          '<div style="font-family:\'JetBrains Mono\',monospace;font-size:11px;color:#FF5A4D;font-weight:700">INCOME CALCULATOR</div>' +
-          '<h2 style="margin:2px 0 14px;font-family:\'Outfit\',sans-serif;font-weight:800;font-size:22px">2-Month Income Calculator</h2>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px">' +
+            '<div><div style="font-family:\'JetBrains Mono\',monospace;font-size:11px;color:#FF5A4D;font-weight:700">INCOME CALCULATOR</div><h2 style="margin:2px 0 0;font-family:\'Outfit\',sans-serif;font-weight:800;font-size:22px">2-Month Income Calculator</h2></div>' +
+            '<button type="button" id="cp-calc-reset" class="fc-adm-btn ghost" style="min-height:34px;padding:0 14px;font-size:12px;background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)">Reset</button>' +
+          '</div>' +
           '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">' +
             '<div><small style="display:block;font-family:\'JetBrains Mono\',monospace;font-size:10.5px;color:#B7B0A7;margin-bottom:6px">MONTH 1</small><div style="display:flex;gap:6px;flex-wrap:wrap">' + mSel("cp-m1", state.m1) + ySel("cp-y1", state.y1) + '</div></div>' +
             '<div><small style="display:block;font-family:\'JetBrains Mono\',monospace;font-size:10.5px;color:#B7B0A7;margin-bottom:6px">MONTH 2</small><div style="display:flex;gap:6px;flex-wrap:wrap">' + mSel("cp-m2", state.m2) + ySel("cp-y2", state.y2) + '</div></div>' +
           '</div>' +
           '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">' +
-            '<div style="padding:12px;border-radius:14px;background:rgba(255,255,255,.07)"><small style="display:block;font-size:11px;color:#B7B0A7">' + esc(state.m1.slice(0,3)) + ' ' + esc(state.y1) + '</small><strong style="font-family:\'Outfit\',sans-serif;font-size:20px">' + formatINR(s1.total) + '</strong><div style="font-size:11px;color:#2ECC71">Paid: ' + formatINR(s1.collected) + '</div></div>' +
-            '<div style="padding:12px;border-radius:14px;background:rgba(255,255,255,.07)"><small style="display:block;font-size:11px;color:#B7B0A7">' + esc(state.m2.slice(0,3)) + ' ' + esc(state.y2) + '</small><strong style="font-family:\'Outfit\',sans-serif;font-size:20px">' + formatINR(s2.total) + '</strong><div style="font-size:11px;color:#2ECC71">Paid: ' + formatINR(s2.collected) + '</div></div>' +
+            '<div style="padding:12px;border-radius:14px;background:rgba(255,255,255,.07)"><small style="display:block;font-size:11px;color:#B7B0A7">' + (state.m1 === "None" ? "Month 1" : esc(state.m1.slice(0,3)) + ' ' + esc(state.y1)) + '</small><strong style="font-family:\'Outfit\',sans-serif;font-size:20px">' + formatINR(s1.total) + '</strong><div style="font-size:11px;color:#2ECC71">Paid: ' + formatINR(s1.collected) + '</div></div>' +
+            '<div style="padding:12px;border-radius:14px;background:rgba(255,255,255,.07)"><small style="display:block;font-size:11px;color:#B7B0A7">' + (state.m2 === "None" ? "Month 2" : esc(state.m2.slice(0,3)) + ' ' + esc(state.y2)) + '</small><strong style="font-family:\'Outfit\',sans-serif;font-size:20px">' + formatINR(s2.total) + '</strong><div style="font-size:11px;color:#2ECC71">Paid: ' + formatINR(s2.collected) + '</div></div>' +
             '<div style="padding:12px;border-radius:14px;background:#D90000"><small style="display:block;font-size:11px;opacity:.9">2-MONTH TOTAL</small><strong style="font-family:\'Outfit\',sans-serif;font-size:22px">' + formatINR(twoTotal) + '</strong><div style="font-size:11px">Collected: ' + formatINR(twoCollected) + '</div></div>' +
           '</div>' +
           '<div style="margin-top:12px;font-family:\'JetBrains Mono\',monospace;font-size:12px;color:#B7B0A7;display:flex;justify-content:space-between"><span>Combined Shoots: ' + (s1.count + s2.count) + '</span><span>Combined Pending: <strong style="color:#FF5A4D">' + formatINR(twoPending) + '</strong></span></div>' +
@@ -358,6 +398,39 @@
     document.getElementById("cp-y1").onchange = function (e) { state.y1 = e.target.value; renderPanel(); };
     document.getElementById("cp-m2").onchange = function (e) { state.m2 = e.target.value; renderPanel(); };
     document.getElementById("cp-y2").onchange = function (e) { state.y2 = e.target.value; renderPanel(); };
+    document.getElementById("cp-calc-reset").onclick = function () {
+      state.m1 = "None"; state.y1 = "None"; state.m2 = "None"; state.y2 = "None";
+      renderPanel();
+    };
+
+    if (state.copiedRow) {
+      document.getElementById("cp-paste-m").onchange = function (e) { state.pasteMonth = e.target.value; };
+      document.getElementById("cp-paste-y").onchange = function (e) { state.pasteYear = e.target.value; };
+      document.getElementById("cp-paste-cancel").onclick = function () { state.copiedRow = null; renderPanel(); };
+      document.getElementById("cp-paste-go").onclick = function () {
+        var c = state.copiedRow;
+        var mIdx = MONTHS.indexOf(state.pasteMonth);
+        rows.unshift({
+          month: state.pasteMonth,
+          year: state.pasteYear,
+          client: c.client,
+          project: c.project,
+          date: state.pasteYear + "-" + String(mIdx + 1).padStart(2, "0") + "-01",
+          location: c.location,
+          deliverables: c.deliverables,
+          fee: c.fee,
+          advance: "0",
+          payment: "Pending",
+          status: "Scheduled",
+          notes: c.notes
+        });
+        saveClients(rows);
+        state.month = state.pasteMonth;
+        state.year = state.pasteYear;
+        state.copiedRow = null;
+        renderPanel();
+      };
+    }
 
     document.getElementById("cp-add-row").onclick = function () {
       var m = state.month === "All" ? MONTHS[new Date().getMonth()] : state.month;
@@ -391,7 +464,18 @@
         var col = sel.getAttribute("data-col");
         rows[idx][col] = sel.value;
         if (col === "payment" && sel.value === "Paid") rows[idx].advance = rows[idx].fee;
+        if (col === "payment" && sel.value === "Pending") rows[idx].advance = "0";
         saveClients(rows);
+        renderPanel();
+      };
+    });
+    root.querySelectorAll(".js-copy").forEach(function (btn) {
+      btn.onclick = function () {
+        var src = rows[Number(btn.getAttribute("data-row"))];
+        state.copiedRow = JSON.parse(JSON.stringify(src));
+        var nextIdx = (MONTHS.indexOf(src.month) + 1) % 12;
+        state.pasteMonth = MONTHS[nextIdx];
+        state.pasteYear = nextIdx === 0 ? String(Number(src.year) + 1) : src.year;
         renderPanel();
       };
     });
