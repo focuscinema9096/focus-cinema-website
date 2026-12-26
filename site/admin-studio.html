@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Focus Studio Control Panel &amp; Client Sheet</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/jetbrainsmono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+.cp-wrap{max-width:1360px;margin:0 auto;padding:28px 28px 80px}
+.cp-gate{max-width:420px;margin:10vh auto;padding:32px;border-radius:28px;background:rgba(255,255,255,.72);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.8);box-shadow:0 30px 70px -24px rgba(20,18,16,.3)}
+.cp-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding-bottom:20px;border-bottom:1.5px solid rgba(20,18,16,.12);margin-bottom:24px}
+.cp-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:22px}
+.cp-kpi{padding:18px 20px;border-radius:18px;background:rgba(255,255,255,.68);border:1px solid rgba(20,18,16,.1);box-shadow:0 10px 24px -18px rgba(20,18,16,.25)}
+.cp-kpi small{display:block;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#55504A;margin-bottom:6px}
+.cp-kpi b{font-family:'Outfit',sans-serif;font-weight:800;font-size:28px;letter-spacing:-.02em}
+.cp-filters{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-radius:18px;background:#141210;color:#F1ECE6;margin-bottom:16px}
+.cp-months{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.cp-m{min-height:34px;padding:0 13px;border-radius:999px;border:1px solid rgba(20,18,16,.18);background:rgba(255,255,255,.65);color:#141210;font:600 12.5px 'Inter',sans-serif;cursor:pointer;transition:all .15s ease}
+.cp-m:hover{border-color:#141210}
+.cp-m.is-active{background:#D90000;border-color:#D90000;color:#FFFFFF}
+.cp-select{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#F1ECE6;font:600 13.5px 'Inter',sans-serif;cursor:pointer}
+.cp-select option{color:#141210;background:#fff}
+.cp-table-box{overflow-x:auto;border-radius:20px;border:1.5px solid rgba(20,18,16,.14);background:#FFFFFF;box-shadow:0 20px 50px -30px rgba(20,18,16,.3)}
+.cp-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:1040px}
+.cp-table th,.cp-table td{padding:11px 12px;border-bottom:1px solid #ECE7E2;text-align:left;vertical-align:middle}
+.cp-table th{font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;background:#F7F4F0;color:#55504A;position:sticky;top:0}
+.cp-table tr:hover td{background:#FAF8F5}
+.cp-table td[contenteditable="true"]:focus{outline:2px solid #D90000;outline-offset:-2px;background:#FFFDFB}
+.cp-cell-sel{border:1px solid #E2DCD5;border-radius:8px;padding:4px 8px;background:#FAF8F5;color:#141210;font:600 12px 'Inter',sans-serif}
+</style>
+</head>
+<body>
+<div class="cp-wrap" id="cp-root"></div>
+
+<script>
+(function () {
+  var PASS_KEY = "fc_admin_pass_v1";
+  var SESSION_KEY = "fc_admin_session_v1";
+  var SHEET_KEY = "fc_admin_clients_v1";
+  var DEFAULT_PASS = "focus2026";
+  var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var YEARS = ["2024","2025","2026","2027"];
+
+  function getPass() { return localStorage.getItem(PASS_KEY) || DEFAULT_PASS; }
+  function isAuthed() { return sessionStorage.getItem(SESSION_KEY) === "1"; }
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function parseMonthYear(dateStr) {
+    if (!dateStr) return { month: MONTHS[new Date().getMonth()], year: String(new Date().getFullYear()) };
+    var d = new Date(dateStr);
+    if (!isNaN(d.getTime())) return { month: MONTHS[d.getMonth()], year: String(d.getFullYear()) };
+    return { month: "November", year: "2026" };
+  }
+
+  function getClients() {
+    var rows = [];
+    try {
+      var raw = localStorage.getItem(SHEET_KEY);
+      if (raw) rows = JSON.parse(raw);
+    } catch (e) {}
+    if (!rows || !rows.length) {
+      rows = [
+        { month: "November", year: "2026", client: "Fairfield by Marriott", project: "Hospitality & Property Film", date: "2026-11-10", location: "Vadodara", deliverables: "1x 4K Film + 3x Reels", fee: "45000", payment: "Paid", status: "Delivered", notes: "Published on YouTube" },
+        { month: "December", year: "2026", client: "Suryoday Heights", project: "Real Estate Drone & Walkthrough", date: "2026-12-01", location: "Mumbai", deliverables: "Drone + Walkthrough + Stills", fee: "60000", payment: "Pending", status: "In Edit", notes: "Color grading in progress" },
+        { month: "October", year: "2026", client: "Novotel Imagicaa", project: "Resort Campaign Shoot", date: "2026-10-18", location: "Khopoli", deliverables: "Campaign Film + 5 Reels", fee: "55000", payment: "Paid", status: "Delivered", notes: "Completed & delivered" }
+      ];
+    }
+    rows.forEach(function (r) {
+      if (!r.month || !r.year) {
+        var my = parseMonthYear(r.date);
+        r.month = r.month || my.month;
+        r.year = r.year || my.year;
+      }
+      if (typeof r.fee === "string") r.fee = r.fee.replace(/[^\d]/g, "") || "0";
+    });
+    return rows;
+  }
+
+  function saveClients(rows) {
+    localStorage.setItem(SHEET_KEY, JSON.stringify(rows));
+  }
+
+  var root = document.getElementById("cp-root");
+  var state = {
+    year: "2026",
+    month: "All",
+    q: "",
+    tab: "sheet"
+  };
+
+  function renderGate() {
+    root.innerHTML =
+      '<div class="cp-gate">' +
+        '<div style="font-family:\'JetBrains Mono\',monospace;font-size:12px;color:#D90000;font-weight:700;margin-bottom:8px">FOCUS CINEMA STUDIO</div>' +
+        '<h1 style="margin:0 0 8px;font-family:\'Outfit\',sans-serif;font-weight:800;font-size:28px">Admin Control Panel</h1>' +
+        '<p style="margin:0 0 20px;font-size:14px;color:#55504A">Enter your passcode to access your Client &amp; Shoots Sheet and website controls.</p>' +
+        '<form id="cp-login-form" style="display:grid;gap:12px">' +
+          '<input type="password" id="cp-pass" class="fc-adm-input" placeholder="Enter passcode" autocomplete="off" required>' +
+          '<div id="cp-err" style="display:none;color:#D90000;font-size:13px;font-weight:600">Incorrect passcode.</div>' +
+          '<button type="submit" class="fc-adm-btn" style="min-height:46px;font-size:15px">Unlock Control Panel</button>' +
+          '<a href="index.html" style="text-align:center;font-size:13px;color:#55504A;padding-top:4px">Back to Focus Cinema Website</a>' +
+        '</form>' +
+      '</div>';
+
+    document.getElementById("cp-pass").focus();
+    document.getElementById("cp-login-form").onsubmit = function (e) {
+      e.preventDefault();
+      if (document.getElementById("cp-pass").value === getPass()) {
+        sessionStorage.setItem(SESSION_KEY, "1");
+        renderPanel();
+      } else {
+        document.getElementById("cp-err").style.display = "block";
+      }
+    };
+  }
+
+  function formatINR(num) {
+    return "₹" + Number(num || 0).toLocaleString("en-IN");
+  }
+
+  function renderPanel() {
+    var rows = getClients();
+    var filtered = rows.map(function (r, idx) { return { r: r, idx: idx }; }).filter(function (item) {
+      var r = item.r;
+      var okYear = state.year === "All" || r.year === state.year;
+      var okMonth = state.month === "All" || r.month === state.month;
+      var okQ = !state.q || JSON.stringify(r).toLowerCase().indexOf(state.q) !== -1;
+      return okYear && okMonth && okQ;
+    });
+
+    var totalFee = 0, paidFee = 0, pendingFee = 0, delivered = 0;
+    filtered.forEach(function (item) {
+      var amt = Number(String(item.r.fee || "0").replace(/[^\d]/g, "")) || 0;
+      totalFee += amt;
+      if (item.r.payment === "Paid") paidFee += amt;
+      else pendingFee += amt;
+      if (item.r.status === "Delivered") delivered++;
+    });
+
+    var monthBtns = ['<button type="button" class="cp-m' + (state.month === "All" ? " is-active" : "") + '" data-m="All">All Months</button>']
+      .concat(MONTHS.map(function (m) {
+        return '<button type="button" class="cp-m' + (state.month === m ? " is-active" : "") + '" data-m="' + m + '">' + m.slice(0, 3) + '</button>';
+      })).join("");
+
+    var yearOpts = ['<option value="All"' + (state.year === "All" ? " selected" : "") + '>All Years</option>']
+      .concat(YEARS.map(function (y) {
+        return '<option value="' + y + '"' + (state.year === y ? " selected" : "") + '>' + y + '</option>';
+      })).join("");
+
+    var trs = filtered.map(function (item) {
+      var r = item.r;
+      var i = item.idx;
+      var mOpts = MONTHS.map(function (m) { return '<option value="' + m + '"' + (r.month === m ? " selected" : "") + '>' + m.slice(0, 3) + '</option>'; }).join("");
+      var yOpts = YEARS.map(function (y) { return '<option value="' + y + '"' + (r.year === y ? " selected" : "") + '>' + y + '</option>'; }).join("");
+      var payOpts = ["Paid", "Pending", "Advance"].map(function (p) { return '<option value="' + p + '"' + (r.payment === p ? " selected" : "") + '>' + p + '</option>'; }).join("");
+      var stOpts = ["Scheduled", "Shot Done", "In Edit", "Delivered"].map(function (s) { return '<option value="' + s + '"' + (r.status === s ? " selected" : "") + '>' + s + '</option>'; }).join("");
+
+      return (
+        '<tr>' +
+          '<td><select class="cp-cell-sel js-sel" data-row="' + i + '" data-col="month">' + mOpts + '</select></td>' +
+          '<td><select class="cp-cell-sel js-sel" data-row="' + i + '" data-col="year">' + yOpts + '</select></td>' +
+          '<td contenteditable="true" data-row="' + i + '" data-col="client">' + esc(r.client) + '</td>' +
+          '<td contenteditable="true" data-row="' + i + '" data-col="project">' + esc(r.project) + '</td>' +
+          '<td contenteditable="true" data-row="' + i + '" data-col="date">' + esc(r.date) + '</td>' +
+          '<td contenteditable="true" data-row="' + i + '" data-col="location">' + esc(r.location) + '</td>' +
+          '<td contenteditable="true" data-row="' + i + '" data-col="deliverables">' + esc(r.deliverables) + '</td>' +
+          '<td contenteditable="true" data-row="' + i + '" data-col="fee">' + esc(r.fee) + '</td>' +
+          '<td><select class="cp-cell-sel js-sel" data-row="' + i + '" data-col="payment">' + payOpts + '</select></td>' +
+          '<td><select class="cp-cell-sel js-sel" data-row="' + i + '" data-col="status">' + stOpts + '</select></td>' +
+          '<td contenteditable="true" data-row="' + i + '" data-col="notes">' + esc(r.notes) + '</td>' +
+          '<td><button type="button" class="fc-adm-btn ghost js-del" data-row="' + i + '" style="min-height:30px;padding:0 10px;font-size:11.5px">Delete</button></td>' +
+        '</tr>'
+      );
+    }).join("");
+
+    root.innerHTML =
+      '<div class="cp-top">' +
+        '<div>' +
+          '<div style="font-family:\'JetBrains Mono\',monospace;font-size:12px;color:#D90000;font-weight:700">FOCUS CINEMA · STUDIO OS</div>' +
+          '<h1 style="margin:4px 0 0;font-family:\'Outfit\',sans-serif;font-weight:800;font-size:clamp(26px,3.5vw,38px);letter-spacing:-.025em">Client &amp; Shoots Control Panel</h1>' +
+        '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
+          '<a href="index.html" class="fc-adm-btn dark">Open Live Site (Edit Mode)</a>' +
+          '<button type="button" id="cp-pass-btn" class="fc-adm-btn ghost">Change Passcode</button>' +
+          '<button type="button" id="cp-logout" class="fc-adm-btn ghost">Lock</button>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="cp-kpis">' +
+        '<div class="cp-kpi"><small>Shoots (' + esc(state.month) + ' ' + esc(state.year) + ')</small><b>' + filtered.length + '</b></div>' +
+        '<div class="cp-kpi"><small>Total Billing</small><b>' + formatINR(totalFee) + '</b></div>' +
+        '<div class="cp-kpi"><small>Collected (Paid)</small><b style="color:#15803D">' + formatINR(paidFee) + '</b></div>' +
+        '<div class="cp-kpi"><small>Pending Balance</small><b style="color:#D90000">' + formatINR(pendingFee) + '</b></div>' +
+        '<div class="cp-kpi"><small>Delivered</small><b>' + delivered + ' / ' + filtered.length + '</b></div>' +
+      '</div>' +
+
+      '<div class="cp-filters">' +
+        '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">' +
+          '<label style="font-family:\'JetBrains Mono\',monospace;font-size:12px;opacity:.8">YEAR:</label>' +
+          '<select id="cp-year" class="cp-select">' + yearOpts + '</select>' +
+          '<button type="button" id="cp-add-row" class="fc-adm-btn">+ Add Shoot (' + (state.month === "All" ? "Current" : state.month.slice(0, 3)) + ' ' + (state.year === "All" ? "2026" : state.year) + ')</button>' +
+          '<button type="button" id="cp-csv" class="fc-adm-btn ghost" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)">Export Excel / CSV</button>' +
+          '<button type="button" id="cp-print" class="fc-adm-btn ghost" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)">Print / Word PDF</button>' +
+        '</div>' +
+        '<input type="search" id="cp-search" class="fc-adm-input" value="' + esc(state.q) + '" placeholder="Search client, location, deliverables..." style="max-width:280px">' +
+      '</div>' +
+
+      '<div class="cp-months" aria-label="Filter by month">' + monthBtns + '</div>' +
+
+      '<div class="cp-table-box">' +
+        '<table class="cp-table">' +
+          '<thead><tr><th>Month</th><th>Year</th><th>Client Name</th><th>Project / Shoot</th><th>Shoot Date</th><th>Location</th><th>Deliverables</th><th>Fee (₹)</th><th>Payment</th><th>Status</th><th>Notes</th><th>Action</th></tr></thead>' +
+          '<tbody>' + (trs || '<tr><td colspan="12" style="text-align:center;padding:36px;color:#55504A">No shoots recorded for <strong>' + esc(state.month) + ' ' + esc(state.year) + '</strong>. Click <strong>+ Add Shoot</strong> above to add one.</td></tr>') + '</tbody>' +
+        '</table>' +
+      '</div>' +
+      '<p style="margin:14px 0 0;font-size:13px;color:#55504A">Click any cell to edit live like Excel or Google Sheets. All changes auto-save in your browser; use <strong>Export Excel / CSV</strong> or <strong>Print / Word PDF</strong> to download monthly reports.</p>';
+
+    document.getElementById("cp-logout").onclick = function () {
+      sessionStorage.removeItem(SESSION_KEY);
+      renderGate();
+    };
+    document.getElementById("cp-pass-btn").onclick = function () {
+      var np = prompt("Enter new admin passcode (minimum 4 characters):");
+      if (np && np.trim().length >= 4) {
+        localStorage.setItem(PASS_KEY, np.trim());
+        alert("Passcode updated.");
+      }
+    };
+    document.getElementById("cp-year").onchange = function (e) {
+      state.year = e.target.value;
+      renderPanel();
+    };
+    root.querySelectorAll(".cp-m").forEach(function (b) {
+      b.onclick = function () {
+        state.month = b.getAttribute("data-m");
+        renderPanel();
+      };
+    });
+    document.getElementById("cp-search").oninput = function (e) {
+      state.q = e.target.value.trim().toLowerCase();
+      renderPanel();
+    };
+
+    document.getElementById("cp-add-row").onclick = function () {
+      var m = state.month === "All" ? MONTHS[new Date().getMonth()] : state.month;
+      var y = state.year === "All" ? String(new Date().getFullYear()) : state.year;
+      rows.unshift({
+        month: m,
+        year: y,
+        client: "New Client",
+        project: "Video Shoot",
+        date: y + "-" + String(MONTHS.indexOf(m) + 1).padStart(2, "0") + "-01",
+        location: "Mumbai",
+        deliverables: "1x 4K Film + Reels",
+        fee: "25000",
+        payment: "Pending",
+        status: "Scheduled",
+        notes: ""
+      });
+      saveClients(rows);
+      renderPanel();
+    };
+
+    root.querySelectorAll("td[contenteditable]").forEach(function (td) {
+      td.onblur = function () {
+        var r = Number(td.getAttribute("data-row"));
+        var c = td.getAttribute("data-col");
+        var val = td.textContent.trim();
+        if (c === "fee") val = val.replace(/[^\d]/g, "") || "0";
+        rows[r][c] = val;
+        saveClients(rows);
+        if (c === "fee") renderPanel();
+      };
+    });
+    root.querySelectorAll(".js-sel").forEach(function (sel) {
+      sel.onchange = function () {
+        rows[Number(sel.getAttribute("data-row"))][sel.getAttribute("data-col")] = sel.value;
+        saveClients(rows);
+        renderPanel();
+      };
+    });
+    root.querySelectorAll(".js-del").forEach(function (btn) {
+      btn.onclick = function () {
+        rows.splice(Number(btn.getAttribute("data-row")), 1);
+        saveClients(rows);
+        renderPanel();
+      };
+    });
+
+    document.getElementById("cp-csv").onclick = function () {
+      var headers = ["Month","Year","Client Name","Project / Shoot","Shoot Date","Location","Deliverables","Fee (INR)","Payment","Status","Notes"];
+      var keys = ["month","year","client","project","date","location","deliverables","fee","payment","status","notes"];
+      var lines = [headers.join(",")].concat(filtered.map(function (item) {
+        return keys.map(function (k) {
+          return '"' + String(item.r[k] || "").replace(/"/g, '""') + '"';
+        }).join(",");
+      }));
+      var blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "focus-cinema-shoots-" + state.month.toLowerCase() + "-" + state.year + ".csv";
+      a.click();
+    };
+
+    document.getElementById("cp-print").onclick = function () {
+      var w = window.open("", "_blank");
+      if (!w) return;
+      var printRows = filtered.map(function (item) {
+        var r = item.r;
+        return "<tr><td>" + esc(r.month) + " " + esc(r.year) + "</td><td>" + esc(r.client) + "</td><td>" + esc(r.project) + "</td><td>" + esc(r.date) + "</td><td>" + esc(r.location) + "</td><td>" + esc(r.deliverables) + "</td><td>" + formatINR(r.fee) + "</td><td>" + esc(r.payment) + "</td><td>" + esc(r.status) + "</td><td>" + esc(r.notes) + "</td></tr>";
+      }).join("");
+      w.document.write("<!doctype html><html><head><title>Focus Cinema — " + esc(state.month) + " " + esc(state.year) + " Sheet</title><style>body{font-family:Inter,sans-serif;padding:24px}table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{border:1px solid #ccc;padding:8px;text-align:left}th{background:#141210;color:#fff}</style></head><body><h2>Focus Cinema — Client &amp; Shoots Report (" + esc(state.month) + " " + esc(state.year) + ")</h2><p><strong>Total Shoots:</strong> " + filtered.length + " &nbsp;|&nbsp; <strong>Total Billing:</strong> " + formatINR(totalFee) + " &nbsp;|&nbsp; <strong>Paid:</strong> " + formatINR(paidFee) + " &nbsp;|&nbsp; <strong>Pending:</strong> " + formatINR(pendingFee) + "</p><table><thead><tr><th>Month/Year</th><th>Client</th><th>Project</th><th>Date</th><th>Location</th><th>Deliverables</th><th>Fee</th><th>Payment</th><th>Status</th><th>Notes</th></tr></thead><tbody>" + printRows + "</tbody></table></body></html>");
+      w.document.close();
+      w.print();
+    };
+  }
+
+  if (isAuthed()) renderPanel();
+  else renderGate();
+})();
+</script>
+</body>
+</html>

@@ -550,7 +550,7 @@
   document.getElementById("fc-bar-edit").onclick = function () { toggleInlineEdit(!editMode); };
   document.getElementById("fc-bar-save").onclick = saveInlineTexts;
   document.getElementById("fc-bar-sec").onclick = function () { openModal("page"); };
-  document.getElementById("fc-bar-sheet").onclick = function () { openModal("sheet"); };
+  document.getElementById("fc-bar-sheet").onclick = function () { window.location.href = "admin-studio.html"; };
   document.getElementById("fc-bar-set").onclick = function () { openModal("settings"); };
   document.getElementById("fc-bar-logout").onclick = logout;
 
