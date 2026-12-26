@@ -23,10 +23,24 @@
     localStorage.setItem(PAGE_KEY, JSON.stringify(st));
   }
 
+  // Select ALL leaf/text-bearing elements across header, main, and footer
   function getEditableNodes() {
-    var main = document.getElementById("main");
-    if (!main) return [];
-    return Array.prototype.slice.call(main.querySelectorAll("h1, h2, h3, p, blockquote footer, .fc-custom-btn"));
+    var roots = [
+      document.querySelector("header"),
+      document.getElementById("main"),
+      document.querySelector("footer")
+    ].filter(Boolean);
+    var out = [];
+    roots.forEach(function (root) {
+      var list = root.querySelectorAll("h1, h2, h3, h4, p, li, blockquote, a, button, .fc-custom-btn");
+      Array.prototype.forEach.call(list, function (el) {
+        if (el.closest("#fc-adm-backdrop") || el.closest("#fc-adm-bar")) return;
+        if (el.hasAttribute("data-fc-admin-open")) return;
+        if (el.querySelector("h1, h2, h3, h4, p, blockquote")) return;
+        out.push(el);
+      });
+    });
+    return out;
   }
 
   function applySavedPageState() {
@@ -73,6 +87,12 @@
     return secs;
   }
 
+  function escapeHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
   function appendCustomSectionDOM(sec, persist) {
     var main = document.getElementById("main");
     if (!main) return;
@@ -113,12 +133,6 @@
     }
   }
 
-  function escapeHtml(s) {
-    return String(s || "").replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
-  }
-
   function getClients() {
     try {
       var raw = localStorage.getItem(SHEET_KEY);
@@ -153,7 +167,6 @@
     localStorage.setItem(SHEET_KEY, JSON.stringify(rows));
   }
 
-  // Create Admin Modal + Floating Toolbar DOM
   var backdrop = document.createElement("div");
   backdrop.className = "fc-adm-backdrop";
   backdrop.id = "fc-adm-backdrop";
@@ -164,26 +177,24 @@
   bar.className = "fc-adm-bar";
   bar.id = "fc-adm-bar";
   bar.innerHTML =
-    '<span style="font-family:\'JetBrains Mono\',monospace;color:#FF5A4D;font-weight:700">ADMIN</span>' +
-    '<button type="button" class="fc-adm-btn ghost" id="fc-bar-edit" style="min-height:32px;padding:0 12px;font-size:12px">Edit Text: OFF</button>' +
-    '<button type="button" class="fc-adm-btn" id="fc-bar-save" style="min-height:32px;padding:0 12px;font-size:12px">Save Page</button>' +
-    '<button type="button" class="fc-adm-btn ghost" id="fc-bar-open" style="min-height:32px;padding:0 12px;font-size:12px">Control Panel</button>' +
-    '<button type="button" class="fc-adm-btn ghost" id="fc-bar-logout" style="min-height:32px;padding:0 12px;font-size:12px">Logout</button>';
+    '<span style="font-family:\'JetBrains Mono\',monospace;color:#FF5A4D;font-weight:700;padding:0 4px">STUDIO</span>' +
+    '<button type="button" class="fc-adm-btn" id="fc-bar-edit" style="min-height:34px;padding:0 14px;font-size:12.5px">Live Edit: ON</button>' +
+    '<button type="button" class="fc-adm-btn dark" id="fc-bar-save" style="min-height:34px;padding:0 14px;font-size:12.5px;border:1px solid rgba(255,255,255,.2)">Save</button>' +
+    '<button type="button" class="fc-adm-btn ghost" id="fc-bar-sec" style="min-height:34px;padding:0 14px;font-size:12.5px">Sections</button>' +
+    '<button type="button" class="fc-adm-btn ghost" id="fc-bar-sheet" style="min-height:34px;padding:0 14px;font-size:12.5px">Client Sheet</button>' +
+    '<button type="button" class="fc-adm-btn ghost" id="fc-bar-set" style="min-height:34px;padding:0 14px;font-size:12.5px">Settings</button>' +
+    '<button type="button" class="fc-adm-btn ghost" id="fc-bar-logout" style="min-height:34px;padding:0 14px;font-size:12.5px">Lock</button>';
   document.body.appendChild(bar);
 
   var panel = document.getElementById("fc-adm-panel");
   var editMode = false;
   var activeTab = "page";
 
-  function toggleInlineEdit(on) {
-    editMode = on;
-    document.body.classList.toggle("fc-editing", on);
-    getEditableNodes().forEach(function (el) {
-      el.setAttribute("data-fc-edit", on ? "true" : "false");
-      el.contentEditable = on ? "true" : "false";
-    });
-    var btn = document.getElementById("fc-bar-edit");
-    if (btn) btn.textContent = "Edit Text: " + (on ? "ON" : "OFF");
+  function showSavedToast() {
+    var btn = document.getElementById("fc-bar-save");
+    if (!btn) return;
+    btn.textContent = "Saved ✓";
+    setTimeout(function () { btn.textContent = "Save"; }, 1600);
   }
 
   function saveInlineTexts() {
@@ -193,22 +204,53 @@
       st.texts[idx] = el.innerHTML;
     });
     savePageState(st);
+    showSavedToast();
   }
+
+  function toggleInlineEdit(on) {
+    editMode = on;
+    document.body.classList.toggle("fc-editing", on);
+    getEditableNodes().forEach(function (el) {
+      el.setAttribute("data-fc-edit", on ? "true" : "false");
+      el.contentEditable = on ? "true" : "false";
+      if (on) {
+        el.onblur = saveInlineTexts;
+      }
+    });
+    var btn = document.getElementById("fc-bar-edit");
+    if (btn) {
+      btn.textContent = "Live Edit: " + (on ? "ON" : "OFF");
+      btn.style.background = on ? "#D90000" : "#3A3530";
+    }
+  }
+
+  // Prevent link navigation while Live Edit is ON so user can edit link/button text cleanly
+  document.addEventListener("click", function (e) {
+    if (editMode && !e.target.closest("#fc-adm-bar") && !e.target.closest("#fc-adm-backdrop")) {
+      var a = e.target.closest("a");
+      if (a) e.preventDefault();
+    }
+  }, true);
 
   function renderLogin() {
     panel.className = "fc-adm-panel is-login";
     panel.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">' +
-        '<div style="font-family:\'JetBrains Mono\',monospace;font-size:12px;color:#D90000;font-weight:700">FOCUS ADMIN ACCESS</div>' +
+        '<div style="font-family:\'JetBrains Mono\',monospace;font-size:12px;color:#D90000;font-weight:700">FOCUS STUDIO</div>' +
         '<button type="button" id="fc-adm-close" class="fc-adm-btn ghost" style="min-height:32px;padding:0 12px">&times;</button>' +
       '</div>' +
-      '<h2 style="margin:0 0 8px;font-family:\'Outfit\',sans-serif;font-weight:800;font-size:26px">Admin Login</h2>' +
-      '<p style="margin:0 0 18px;font-size:14px;color:#55504A">Enter your Focus Admin passcode to edit website text, manage sections, and open your Client &amp; Shoots Sheet.</p>' +
+      '<h2 style="margin:0 0 8px;font-family:\'Outfit\',sans-serif;font-weight:800;font-size:26px">Admin Access</h2>' +
+      '<p style="margin:0 0 18px;font-size:14px;color:#55504A">Enter passcode to unlock live editing and client management.</p>' +
       '<form id="fc-adm-login-form" style="display:grid;gap:12px">' +
-        '<input type="password" id="fc-adm-pass" class="fc-adm-input" placeholder="Passcode (default: focus2026)" required>' +
-        '<div id="fc-adm-err" style="display:none;color:#D90000;font-size:13px;font-weight:600">Incorrect passcode. Try again.</div>' +
-        '<button type="submit" class="fc-adm-btn" style="min-height:44px;font-size:15px">Unlock Admin Control</button>' +
+        '<input type="password" id="fc-adm-pass" class="fc-adm-input" placeholder="Enter passcode" autocomplete="off" required>' +
+        '<div id="fc-adm-err" style="display:none;color:#D90000;font-size:13px;font-weight:600">Incorrect passcode.</div>' +
+        '<button type="submit" class="fc-adm-btn" style="min-height:44px;font-size:15px">Unlock</button>' +
       '</form>';
+
+    setTimeout(function () {
+      var inp = document.getElementById("fc-adm-pass");
+      if (inp) inp.focus();
+    }, 50);
 
     document.getElementById("fc-adm-close").onclick = closeModal;
     document.getElementById("fc-adm-login-form").onsubmit = function (e) {
@@ -217,39 +259,36 @@
       if (val === getPass()) {
         sessionStorage.setItem(SESSION_KEY, "1");
         bar.classList.add("is-open");
-        renderDashboard();
+        toggleInlineEdit(true);
+        closeModal();
       } else {
         document.getElementById("fc-adm-err").style.display = "block";
       }
     };
   }
 
-  function renderDashboard() {
+  function renderDashboard(tab) {
+    if (tab) activeTab = tab;
     panel.className = "fc-adm-panel";
     panel.innerHTML =
       '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">' +
         '<div>' +
-          '<div style="font-family:\'JetBrains Mono\',monospace;font-size:11.5px;color:#D90000;font-weight:700">PREMIUM ADMIN CONTROL</div>' +
-          '<h2 style="margin:2px 0 0;font-family:\'Outfit\',sans-serif;font-weight:800;font-size:26px">Focus Cinema Studio OS</h2>' +
+          '<div style="font-family:\'JetBrains Mono\',monospace;font-size:11.5px;color:#D90000;font-weight:700">FOCUS CINEMA STUDIO OS</div>' +
+          '<h2 style="margin:2px 0 0;font-family:\'Outfit\',sans-serif;font-weight:800;font-size:24px">Control Panel</h2>' +
         '</div>' +
-        '<div style="display:flex;gap:8px">' +
-          '<button type="button" id="fc-adm-logout" class="fc-adm-btn ghost">Logout</button>' +
-          '<button type="button" id="fc-adm-close" class="fc-adm-btn dark">Close</button>' +
-        '</div>' +
+        '<button type="button" id="fc-adm-close" class="fc-adm-btn dark">Close</button>' +
       '</div>' +
       '<div class="fc-adm-tabs">' +
-        '<button type="button" class="fc-adm-tab' + (activeTab === "page" ? " is-active" : "") + '" data-tab="page">1. Edit Text &amp; Sections</button>' +
-        '<button type="button" class="fc-adm-tab' + (activeTab === "sheet" ? " is-active" : "") + '" data-tab="sheet">2. Client &amp; Shoots Sheet</button>' +
-        '<button type="button" class="fc-adm-tab' + (activeTab === "settings" ? " is-active" : "") + '" data-tab="settings">3. Passcode &amp; Backup</button>' +
+        '<button type="button" class="fc-adm-tab' + (activeTab === "page" ? " is-active" : "") + '" data-tab="page">Sections &amp; Add Block</button>' +
+        '<button type="button" class="fc-adm-tab' + (activeTab === "sheet" ? " is-active" : "") + '" data-tab="sheet">Client &amp; Shoots Sheet</button>' +
+        '<button type="button" class="fc-adm-tab' + (activeTab === "settings" ? " is-active" : "") + '" data-tab="settings">Passcode &amp; Backup</button>' +
       '</div>' +
       '<div id="fc-adm-body"></div>';
 
     document.getElementById("fc-adm-close").onclick = closeModal;
-    document.getElementById("fc-adm-logout").onclick = logout;
     panel.querySelectorAll(".fc-adm-tab").forEach(function (t) {
       t.onclick = function () {
-        activeTab = t.getAttribute("data-tab");
-        renderDashboard();
+        renderDashboard(t.getAttribute("data-tab"));
       };
     });
 
@@ -271,46 +310,25 @@
       return (
         '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.6);border:1px solid rgba(20,18,16,.1)">' +
           '<div><strong style="font-size:14px">' + escapeHtml(label) + '</strong> <span style="font-family:\'JetBrains Mono\',monospace;font-size:11px;color:#55504A">(' + escapeHtml(id) + ')</span></div>' +
-          '<div style="display:flex;gap:6px">' +
-            '<button type="button" class="fc-adm-btn ghost js-sec-toggle" data-id="' + escapeHtml(id) + '" style="min-height:32px;padding:0 12px;font-size:12px">' + (isHidden ? "Show Section" : "Remove / Hide") + '</button>' +
-          '</div>' +
+          '<button type="button" class="fc-adm-btn ghost js-sec-toggle" data-id="' + escapeHtml(id) + '" style="min-height:32px;padding:0 12px;font-size:12px">' + (isHidden ? "Show Section" : "Remove / Hide") + '</button>' +
         '</div>'
       );
     }).join("");
 
     body.innerHTML =
-      '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px">' +
-        '<button type="button" id="fc-toggle-edit-btn" class="fc-adm-btn">' + (editMode ? "Disable Inline Text Editing" : "Enable Inline Text Editing on Page") + '</button>' +
-        '<button type="button" id="fc-save-page-btn" class="fc-adm-btn dark">Save All Text Edits</button>' +
-        '<button type="button" id="fc-reset-page-btn" class="fc-adm-btn ghost">Reset Page to Original</button>' +
-      '</div>' +
-      '<h3 style="margin:0 0 10px;font-family:\'Outfit\',sans-serif;font-size:18px">Manage Page Sections (Show / Remove)</h3>' +
+      '<h3 style="margin:0 0 10px;font-family:\'Outfit\',sans-serif;font-size:18px">Show / Remove Page Sections</h3>' +
       '<div style="display:grid;gap:8px;margin-bottom:24px">' + secRows + '</div>' +
-      '<h3 style="margin:0 0 10px;font-family:\'Outfit\',sans-serif;font-size:18px">+ Add New Section to This Page</h3>' +
-      '<form id="fc-add-sec-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;padding:16px;border-radius:16px;background:rgba(255,255,255,.55);border:1px solid rgba(20,18,16,.12)">' +
-        '<input class="fc-adm-input" id="ns-tag" placeholder="Small Tag (e.g. NEW OFFER)">' +
-        '<input class="fc-adm-input" id="ns-title" placeholder="Section Heading *" required>' +
+      '<h3 style="margin:0 0 10px;font-family:\'Outfit\',sans-serif;font-size:18px">+ Add New Section</h3>' +
+      '<form id="fc-add-sec-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;padding:16px;border-radius:16px;background:rgba(255,255,255,.55);border:1px solid rgba(20,18,16,.12)">' +
+        '<input class="fc-adm-input" id="ns-tag" placeholder="Tag (e.g. NEW OFFER)">' +
+        '<input class="fc-adm-input" id="ns-title" placeholder="Heading *" required>' +
         '<input class="fc-adm-input" id="ns-btn" placeholder="Button Text (optional)">' +
         '<input class="fc-adm-input" id="ns-url" placeholder="Button Link (e.g. #contact)">' +
-        '<select class="fc-adm-input" id="ns-theme"><option value="glass">Apple Glass (Warm Cream)</option><option value="dark">Obsidian Black</option><option value="red">Focus Red</option></select>' +
-        '<input class="fc-adm-input" id="ns-body" placeholder="Paragraph / Details *" required style="grid-column:1/-1">' +
-        '<button type="submit" class="fc-adm-btn" style="grid-column:1/-1;min-height:44px">Add Section to Website</button>' +
+        '<select class="fc-adm-input" id="ns-theme"><option value="glass">Warm Cream Glass</option><option value="dark">Obsidian Black</option><option value="red">Focus Red</option></select>' +
+        '<input class="fc-adm-input" id="ns-body" placeholder="Description *" required style="grid-column:1/-1">' +
+        '<button type="submit" class="fc-adm-btn" style="grid-column:1/-1;min-height:44px">Add Section</button>' +
       '</form>';
 
-    document.getElementById("fc-toggle-edit-btn").onclick = function () {
-      toggleInlineEdit(!editMode);
-      closeModal();
-    };
-    document.getElementById("fc-save-page-btn").onclick = function () {
-      saveInlineTexts();
-      alert("Saved! Your text changes are stored on this browser.");
-    };
-    document.getElementById("fc-reset-page-btn").onclick = function () {
-      if (confirm("Reset this page back to its original text and sections?")) {
-        localStorage.removeItem(PAGE_KEY);
-        location.reload();
-      }
-    };
     body.querySelectorAll(".js-sec-toggle").forEach(function (btn) {
       btn.onclick = function () {
         var id = btn.getAttribute("data-id");
@@ -342,6 +360,7 @@
         theme: document.getElementById("ns-theme").value
       };
       appendCustomSectionDOM(sec, true);
+      if (editMode) toggleInlineEdit(true);
       renderPageTab(body);
     };
   }
@@ -366,13 +385,11 @@
         return '<tr>' + tds + '<td><button type="button" class="fc-adm-btn ghost js-del-row" data-row="' + i + '" style="min-height:28px;padding:0 10px;font-size:11px">Delete</button></td></tr>';
       }).join("");
 
-      document.getElementById("fc-sheet-tbody").innerHTML = trs || '<tr><td colspan="10" style="text-align:center;padding:24px;color:#55504A">No client shoots yet. Click "+ Add Client / Shoot" above.</td></tr>';
+      document.getElementById("fc-sheet-tbody").innerHTML = trs || '<tr><td colspan="10" style="text-align:center;padding:24px;color:#55504A">No client shoots yet.</td></tr>';
 
       body.querySelectorAll("#fc-sheet-tbody td[contenteditable]").forEach(function (td) {
         td.onblur = function () {
-          var ri = Number(td.getAttribute("data-row"));
-          var ck = td.getAttribute("data-col");
-          rows[ri][ck] = td.textContent.trim();
+          rows[Number(td.getAttribute("data-row"))][td.getAttribute("data-col")] = td.textContent.trim();
           saveClients(rows);
         };
       });
@@ -399,8 +416,7 @@
           '<thead><tr><th>Client Name</th><th>Project / Shoot</th><th>Shoot Date</th><th>Location</th><th>Deliverables</th><th>Fee (₹)</th><th>Payment</th><th>Status</th><th>Notes</th><th>Action</th></tr></thead>' +
           '<tbody id="fc-sheet-tbody"></tbody>' +
         '</table>' +
-      '</div>' +
-      '<p style="margin:10px 0 0;font-size:12.5px;color:#55504A">Tip: Click any cell above to edit directly like Excel or Google Sheets. Changes save automatically.</p>';
+      '</div>';
 
     drawTable();
 
@@ -419,12 +435,10 @@
       saveClients(rows);
       drawTable();
     };
-
     document.getElementById("fc-sheet-search").oninput = function (e) {
       q = e.target.value.trim().toLowerCase();
       drawTable();
     };
-
     document.getElementById("fc-export-csv").onclick = function () {
       var headers = ["Client Name", "Project / Shoot", "Shoot Date", "Location", "Deliverables", "Fee", "Payment", "Status", "Notes"];
       var keys = ["client", "project", "date", "location", "deliverables", "fee", "payment", "status", "notes"];
@@ -439,7 +453,6 @@
       a.download = "focus-cinema-client-shoots.csv";
       a.click();
     };
-
     document.getElementById("fc-print-sheet").onclick = function () {
       var w = window.open("", "_blank");
       if (!w) return;
@@ -454,15 +467,16 @@
 
   function renderSettingsTab(body) {
     body.innerHTML =
-      '<div style="display:grid;gap:20px;max-width:560px">' +
+      '<div style="display:grid;gap:16px;max-width:560px">' +
         '<form id="fc-pass-form" style="display:grid;gap:10px;padding:18px;border-radius:16px;background:rgba(255,255,255,.6);border:1px solid rgba(20,18,16,.12)">' +
           '<h3 style="margin:0;font-family:\'Outfit\',sans-serif">Change Admin Passcode</h3>' +
           '<input type="password" id="fc-new-pass" class="fc-adm-input" placeholder="Enter new passcode" required>' +
           '<button type="submit" class="fc-adm-btn">Update Passcode</button>' +
         '</form>' +
         '<div style="display:flex;flex-wrap:wrap;gap:10px;padding:18px;border-radius:16px;background:rgba(255,255,255,.6);border:1px solid rgba(20,18,16,.12)">' +
-          '<button type="button" id="fc-backup-export" class="fc-adm-btn dark">Export Full Backup (JSON)</button>' +
+          '<button type="button" id="fc-backup-export" class="fc-adm-btn dark">Export Backup (JSON)</button>' +
           '<label class="fc-adm-btn ghost" style="cursor:pointer">Import Backup (JSON)<input type="file" id="fc-backup-import" accept=".json" style="display:none"></label>' +
+          '<button type="button" id="fc-reset-page-btn" class="fc-adm-btn ghost">Reset Page to Default</button>' +
         '</div>' +
       '</div>';
 
@@ -471,11 +485,10 @@
       var np = document.getElementById("fc-new-pass").value.trim();
       if (np.length >= 4) {
         localStorage.setItem(PASS_KEY, np);
-        alert("Passcode updated!");
+        alert("Passcode updated.");
         document.getElementById("fc-new-pass").value = "";
       }
     };
-
     document.getElementById("fc-backup-export").onclick = function () {
       var data = { clients: getClients(), pageState: loadPageState() };
       var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -484,7 +497,6 @@
       a.download = "focus-cinema-backup.json";
       a.click();
     };
-
     document.getElementById("fc-backup-import").onchange = function (e) {
       var file = e.target.files[0];
       if (!file) return;
@@ -494,7 +506,6 @@
           var parsed = JSON.parse(reader.result);
           if (parsed.clients) saveClients(parsed.clients);
           if (parsed.pageState) savePageState(parsed.pageState);
-          alert("Backup restored! Reloading page.");
           location.reload();
         } catch (err) {
           alert("Invalid backup file.");
@@ -502,11 +513,17 @@
       };
       reader.readAsText(file);
     };
+    document.getElementById("fc-reset-page-btn").onclick = function () {
+      if (confirm("Reset this page back to its original text and sections?")) {
+        localStorage.removeItem(PAGE_KEY);
+        location.reload();
+      }
+    };
   }
 
-  function openModal() {
+  function openModal(tab) {
     backdrop.classList.add("is-open");
-    if (isAuthed()) renderDashboard();
+    if (isAuthed()) renderDashboard(tab || "page");
     else renderLogin();
   }
   function closeModal() {
@@ -523,11 +540,23 @@
     if (e.target.closest("[data-fc-admin-open]")) openModal();
     if (e.target === backdrop) closeModal();
   });
+  document.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === "F" || e.key === "f")) {
+      e.preventDefault();
+      openModal();
+    }
+  });
+
   document.getElementById("fc-bar-edit").onclick = function () { toggleInlineEdit(!editMode); };
-  document.getElementById("fc-bar-save").onclick = function () { saveInlineTexts(); alert("Saved!"); };
-  document.getElementById("fc-bar-open").onclick = openModal;
+  document.getElementById("fc-bar-save").onclick = saveInlineTexts;
+  document.getElementById("fc-bar-sec").onclick = function () { openModal("page"); };
+  document.getElementById("fc-bar-sheet").onclick = function () { openModal("sheet"); };
+  document.getElementById("fc-bar-set").onclick = function () { openModal("settings"); };
   document.getElementById("fc-bar-logout").onclick = logout;
 
   applySavedPageState();
-  if (isAuthed()) bar.classList.add("is-open");
+  if (isAuthed()) {
+    bar.classList.add("is-open");
+    toggleInlineEdit(true);
+  }
 })();

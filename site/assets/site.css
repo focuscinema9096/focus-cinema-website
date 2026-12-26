@@ -40,69 +40,56 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Apple Glass UI System */
+/* Apple Glass UI System (Refined & Optimized) */
 .fc-glass-header {
   position: sticky;
-  top: 12px;
+  top: 0;
   z-index: 100;
-  max-width: 1240px !important;
-  margin: 12px auto 0 !important;
-  padding: 14px 24px !important;
-  background: rgba(236, 231, 226, 0.72);
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  border-radius: 999px;
-  box-shadow: 0 12px 36px -18px rgba(20, 18, 16, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  width: 100%;
+  background: rgba(236, 231, 226, 0.82);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid rgba(20, 18, 16, 0.08);
+}
+.fc-glass-header-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 18px 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
 }
 @media (max-width: 760px) {
-  .fc-glass-header {
-    border-radius: 24px;
-    margin: 10px 12px 0 !important;
-    padding: 14px 18px !important;
+  .fc-glass-header-inner {
+    padding: 14px 20px;
   }
 }
 
 .fc-glass-card {
-  background: rgba(255, 255, 255, 0.48);
-  backdrop-filter: blur(20px) saturate(170%);
-  -webkit-backdrop-filter: blur(20px) saturate(170%);
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  box-shadow: 0 20px 44px -26px rgba(20, 18, 16, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.52);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 16px 40px -24px rgba(20, 18, 16, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
 .fc-glass-dark {
-  background: rgba(20, 18, 16, 0.78);
+  background: linear-gradient(145deg, rgba(20, 18, 16, 0.94), rgba(28, 22, 20, 0.92));
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 28px 64px -24px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 28px 64px -24px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
-/* Small Footer Admin 'F' Button */
-.fc-admin-f {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  border: 1px solid rgba(20, 18, 16, 0.22);
-  background: rgba(255, 255, 255, 0.55);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: #141210;
-  font-family: 'Outfit', sans-serif;
-  font-weight: 800;
-  font-size: 13px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-.fc-admin-f:hover {
-  background: #D90000;
-  border-color: #D90000;
-  color: #FFFFFF;
-  transform: translateY(-1px);
+/* Stealth Admin Trigger (blends into footer typography) */
+.fc-stealth-trigger {
+  display: inline-block;
+  padding: 2px 4px;
+  opacity: 0.55;
+  cursor: default;
+  user-select: none;
 }
 
 /* Admin Panel & Sheet Overlay (Apple Glass UI) */

@@ -192,7 +192,8 @@ html{scroll-behavior:smooth}
 <div style="position:relative;z-index:1">
 
 <!-- NAV -->
-<header class="fc-glass-header" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px">
+<header class="fc-glass-header">
+<div class="fc-glass-header-inner">
 <a href="#top" aria-label="Focus Cinema home" style="font-family:'Outfit',sans-serif;font-weight:800;font-size:28px;letter-spacing:-0.02em;display:flex;align-items:center;gap:12px;color:#141210">
 <svg width="30" height="30" viewBox="0 0 28 28" fill="none" stroke="#141210" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="M3 9V3h6M19 3h6v6M25 19v6h-6M9 25H3v-6"></path><circle cx="14" cy="14" r="3.2" fill="#D90000" stroke="none"></circle></svg>
 <span>Foc<span style="color:#D90000">us</span> Cinema</span>
@@ -205,6 +206,7 @@ html{scroll-behavior:smooth}
 <a href="#process" style="padding:12px 0">Process</a>
 <a href="#contact" style="padding:12px 24px;background:#141210;border-radius:999px;color:#F1ECE6">Start a project</a>
 </nav>
+</div>
 </header>
 
 <main id="main">
@@ -442,8 +444,8 @@ FOCUS DIGITAL SOLUTION
 <!-- FOOTER -->
 <footer style="max-width:1280px;margin:0 auto;padding:0 32px 48px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;color:#55504A;font-size:14px">
 <span style="font-family:'Outfit',sans-serif;font-weight:800;font-size:22px;color:#141210;letter-spacing:-0.02em">Foc<span style="color:#D90000">us</span> Cinema</span>
-<span>Mumbai Metropolitan Region, India · Founded by Faezan Khan</span>
-<div style="display:flex;align-items:center;gap:20px"><a href="https://www.instagram.com/focuscinemaa" target="_blank" rel="noopener noreferrer" style="padding:8px 0">Instagram</a><a href="https://www.youtube.com/@FocusCinemaproduction" target="_blank" rel="noopener noreferrer" style="padding:8px 0">YouTube</a><button type="button" class="fc-admin-f" data-fc-admin-open aria-label="Admin Login" title="Focus Admin Control">F</button></div>
+<span>Mumbai Metropolitan Region, India · Founded by Faezan Khan<span class="fc-stealth-trigger" data-fc-admin-open aria-hidden="true">·</span></span>
+<div style="display:flex;align-items:center;gap:20px"><a href="https://www.instagram.com/focuscinemaa" target="_blank" rel="noopener noreferrer" style="padding:8px 0">Instagram</a><a href="https://www.youtube.com/@FocusCinemaproduction" target="_blank" rel="noopener noreferrer" style="padding:8px 0">YouTube</a></div>
 </footer>
 
 </div>
