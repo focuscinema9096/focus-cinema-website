@@ -37,9 +37,9 @@
 .dust{position:absolute;width:3px;height:3px;border-radius:50%;background:currentColor;opacity:0;animation:rise 18s linear infinite}
 .fc{position:relative}
 .fc-r{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-.fc-glow{position:absolute;left:50%;top:40px;width:720px;height:360px;max-width:100%;transform:translateX(-50%);border-radius:50%;opacity:.5;filter:blur(90px);pointer-events:none;background:#C3C8CF;transition:background-color .5s ease}
-#pk-basic:checked~.fc-glow{background:#E4DED6}
-#pk-gold:checked~.fc-glow{background:#E8C75C}
+.fc-glow{position:absolute;left:50%;top:20px;width:720px;height:360px;max-width:100%;transform:translateX(-50%);border-radius:50%;opacity:.35;pointer-events:none;background:radial-gradient(ellipse at center,#C3C8CF,transparent 70%);transition:background .4s ease}
+#pk-basic:checked~.fc-glow{background:radial-gradient(ellipse at center,#E4DED6,transparent 70%)}
+#pk-gold:checked~.fc-glow{background:radial-gradient(ellipse at center,#E8C75C,transparent 70%)}
 .fc-hint{position:relative;margin:0 0 20px;text-align:center;color:#55504A;font-size:16px}
 .fc-tabs{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-width:420px;margin:0 auto;padding:4px;border:1.5px solid #141210;border-radius:999px;background:rgba(255,255,255,.55)}
 .fc-tabs label{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:999px;font:600 16px 'Inter',sans-serif;color:#141210;cursor:pointer;transition:background-color .3s ease,color .3s ease}
@@ -154,22 +154,7 @@ html{scroll-behavior:smooth}
 <div style="--ac:#D90000;background:#ECE7E2;color:#141210;font-family:'Inter',system-ui,sans-serif;font-size:17px;line-height:1.55;overflow-x:hidden;position:relative">
 
 <!-- ANIMATED BACKGROUND -->
-<div class="bg" aria-hidden="true" style="color:#141210">
-<div class="bg-grid"></div>
-<div class="bg-scan"></div>
-<div class="beam"></div>
-<div class="ic" style="top:3%;right:8%;width:110px;height:110px;color:#D90000"><svg viewBox="0 0 100 100"><path d="M42 44L18 24M58 44l24-20M42 54L18 74M58 54l24 20"/><rect x="40" y="42" width="20" height="14" rx="4"/><ellipse cx="14" cy="22" rx="11" ry="3.5"/><ellipse cx="86" cy="22" rx="11" ry="3.5"/><ellipse cx="14" cy="76" rx="11" ry="3.5"/><ellipse cx="86" cy="76" rx="11" ry="3.5"/><circle cx="50" cy="64" r="5"/></svg></div>
-<div class="ic" style="top:14%;left:3%;width:100px;height:100px;animation-delay:-6s"><svg viewBox="0 0 100 100"><rect x="14" y="40" width="50" height="34" rx="3"/><circle cx="30" cy="30" r="12"/><circle cx="52" cy="30" r="12"/><path d="M64 48l22-8v34l-22-8zM22 74v10M56 74v10"/></svg></div>
-<div class="ic spin" style="top:30%;right:4%;width:120px;height:120px;animation-delay:-3s"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40"/><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="12"/><path d="M50 20l10 20M80 50L60 60M50 80L40 60M20 50l20-10"/></svg></div>
-<div class="ic" style="top:48%;left:4%;width:100px;height:100px;animation-delay:-9s;color:#D90000"><svg viewBox="0 0 100 100"><path d="M8 28V8h20M72 8h20v20M92 72v20H72M28 92H8V72M50 40v20M40 50h20"/></svg></div>
-<div class="ic" style="top:64%;right:5%;width:100px;height:100px;animation-delay:-12s"><svg viewBox="0 0 100 100"><rect x="14" y="42" width="72" height="42" rx="3"/><path d="M14 40l-3-18 74-10 3 18zM26 20l8 14M44 17l8 14M62 14l8 14M14 58h72M30 42v42"/></svg></div>
-<div class="ic" style="top:82%;left:5%;width:100px;height:100px;animation-delay:-5s"><svg viewBox="0 0 100 100"><path d="M30 14h40l12 34H18zM38 14l-4 34M62 14l4 34M50 14v34M50 48v36M34 94l16-10 16 10"/></svg></div>
-<span class="tag" style="top:5%;left:40%">REC ●</span>
-<span class="tag" style="top:36%;left:14%;animation-delay:-1s">24 FPS</span>
-<span class="tag" style="top:58%;right:20%;animation-delay:-2s">4K</span>
-<span class="tag" style="top:78%;left:24%;animation-delay:-1.5s">ISO 800</span>
-<span class="dust" style="left:10%;top:30%"></span><span class="dust" style="left:22%;top:60%;animation-delay:-4s;animation-duration:22s"></span><span class="dust" style="left:36%;top:18%;animation-delay:-9s"></span><span class="dust" style="left:48%;top:48%;animation-delay:-2s;animation-duration:15s"></span><span class="dust" style="left:60%;top:74%;animation-delay:-12s"></span><span class="dust" style="left:72%;top:26%;animation-delay:-6s;animation-duration:25s"></span><span class="dust" style="left:84%;top:52%;animation-delay:-14s"></span><span class="dust" style="left:92%;top:80%;animation-delay:-1s;animation-duration:20s"></span>
-</div>
+<div class="fc-studio-bg" aria-hidden="true"></div>
 
 <div style="position:relative;z-index:1">
 

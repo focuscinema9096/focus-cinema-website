@@ -57,7 +57,7 @@
 .af{position:absolute;width:150px;height:110px;opacity:.4;animation:af 9s ease-in-out infinite}
 .af svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}
 .dust{position:absolute;width:3px;height:3px;border-radius:50%;background:currentColor;opacity:0;animation:rise 18s linear infinite}
-.focus{animation:pull 2.2s cubic-bezier(.2,.7,.2,1) both}
+.focus{animation:pull .55s cubic-bezier(.25,1,.5,1) both}
 .float{animation:float2 8s ease-in-out infinite}
 .vf{position:absolute;width:84px;height:84px;border:4px solid #141210;animation:breathe 4s ease-in-out infinite}
 .marq-track{display:flex;width:max-content;animation:marq 50s linear infinite}
@@ -89,7 +89,7 @@
 @keyframes play{from{left:0}to{left:100%}}
 @keyframes af{0%,100%{transform:translate(0,0) scale(1)}30%{transform:translate(-160px,80px) scale(.7)}60%{transform:translate(90px,170px) scale(1.2)}}
 @keyframes rise{0%{transform:translateY(0);opacity:0}10%{opacity:.5}100%{transform:translateY(-420px);opacity:0}}
-@keyframes pull{from{filter:blur(16px);opacity:.15}to{filter:blur(0);opacity:1}}
+@keyframes pull{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
 @keyframes float2{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
 @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(.88)}}
 @keyframes marq{to{transform:translateX(-50%)}}
@@ -149,45 +149,8 @@ html{scroll-behavior:smooth}
 
 <div style="background:#ECE7E2;color:#141210;font-family:'Inter',system-ui,sans-serif;font-size:17px;line-height:1.55;overflow-x:hidden;position:relative">
 
-<!-- ANIMATED BACKGROUND -->
-<div class="bg" aria-hidden="true" style="color:#141210">
-<div class="bg-grid"></div>
-<div class="bg-scan"></div>
-<div class="floor"></div>
-<div class="beam"></div>
-<div class="bg-vig"></div>
-<div class="bg-big spin"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"></circle><circle cx="50" cy="50" r="38"></circle><circle cx="50" cy="50" r="14"></circle><path d="M50 12l14 26M88 50L62 64M50 88L36 62M12 50l26-14M77 23L60 42M77 77L58 60M23 77l19-17M23 23l19 17"></path></svg></div>
-<div class="wheel"></div>
-<div class="bg-filmwrap">
-<svg class="bg-film" style="left:12px" width="46" viewBox="0 0 46 400" preserveAspectRatio="none"><defs><pattern id="fp" width="46" height="36" patternUnits="userSpaceOnUse"><rect x="6" y="9" width="10" height="18" rx="2" fill="currentColor"></rect><rect x="30" y="9" width="10" height="18" rx="2" fill="currentColor"></rect></pattern></defs><rect class="roll" x="0" y="-36" width="46" height="6000" fill="url(#fp)"></rect><rect x="1" y="0" width="44" height="100%" fill="none" stroke="currentColor" stroke-width="2"></rect></svg>
-<svg class="bg-film" style="right:12px" width="46" viewBox="0 0 46 400" preserveAspectRatio="none"><rect class="roll" style="animation-direction:reverse" x="0" y="-36" width="46" height="6000" fill="url(#fp)"></rect><rect x="1" y="0" width="44" height="100%" fill="none" stroke="currentColor" stroke-width="2"></rect></svg>
-</div>
-<svg class="band" style="top:25%" width="100%" height="70"><defs><pattern id="fr" width="120" height="70" patternUnits="userSpaceOnUse"><rect x="8" y="16" width="104" height="38" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"></rect><rect x="14" y="4" width="8" height="6" rx="1" fill="currentColor"></rect><rect x="56" y="4" width="8" height="6" rx="1" fill="currentColor"></rect><rect x="98" y="4" width="8" height="6" rx="1" fill="currentColor"></rect><rect x="14" y="60" width="8" height="6" rx="1" fill="currentColor"></rect><rect x="56" y="60" width="8" height="6" rx="1" fill="currentColor"></rect><rect x="98" y="60" width="8" height="6" rx="1" fill="currentColor"></rect></pattern></defs><rect class="slide" x="-120" y="0" width="4000" height="70" fill="url(#fr)"></rect></svg>
-<svg class="band" style="top:91%" width="100%" height="70"><rect class="slide" style="animation-direction:reverse" x="-120" y="0" width="4000" height="70" fill="url(#fr)"></rect></svg>
-<div class="wave" style="top:39%;right:6%;width:240px;height:50px;color:#D90000"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-<div class="tl" style="top:55%;color:#D90000"><svg viewBox="0 0 1000 74" preserveAspectRatio="none"><g fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-width="1.5"><rect vector-effect="non-scaling-stroke" x="10" y="0" width="180" height="20" rx="3"></rect><rect vector-effect="non-scaling-stroke" x="210" y="0" width="90" height="20" rx="3"></rect><rect vector-effect="non-scaling-stroke" x="320" y="0" width="260" height="20" rx="3"></rect><rect vector-effect="non-scaling-stroke" x="600" y="0" width="140" height="20" rx="3"></rect><rect vector-effect="non-scaling-stroke" x="760" y="0" width="230" height="20" rx="3"></rect><rect vector-effect="non-scaling-stroke" x="60" y="26" width="120" height="20" rx="3"></rect><rect vector-effect="non-scaling-stroke" x="200" y="26" width="300" height="20" rx="3"></rect><rect vector-effect="non-scaling-stroke" x="520" y="26" width="170" height="20" rx="3"></rect><rect vector-effect="non-scaling-stroke" x="720" y="26" width="250" height="20" rx="3"></rect><rect vector-effect="non-scaling-stroke" x="0" y="52" width="260" height="20" rx="3"></rect><rect vector-effect="non-scaling-stroke" x="280" y="52" width="80" height="20" rx="3"></rect><rect vector-effect="non-scaling-stroke" x="380" y="52" width="400" height="20" rx="3"></rect><rect vector-effect="non-scaling-stroke" x="800" y="52" width="190" height="20" rx="3"></rect></g></svg><div class="ph"></div></div>
-<div class="af" style="top:12%;left:52%;color:#D90000"><svg viewBox="0 0 150 110"><path d="M4 30V4h26M120 4h26v26M146 80v26h-26M30 106H4V80M68 55h14M75 48v14"></path></svg></div>
-<div class="af" style="top:40%;left:26%;animation-delay:-4s;animation-duration:12s"><svg viewBox="0 0 150 110"><path d="M4 30V4h26M120 4h26v26M146 80v26h-26M30 106H4V80M68 55h14M75 48v14"></path></svg></div>
-<div class="ic" style="top:3%;left:6%;width:120px;height:120px"><svg viewBox="0 0 100 100"><rect x="14" y="40" width="50" height="34" rx="3"></rect><circle cx="30" cy="30" r="12"></circle><circle cx="52" cy="30" r="12"></circle><path d="M64 48l22-8v34l-22-8zM22 74v10M56 74v10"></path></svg></div>
-<div class="ic" style="top:11%;right:7%;width:110px;height:110px;animation-duration:19s;animation-delay:-5s;color:#D90000"><svg viewBox="0 0 100 100"><path d="M42 44L18 24M58 44l24-20M42 54L18 74M58 54l24 20"></path><rect x="40" y="42" width="20" height="14" rx="4"></rect><ellipse cx="14" cy="22" rx="11" ry="3.5"></ellipse><ellipse cx="86" cy="22" rx="11" ry="3.5"></ellipse><ellipse cx="14" cy="76" rx="11" ry="3.5"></ellipse><ellipse cx="86" cy="76" rx="11" ry="3.5"></ellipse><circle cx="50" cy="64" r="5"></circle></svg></div>
-<div class="ic" style="top:19%;left:3%;width:100px;height:100px;animation-duration:21s;animation-delay:-9s"><svg viewBox="0 0 100 100"><rect x="14" y="42" width="72" height="42" rx="3"></rect><path d="M14 40l-3-18 74-10 3 18zM26 20l8 14M44 17l8 14M62 14l8 14M14 58h72M30 42v42"></path></svg></div>
-<div class="ic spin" style="top:28%;right:4%;width:130px;height:130px;animation-duration:18s;animation-delay:-2s"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40"></circle><circle cx="50" cy="50" r="6"></circle><circle cx="50" cy="26" r="8"></circle><circle cx="50" cy="74" r="8"></circle><circle cx="26" cy="50" r="8"></circle><circle cx="74" cy="50" r="8"></circle></svg></div>
-<div class="ic" style="top:36%;left:7%;width:110px;height:110px;animation-duration:17s;animation-delay:-7s;color:#D90000"><svg viewBox="0 0 100 100"><path d="M30 14h40l12 34H18zM38 14l-4 34M62 14l4 34M50 14v34M50 48v36M34 94l16-10 16 10"></path></svg></div>
-<div class="ic" style="top:44%;right:9%;width:100px;height:100px;animation-duration:20s;animation-delay:-11s"><svg viewBox="0 0 100 100"><rect x="30" y="18" width="40" height="22" rx="3"></rect><circle cx="40" cy="29" r="7"></circle><path d="M50 40v14M50 54L28 92M50 54L72 92M50 54v38"></path></svg></div>
-<div class="ic" style="top:52%;left:4%;width:90px;height:90px;animation-duration:22s;animation-delay:-4s"><svg viewBox="0 0 100 100"><rect x="40" y="12" width="20" height="40" rx="10"></rect><path d="M30 40v6a20 20 0 0040 0v-6M50 66v22M36 88h28"></path></svg></div>
-<div class="ic" style="top:58%;right:5%;width:100px;height:100px;animation-duration:18s;animation-delay:-8s;color:#D90000"><svg viewBox="0 0 100 100"><path d="M8 28V8h20M72 8h20v20M92 72v20H72M28 92H8V72M50 40v20M40 50h20"></path></svg></div>
-<div class="ic spin" style="top:84%;left:6%;width:120px;height:120px;animation-duration:20s;animation-delay:-6s"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40"></circle><circle cx="50" cy="50" r="30"></circle><circle cx="50" cy="50" r="12"></circle><path d="M50 20l10 20M80 50L60 60M50 80L40 60M20 50l20-10"></path></svg></div>
-<div class="ic" style="top:89%;right:8%;width:110px;height:110px;animation-duration:17s;animation-delay:-10s"><svg viewBox="0 0 100 100"><rect x="14" y="40" width="50" height="34" rx="3"></rect><circle cx="30" cy="30" r="12"></circle><circle cx="52" cy="30" r="12"></circle><path d="M64 48l22-8v34l-22-8zM22 74v10M56 74v10"></path></svg></div>
-<span class="tag" style="top:4%;right:22%">REC ●</span>
-<span class="tag" style="top:17%;left:16%;animation-delay:-1s">24 FPS</span>
-<span class="tag" style="top:8%;left:36%;animation-delay:-2s">SCENE 12 / TAKE 03</span>
-<span class="tag" style="top:33%;right:18%;animation-delay:-2s">F/2.8</span>
-<span class="tag" style="top:42%;left:44%;animation-delay:-0.7s">AF LOCK</span>
-<span class="tag" style="top:47%;left:20%;animation-delay:-1.5s">ISO 800</span>
-<span class="tag" style="top:60%;right:24%;animation-delay:-0.5s">4K</span>
-<span class="tag" style="top:86%;left:22%;animation-delay:-2.5s">TC 00:01:06</span>
-<span class="dust" style="left:8%;top:30%"></span><span class="dust" style="left:15%;top:62%;animation-delay:-4s;animation-duration:22s"></span><span class="dust" style="left:24%;top:18%;animation-delay:-9s"></span><span class="dust" style="left:31%;top:48%;animation-delay:-2s;animation-duration:15s"></span><span class="dust" style="left:39%;top:74%;animation-delay:-12s"></span><span class="dust" style="left:46%;top:9%;animation-delay:-6s;animation-duration:25s"></span><span class="dust" style="left:53%;top:36%;animation-delay:-14s"></span><span class="dust" style="left:61%;top:58%;animation-delay:-1s;animation-duration:20s"></span><span class="dust" style="left:68%;top:22%;animation-delay:-8s"></span><span class="dust" style="left:74%;top:44%;animation-delay:-16s;animation-duration:14s"></span><span class="dust" style="left:82%;top:68%;animation-delay:-5s"></span><span class="dust" style="left:88%;top:14%;animation-delay:-11s;animation-duration:23s"></span><span class="dust" style="left:93%;top:52%;animation-delay:-3s"></span><span class="dust" style="left:19%;top:88%;animation-delay:-7s;animation-duration:17s"></span><span class="dust" style="left:57%;top:92%;animation-delay:-13s"></span><span class="dust" style="left:78%;top:84%;animation-delay:-10s;animation-duration:21s"></span>
-</div>
+<!-- ZERO-LAG APPLE STUDIO BACKDROP -->
+<div class="fc-studio-bg" aria-hidden="true"></div>
 
 <div style="position:relative;z-index:1">
 
