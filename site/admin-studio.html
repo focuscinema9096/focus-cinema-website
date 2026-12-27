@@ -92,19 +92,36 @@
     return { month: "November", year: "2026" };
   }
 
+  var REAL_CLIENTS = [
+    { month: "January", year: "2027", client: "Tushar Bhai (Vasai)", project: "Wedding Reel", date: "30/01/2027", location: "Mumbai", deliverables: "5-6 Reels", fee: "8000", advance: "2000", payment: "Advance", status: "Scheduled", notes: "Booked" },
+    { month: "January", year: "2027", client: "Genzii Photography", project: "Drone Shoot", date: "03/01/2027", location: "Jogeshwari Hkb Lawn", deliverables: "Raw Data", fee: "5000", advance: "2000", payment: "Advance", status: "Scheduled", notes: "Booked" },
+    { month: "January", year: "2027", client: "Genzii Photography", project: "Drone Shoot", date: "01/01/2027", location: "Powai", deliverables: "Raw Data", fee: "5000", advance: "2000", payment: "Advance", status: "Scheduled", notes: "Booked" },
+    { month: "November", year: "2026", client: "Growmore", project: "Video Production", date: "01/11/2026", location: "Mumbai", deliverables: "20+ Videos", fee: "15400", advance: "0", payment: "Paid", status: "Scheduled", notes: "Done" },
+    { month: "November", year: "2026", client: "Investor Choice", project: "Video Production", date: "01/11/2026", location: "Mira Road", deliverables: "5 Videos + PM", fee: "12000", advance: "6000", payment: "Advance", status: "Scheduled", notes: "Working", billUrl: "bills/investor-choice-bill.pdf" },
+    { month: "December", year: "2026", client: "Suryoday Heights", project: "Offline Software", date: "01/12/2026", location: "Vasai West", deliverables: "Software Building", fee: "20000", advance: "0", payment: "Pending", status: "Scheduled", notes: "Working" },
+    { month: "December", year: "2026", client: "Suryoday Heights", project: "Website", date: "01/12/2026", location: "Vasai West", deliverables: "Website Build", fee: "20000", advance: "0", payment: "Pending", status: "Scheduled", notes: "Working" },
+    { month: "December", year: "2026", client: "Homestone", project: "Website", date: "01/12/2026", location: "Vasai West", deliverables: "Website Build", fee: "15000", advance: "0", payment: "Pending", status: "Scheduled", notes: "Working" },
+    { month: "November", year: "2026", client: "Suryoday Heights", project: "Video Production", date: "01/12/2026", location: "Vasai West", deliverables: "5 Videos", fee: "5000", advance: "5000", payment: "Paid", status: "Delivered", notes: "Done" },
+    { month: "November", year: "2026", client: "Skylark SH", project: "Video Production", date: "01/12/2026", location: "Vasai West", deliverables: "5 Videos", fee: "5000", advance: "5000", payment: "Paid", status: "Delivered", notes: "Done" },
+    { month: "November", year: "2026", client: "Homestone", project: "Video Production", date: "01/12/2026", location: "Vasai West", deliverables: "8-10 Videos", fee: "15000", advance: "15000", payment: "Paid", status: "Delivered", notes: "Done" },
+    { month: "December", year: "2026", client: "Viral (Venu Realty)", project: "Video Shoot", date: "01/12/2026", location: "Vasai West", deliverables: "5 Flat Videos", fee: "5000", advance: "0", payment: "Pending", status: "Scheduled", notes: "Work Starting Soon" },
+    { month: "December", year: "2026", client: "Viral (Bless)", project: "AV Video", date: "26/12/2026", location: "Vasai West", deliverables: "Drone + Walkthrough", fee: "25000", advance: "0", payment: "Pending", status: "Delivered", notes: "Final Touch" },
+    { month: "December", year: "2026", client: "Suryoday Heights", project: "Real Estate Drone & Walkthrough", date: "01/12/2026", location: "Vasai West, Suncity", deliverables: "Drone + Walkthrough + Stills", fee: "25000", advance: "0", payment: "Pending", status: "Shot Done", notes: "Color grading in progress" }
+  ];
+
   function getClients() {
     var rows = [];
     try {
       var raw = localStorage.getItem(SHEET_KEY);
       if (raw) rows = JSON.parse(raw);
     } catch (e) {}
-    if (!rows || !rows.length) {
-      rows = [
-        { month: "November", year: "2026", client: "Investor Choice", project: "6-Video Content Shoot & Post-Production", date: "08/11/2026", location: "Mumbai", deliverables: "6 Videos + Posting (FC-QT-2026-084)", fee: "12000", advance: "6000", bookingDate: "08/11/2026", payment: "Advance", status: "In Edit", notes: "Irshad Yunus Bhathara", billUrl: "bills/investor-choice-bill.pdf" },
-        { month: "November", year: "2026", client: "Fairfield by Marriott", project: "Hospitality & Property Film", date: "10/11/2026", location: "Vadodara", deliverables: "1x 4K Film + 3x Reels", fee: "45000", advance: "45000", bookingDate: "05/11/2026", payment: "Paid", status: "Delivered", notes: "Published on YouTube" },
-        { month: "December", year: "2026", client: "Suryoday Heights", project: "Real Estate Drone & Walkthrough", date: "01/12/2026", location: "Mumbai", deliverables: "Drone + Walkthrough + Stills", fee: "60000", advance: "25000", bookingDate: "25/11/2026", payment: "Advance", status: "In Edit", notes: "Advance received, balance on delivery" },
-        { month: "October", year: "2026", client: "Novotel Imagicaa", project: "Resort Campaign Shoot", date: "18/10/2026", location: "Khopoli", deliverables: "Campaign Film + 5 Reels", fee: "55000", advance: "55000", bookingDate: "12/10/2026", payment: "Paid", status: "Delivered", notes: "Completed & delivered" }
-      ];
+    var hasOldDemo = rows && rows.some(function (r) {
+      return r.client === "Fairfield by Marriott" || r.client === "Novotel Imagicaa";
+    });
+    if (!rows || !rows.length || (hasOldDemo && !localStorage.getItem("fc_real_backup_synced_v1"))) {
+      rows = REAL_CLIENTS.map(function (x) { return Object.assign({}, x); });
+      saveClients(rows);
+      localStorage.setItem("fc_real_backup_synced_v1", "1");
     }
     rows.forEach(function (r) {
       if (r.date) r.date = formatIndianDate(r.date);
@@ -124,14 +141,6 @@
         r.advance = String(num(r.advance));
       }
     });
-    if (!localStorage.getItem("fc_ic_bill_seeded_v1")) {
-      var hasIC = rows.some(function (r) { return String(r.client || "").toLowerCase().indexOf("investor choice") !== -1; });
-      if (!hasIC) {
-        rows.unshift({ month: "November", year: "2026", client: "Investor Choice", project: "6-Video Content Shoot & Post-Production", date: "08/11/2026", location: "Mumbai", deliverables: "6 Videos + Posting (FC-QT-2026-084)", fee: "12000", advance: "6000", bookingDate: "08/11/2026", payment: "Advance", status: "In Edit", notes: "Irshad Yunus Bhathara", billUrl: "bills/investor-choice-bill.pdf" });
-        saveClients(rows);
-      }
-      localStorage.setItem("fc_ic_bill_seeded_v1", "1");
-    }
     return rows;
   }
 
@@ -530,9 +539,37 @@
       var ED_KEY = "fc_editor_edits_v1";
       var SAL_KEY = "fc_editor_salaries_v1";
       function loadArr(k, fb) { try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (_) { return fb; } }
-      var accounts = loadArr(ACC_KEY, [{ id: "editor1", name: "Focus Editor", role: "Lead Video Editor", passcode: "editor2026" }]);
+      var REAL_ACCS = [
+        { id: "Amaan.fc", name: "Amaan Shaikh", role: "Video Editor", passcode: "amaan123" },
+        { id: "Jishan.fc", name: "Jishan Khan", role: "Video Editor", isManager: false, passcode: "jishan123" },
+        { id: "jishan.focuscinema", name: "Jishan Khan", role: "Admin Manager", isManager: true, passcode: "jishan2008" }
+      ];
+      var REAL_EDITS = [
+        { id: "ed_1798363375901", editorId: "Amaan.fc", editorName: "Amaan Shaikh", client: "Skylark", workName: "CP video", date: "27/12/2026", month: "December", year: "2026", status: "Assigned", notes: "Do it" },
+        { id: "ed_1798362786509", editorId: "Amaan.fc", editorName: "Amaan Shaikh", client: "Suryoday", workName: "Suroyday (Mahesh Kevat)", date: "27/12/2026", month: "December", year: "2026", status: "Completed", notes: "Video Competed" },
+        { id: "ed_1798363677419", editorId: "Jishan.fc", editorName: "Jishan Khan", client: "Skylark", workName: "CP video", date: "27/12/2026", month: "December", year: "2026", status: "Assigned", notes: "Do it" }
+      ];
+      var REAL_SAL = [
+        { id: "sal_1798364189600", editorId: "Amaan.fc", editorName: "Amaan Shaikh", month: "November", year: "2026", amount: 6000, status: "Received", paymentDate: "6 Dec 2026" }
+      ];
+      var accounts = loadArr(ACC_KEY, []);
+      if (!accounts.length || (accounts.length === 1 && accounts[0].id === "editor1" && !localStorage.getItem("fc_real_team_seeded_v1"))) {
+        accounts = REAL_ACCS.slice();
+        localStorage.setItem(ACC_KEY, JSON.stringify(accounts));
+        localStorage.setItem("fc_real_team_seeded_v1", "1");
+      }
       var edits = loadArr(ED_KEY, []);
+      if (!edits.length && !localStorage.getItem("fc_real_edits_seeded_v1")) {
+        edits = REAL_EDITS.slice();
+        localStorage.setItem(ED_KEY, JSON.stringify(edits));
+        localStorage.setItem("fc_real_edits_seeded_v1", "1");
+      }
       var salaries = loadArr(SAL_KEY, []);
+      if (!salaries.length && !localStorage.getItem("fc_real_sal_seeded_v1")) {
+        salaries = REAL_SAL.slice();
+        localStorage.setItem(SAL_KEY, JSON.stringify(salaries));
+        localStorage.setItem("fc_real_sal_seeded_v1", "1");
+      }
 
       var profEl = document.getElementById("cp-ed-profiles");
       if (profEl) {

@@ -311,9 +311,34 @@
 
     function getAccounts() {
       var list = loadJSON(EDITORS_ACCOUNTS_KEY, null);
-      if (!Array.isArray(list) || list.length === 0) {
-        list = [{ id: "editor1", name: "Focus Editor", role: "Lead Video Editor", passcode: "editor2026" }];
+      if (!Array.isArray(list) || list.length === 0 || (list.length === 1 && list[0].id === "editor1" && !localStorage.getItem("fc_real_team_seeded_v1"))) {
+        list = [
+          { id: "Amaan.fc", name: "Amaan Shaikh", role: "Video Editor", passcode: "amaan123" },
+          { id: "Jishan.fc", name: "Jishan Khan", role: "Video Editor", isManager: false, passcode: "jishan123" },
+          { id: "jishan.focuscinema", name: "Jishan Khan", role: "Admin Manager", isManager: true, passcode: "jishan2008" }
+        ];
         saveJSON(EDITORS_ACCOUNTS_KEY, list);
+        localStorage.setItem("fc_real_team_seeded_v1", "1");
+      }
+      if (!localStorage.getItem("fc_real_edits_seeded_v1")) {
+        var curEd = loadJSON(EDITS_KEY, []);
+        if (!curEd.length) {
+          saveJSON(EDITS_KEY, [
+            { id: "ed_1798363375901", editorId: "Amaan.fc", editorName: "Amaan Shaikh", client: "Skylark", workName: "CP video", date: "27/12/2026", month: "December", year: "2026", status: "Assigned", notes: "Do it" },
+            { id: "ed_1798362786509", editorId: "Amaan.fc", editorName: "Amaan Shaikh", client: "Suryoday", workName: "Suroyday (Mahesh Kevat)", date: "27/12/2026", month: "December", year: "2026", status: "Completed", notes: "Video Competed" },
+            { id: "ed_1798363677419", editorId: "Jishan.fc", editorName: "Jishan Khan", client: "Skylark", workName: "CP video", date: "27/12/2026", month: "December", year: "2026", status: "Assigned", notes: "Do it" }
+          ]);
+        }
+        localStorage.setItem("fc_real_edits_seeded_v1", "1");
+      }
+      if (!localStorage.getItem("fc_real_sal_seeded_v1")) {
+        var curSal = loadJSON(SALARIES_KEY, []);
+        if (!curSal.length) {
+          saveJSON(SALARIES_KEY, [
+            { id: "sal_1798364189600", editorId: "Amaan.fc", editorName: "Amaan Shaikh", month: "November", year: "2026", amount: 6000, status: "Received", paymentDate: "6 Dec 2026" }
+          ]);
+        }
+        localStorage.setItem("fc_real_sal_seeded_v1", "1");
       }
       return list;
     }
