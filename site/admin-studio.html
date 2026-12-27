@@ -360,8 +360,13 @@
           '<h1 style="margin:4px 0 0;font-family:\'Outfit\',sans-serif;font-weight:800;font-size:clamp(26px,3.5vw,38px);letter-spacing:-.025em">Client &amp; Shoots Control Panel</h1>' +
         '</div>' +
         '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
-          '<a href="index.html" class="fc-adm-btn dark">Open Live Site (Edit Mode)</a>' +
+          '<a href="index.html" class="fc-adm-btn dark">Edit Home</a>' +
+          '<a href="portfolio.html" class="fc-adm-btn dark">Edit Portfolio</a>' +
+          '<a href="packages.html" class="fc-adm-btn dark">Edit Packages</a>' +
+          '<a href="digital-solution.html" class="fc-adm-btn dark">Edit Digital</a>' +
           '<button type="button" id="cp-dl-site" class="fc-adm-btn">Download Website HTML</button>' +
+          '<button type="button" id="cp-bk-exp" class="fc-adm-btn ghost">Backup JSON</button>' +
+          '<label class="fc-adm-btn ghost" style="cursor:pointer">Restore JSON<input type="file" id="cp-bk-imp" accept=".json" style="display:none"></label>' +
           '<button type="button" id="cp-pass-btn" class="fc-adm-btn ghost">Change Passcode</button>' +
           '<button type="button" id="cp-logout" class="fc-adm-btn ghost">Lock</button>' +
         '</div>' +
@@ -428,6 +433,34 @@
       '</div>';
 
     document.getElementById("cp-logout").onclick = function () { sessionStorage.removeItem(SESSION_KEY); renderGate(); };
+    document.getElementById("cp-bk-exp").onclick = function () {
+      var dump = {};
+      for (var k = 0; k < localStorage.length; k++) {
+        var key = localStorage.key(k);
+        if (key && key.indexOf("fc_") === 0) dump[key] = localStorage.getItem(key);
+      }
+      var blob = new Blob([JSON.stringify(dump, null, 2)], { type: "application/json" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "focus-cinema-full-backup-" + todayIndian().replace(/\//g, "-") + ".json";
+      a.click();
+    };
+    document.getElementById("cp-bk-imp").onchange = function (e) {
+      var f = e.target.files[0];
+      if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function () {
+        try {
+          var parsed = JSON.parse(rd.result);
+          Object.keys(parsed).forEach(function (k) {
+            if (k.indexOf("fc_") === 0) localStorage.setItem(k, parsed[k]);
+          });
+          alert("Backup restored!");
+          renderPanel();
+        } catch (err) { alert("Invalid backup file."); }
+      };
+      rd.readAsText(f);
+    };
     document.getElementById("cp-dl-site").onclick = function () {
       fetch("index.html?v=" + Date.now()).then(function (r) { return r.text(); }).then(function (html) {
         var parser = new DOMParser();
