@@ -247,6 +247,7 @@
     var EDITOR_SESSION_KEY = "fc_editor_session_v1";
     var EDITORS_ACCOUNTS_KEY = "fc_editors_accounts_v1";
     var EDITS_KEY = "fc_editor_edits_v1";
+    var SALARIES_KEY = "fc_editor_salaries_v1";
     var ADMIN_SESSION_KEY = "fc_admin_session_v1";
 
     var MONTHS = [
@@ -525,29 +526,40 @@
           }).join("")
         : '<tr><td colspan="' + (isManager ? 8 : 7) + '" style="text-align:center;padding:26px;color:#6B655E;">No edits logged for this filter yet.</td></tr>';
 
-      // Salary Side Tab Data
-      var salaryReceived = myEdits.reduce(function (sum, e) {
-        return sum + (e.salaryStatus === "Received" ? (Number(e.salary) || 0) : 0);
+      // Monthly Salary Side Tab Data (Per-Month Salary, Not Per-Video)
+      var allSalaries = loadJSON(SALARIES_KEY, []);
+      var mySalaries = isManager
+        ? (state.editorFilter === "All"
+            ? allSalaries
+            : allSalaries.filter(function (s) {
+                return s.editorId === state.editorFilter ||
+                  (s.editorName && s.editorName.toLowerCase() === state.editorFilter.toLowerCase());
+              }))
+        : allSalaries.filter(function (s) {
+            return s.editorId === session.id ||
+              (s.editorName && s.editorName.toLowerCase() === session.name.toLowerCase());
+          });
+      var salaryReceived = mySalaries.reduce(function (sum, s) {
+        return sum + (s.status === "Received" ? (Number(s.amount) || 0) : 0);
       }, 0);
-      var salaryPending = myEdits.reduce(function (sum, e) {
-        return sum + (e.salaryStatus !== "Received" ? (Number(e.salary) || 0) : 0);
+      var salaryPending = mySalaries.reduce(function (sum, s) {
+        return sum + (s.status !== "Received" ? (Number(s.amount) || 0) : 0);
       }, 0);
-      var salRowsHtml = myEdits.length
-        ? myEdits.map(function (r, idx) {
-            var badge = r.salaryStatus === "Received"
+      var salRowsHtml = mySalaries.length
+        ? mySalaries.map(function (r, idx) {
+            var badge = r.status === "Received"
               ? '<span class="ep-badge done">Received</span>'
               : '<span class="ep-badge pen">Pending</span>';
             return '<tr>' +
               '<td style="font-family:\'JetBrains Mono\',monospace;color:#6B655E;">' + (idx + 1) + '</td>' +
-              '<td><strong>' + esc(r.client) + '</strong></td>' +
-              '<td>' + esc(r.workName) + '</td>' +
-              '<td>' + esc(r.date) + '</td>' +
-              '<td><strong>' + formatINR(r.salary) + '</strong></td>' +
+              '<td><strong>' + esc(r.editorName) + '</strong></td>' +
+              '<td>' + esc(r.month) + ' ' + esc(r.year) + '</td>' +
+              '<td><strong>' + formatINR(r.amount) + '</strong></td>' +
               '<td>' + badge + '</td>' +
               '<td>' + (r.paymentDate ? esc(r.paymentDate) : '<span style="color:#888">—</span>') + '</td>' +
             '</tr>';
           }).join("")
-        : '<tr><td colspan="7" style="text-align:center;padding:26px;color:#6B655E;">No salary records yet.</td></tr>';
+        : '<tr><td colspan="6" style="text-align:center;padding:26px;color:#6B655E;">No monthly salary records yet.</td></tr>';
 
       var editorOpts = accounts.map(function (a) {
         return '<option value="' + esc(a.id) + '">' + esc(a.name) + ' (' + esc(a.id) + ')</option>';
@@ -574,6 +586,16 @@
             '<button type="button" id="ep-logout" class="ep-btn ghost">Sign Out</button>' +
           '</div>' +
         '</div>' +
+
+        (isManager
+          ? '<div class="ep-glass" style="padding:12px 18px;margin-bottom:16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;">' +
+              '<span style="font-family:\'JetBrains Mono\',monospace;font-size:11px;font-weight:700;color:#6B655E;margin-right:4px;">EDITOR PROFILES:</span>' +
+              '<button type="button" class="ep-pill' + (state.editorFilter === "All" ? ' active' : '') + '" data-prof="All">All Editors</button>' +
+              accounts.map(function (a) {
+                return '<button type="button" class="ep-pill' + (state.editorFilter === a.id ? ' active' : '') + '" data-prof="' + esc(a.id) + '">' + esc(a.name) + '</button>';
+              }).join("") +
+            '</div>'
+          : '') +
 
         // TOP COUNTING KPIs
         '<div class="ep-kpis">' +
@@ -689,12 +711,12 @@
               '</div>'
             : '<div class="ep-glass ep-card">' +
               '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;">' +
-                '<div><h2 style="margin:0;">Salary &amp; Payment Received History</h2><div style="font-size:13px;color:#55504A;">Received: <strong style="color:#15803D">' + formatINR(salaryReceived) + '</strong> &nbsp;·&nbsp; Pending: <strong style="color:#B91C1C">' + formatINR(salaryPending) + '</strong></div></div>' +
+                '<div><h2 style="margin:0;">Monthly Salary &amp; Payment Received History</h2><div style="font-size:13px;color:#55504A;">Received: <strong style="color:#15803D">' + formatINR(salaryReceived) + '</strong> &nbsp;·&nbsp; Pending: <strong style="color:#B91C1C">' + formatINR(salaryPending) + '</strong></div></div>' +
                 '<button type="button" id="ep-back-edits" class="ep-btn ghost">Back to Editing Dashboard</button>' +
               '</div>' +
               '<div class="ep-table-wrap">' +
                 '<table class="ep-table">' +
-                  '<thead><tr><th>#</th><th>Client</th><th>Work / Video</th><th>Edit Date</th><th>Salary</th><th>Status</th><th>Payment Received Date</th></tr></thead>' +
+                  '<thead><tr><th>#</th><th>Editor</th><th>Month / Year</th><th>Monthly Salary</th><th>Status</th><th>Payment Received Date</th></tr></thead>' +
                   '<tbody>' + salRowsHtml + '</tbody>' +
                 '</table>' +
               '</div>' +
@@ -721,6 +743,12 @@
       }
       var aiBtn = document.getElementById("ep-focus-ai");
       if (aiBtn) aiBtn.onclick = function () { ensureFocusAiForAdmin(true); };
+      document.querySelectorAll("[data-prof]").forEach(function (btn) {
+        btn.onclick = function () {
+          state.editorFilter = btn.getAttribute("data-prof");
+          renderDashboard();
+        };
+      });
 
       if (state.tab === "team" && isManager) {
         var mgrForm = document.getElementById("ep-mgr-create");
@@ -908,6 +936,19 @@
             isManager: !!(data.account.isManager || data.account.role === "Admin Manager")
           }));
           history.replaceState({}, "", location.pathname);
+        }
+      } catch (_) {}
+    })();
+
+    // Support ?viewEditor=<id> direct profile access for Main Admin
+    (function checkDirectAdminView() {
+      try {
+        var params = new URLSearchParams(location.search);
+        var ve = params.get("viewEditor");
+        if (ve) state.editorFilter = ve;
+        if (isAdminAuthed() && !getSession()) {
+          state.viewAllEditors = true;
+          sessionStorage.setItem(EDITOR_SESSION_KEY, JSON.stringify({ id: "admin", name: "Main Admin", role: "Studio Admin", isManager: true }));
         }
       } catch (_) {}
     })();

@@ -471,6 +471,8 @@
           '<div><h2 style="margin:0;font-family:Outfit,sans-serif;font-size:22px">Editors &amp; Video Assignments</h2><p style="margin:4px 0 0;font-size:13px;color:#55504A">Create Editor IDs &amp; Passwords, assign video edits directly to an editor&apos;s dashboard, and manage salary payouts.</p></div>' +
           '<a href="editor-portal.html" target="_blank" class="fc-adm-btn ghost" style="text-decoration:none">Open Editor Portal</a>' +
         '</div>' +
+        '<h3 style="margin:0 0 10px;font-size:15px">Editor Profiles (Click Any Editor to View Live Dashboard)</h3>' +
+        '<div id="cp-ed-profiles" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:10px;margin-bottom:20px"></div>' +
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px;margin-bottom:22px">' +
           '<div style="background:#F7F4EF;border-radius:16px;padding:16px">' +
             '<h3 style="margin:0 0 10px;font-size:15px">1. Create New Editor Account</h3>' +
@@ -493,14 +495,26 @@
               '<input id="cp-as-client" class="fc-adm-input" placeholder="Client Name *" required />' +
               '<input id="cp-as-work" class="fc-adm-input" placeholder="Video / Work Name *" required />' +
               '<input id="cp-as-date" class="fc-adm-input" placeholder="Date (DD/MM/YYYY)" />' +
-              '<input id="cp-as-salary" type="number" min="0" class="fc-adm-input" placeholder="Salary (₹)" />' +
-              '<input id="cp-as-notes" class="fc-adm-input" placeholder="Instructions / Notes" />' +
+              '<input id="cp-as-notes" class="fc-adm-input" placeholder="Instructions / Notes" style="grid-column:1/-1" />' +
               '<button type="submit" class="fc-adm-btn" style="grid-column:1/-1;background:#B91C1C;color:#fff">Assign Video Edit</button>' +
             '</form>' +
           '</div>' +
         '</div>' +
         '<h3 style="margin:0 0 10px;font-size:15px">Assigned &amp; Completed Video Edits (All Editors)</h3>' +
-        '<div id="cp-ed-edits-table" style="overflow-x:auto"></div>' +
+        '<div id="cp-ed-edits-table" style="overflow-x:auto;margin-bottom:24px"></div>' +
+        '<div style="background:#F7F4EF;border-radius:16px;padding:16px">' +
+          '<h3 style="margin:0 0 10px;font-size:15px">Monthly Salary Payouts (Per-Month Salary, Not Per-Video)</h3>' +
+          '<form id="cp-ed-sal-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:14px">' +
+            '<select id="cp-sal-editor" class="fc-adm-input" required></select>' +
+            '<select id="cp-sal-month" class="fc-adm-input">' + MONTHS.map(function (m) { return '<option>' + m + '</option>'; }).join("") + '</select>' +
+            '<input id="cp-sal-year" class="fc-adm-input" value="2026" placeholder="Year" required />' +
+            '<input id="cp-sal-amt" type="number" min="0" class="fc-adm-input" placeholder="Monthly Salary (₹) *" required />' +
+            '<select id="cp-sal-status" class="fc-adm-input"><option value="Pending">Pending</option><option value="Received">Received</option></select>' +
+            '<input id="cp-sal-date" class="fc-adm-input" placeholder="Paid Date (DD/MM/YYYY)" />' +
+            '<button type="submit" class="fc-adm-btn" style="background:#141210;color:#fff">+ Save Monthly Salary</button>' +
+          '</form>' +
+          '<div id="cp-ed-sal-table" style="overflow-x:auto"></div>' +
+        '</div>' +
       '</section>';
 
     document.getElementById("cp-nav-sheet").onclick = function () { state.view = "sheet"; renderPanel(); };
@@ -513,22 +527,41 @@
     (function setupEditorsManager() {
       var ACC_KEY = "fc_editors_accounts_v1";
       var ED_KEY = "fc_editor_edits_v1";
+      var SAL_KEY = "fc_editor_salaries_v1";
       function loadArr(k, fb) { try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (_) { return fb; } }
       var accounts = loadArr(ACC_KEY, [{ id: "editor1", name: "Focus Editor", role: "Lead Video Editor", passcode: "editor2026" }]);
       var edits = loadArr(ED_KEY, []);
+      var salaries = loadArr(SAL_KEY, []);
+
+      var profEl = document.getElementById("cp-ed-profiles");
+      if (profEl) {
+        profEl.innerHTML = accounts.map(function (a) {
+          var edList = edits.filter(function (e) { return e.editorId === a.id || (e.editorName && e.editorName.toLowerCase() === a.name.toLowerCase()); });
+          var doneCnt = edList.filter(function (e) { return e.status === "Completed" || e.status === "Delivered"; }).length;
+          var pendCnt = edList.filter(function (e) { return e.status === "Assigned" || e.status === "Editing Now" || e.status === "In Review"; }).length;
+          return '<div style="background:#F7F4EF;border-radius:16px;padding:14px 16px;border:1px solid rgba(20,18,16,0.08);display:flex;flex-direction:column;gap:8px">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px">' +
+              '<div><strong style="font-size:15px">' + esc(a.name) + '</strong><div style="font-size:11.5px;color:#55504A">' + esc(a.role) + ' · ID: <code>' + esc(a.id) + '</code></div></div>' +
+            '</div>' +
+            '<div style="font-size:12.5px;color:#141210">Active/Pending: <strong>' + pendCnt + '</strong> &nbsp;·&nbsp; Completed: <strong style="color:#15803D">' + doneCnt + '</strong></div>' +
+            '<a href="editor-portal.html?viewEditor=' + encodeURIComponent(a.id) + '" class="fc-adm-btn" style="min-height:34px;font-size:12px;text-decoration:none;background:#141210;color:#fff">View Dashboard →</a>' +
+          '</div>';
+        }).join("");
+      }
 
       var accListEl = document.getElementById("cp-ed-accounts-list");
       var selEl = document.getElementById("cp-as-editor");
+      var salSelEl = document.getElementById("cp-sal-editor");
       var dateEl = document.getElementById("cp-as-date");
       if (dateEl && !dateEl.value) {
         var d0 = new Date();
         dateEl.value = String(d0.getDate()).padStart(2, "0") + "/" + String(d0.getMonth() + 1).padStart(2, "0") + "/" + d0.getFullYear();
       }
-      if (selEl) {
-        selEl.innerHTML = accounts.map(function (a) {
-          return '<option value="' + esc(a.id) + '">' + esc(a.name) + ' (' + esc(a.id) + ')</option>';
-        }).join("");
-      }
+      var accOptsHtml = accounts.map(function (a) {
+        return '<option value="' + esc(a.id) + '">' + esc(a.name) + ' (' + esc(a.id) + ')</option>';
+      }).join("");
+      if (selEl) selEl.innerHTML = accOptsHtml;
+      if (salSelEl) salSelEl.innerHTML = accOptsHtml;
       if (accListEl) {
         accListEl.innerHTML = accounts.map(function (a, i) {
           var mgrBadge = (a.isManager || a.role === "Admin Manager")
@@ -600,9 +633,6 @@
             month: mo,
             year: yr,
             status: "Assigned",
-            salary: Number(document.getElementById("cp-as-salary").value) || 0,
-            salaryStatus: "Pending",
-            paymentDate: "",
             notes: document.getElementById("cp-as-notes").value.trim()
           });
           localStorage.setItem(ED_KEY, JSON.stringify(edits));
@@ -613,27 +643,72 @@
       var tblEl = document.getElementById("cp-ed-edits-table");
       if (tblEl) {
         tblEl.innerHTML = edits.length
-          ? '<table class="cp-table" style="min-width:820px"><thead><tr><th>#</th><th>Editor</th><th>Client</th><th>Video / Work</th><th>Date</th><th>Status</th><th>Salary (₹)</th><th>Salary Status</th><th>Paid Date</th><th>Action</th></tr></thead><tbody>' +
+          ? '<table class="cp-table" style="min-width:740px"><thead><tr><th>#</th><th>Editor</th><th>Client</th><th>Video / Work</th><th>Date</th><th>Status</th><th>Notes</th><th>Action</th></tr></thead><tbody>' +
             edits.map(function (r, idx) {
-              return '<tr><td>' + (idx + 1) + '</td><td><strong>' + esc(r.editorName) + '</strong></td><td>' + esc(r.client) + '</td><td>' + esc(r.workName) + '</td><td>' + esc(r.date) + '</td><td>' + esc(r.status) + '</td><td>₹' + (Number(r.salary) || 0).toLocaleString("en-IN") + '</td><td>' + esc(r.salaryStatus || "Pending") + '</td><td>' + esc(r.paymentDate || "—") + '</td><td>' +
-                (r.salaryStatus !== "Received" ? '<button type="button" data-pay-ed="' + idx + '" class="fc-adm-btn" style="min-height:26px;padding:0 10px;font-size:11px;margin-right:4px">Mark Paid</button>' : '') +
+              return '<tr><td>' + (idx + 1) + '</td><td><strong>' + esc(r.editorName) + '</strong></td><td>' + esc(r.client) + '</td><td>' + esc(r.workName) + '</td><td>' + esc(r.date) + '</td><td>' + esc(r.status) + '</td><td>' + esc(r.notes || "—") + '</td><td>' +
                 '<button type="button" data-del-ed="' + idx + '" class="fc-adm-btn ghost" style="min-height:26px;padding:0 8px;font-size:11px;color:#B91C1C">Delete</button></td></tr>';
             }).join("") + '</tbody></table>'
           : '<p style="font-size:13px;color:#6B655E">No video edits assigned yet.</p>';
-        tblEl.querySelectorAll("[data-pay-ed]").forEach(function (btn) {
-          btn.onclick = function () {
-            var i = parseInt(btn.getAttribute("data-pay-ed"), 10);
-            var d = new Date();
-            edits[i].salaryStatus = "Received";
-            edits[i].paymentDate = String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear();
-            localStorage.setItem(ED_KEY, JSON.stringify(edits));
-            renderPanel();
-          };
-        });
         tblEl.querySelectorAll("[data-del-ed]").forEach(function (btn) {
           btn.onclick = function () {
             edits.splice(parseInt(btn.getAttribute("data-del-ed"), 10), 1);
             localStorage.setItem(ED_KEY, JSON.stringify(edits));
+            renderPanel();
+          };
+        });
+      }
+
+      var salForm = document.getElementById("cp-ed-sal-form");
+      if (salForm) {
+        salForm.onsubmit = function (e) {
+          e.preventDefault();
+          var edId = document.getElementById("cp-sal-editor").value;
+          var acc = accounts.find(function (a) { return a.id === edId; }) || accounts[0];
+          var st = document.getElementById("cp-sal-status").value;
+          var dt = document.getElementById("cp-sal-date").value.trim();
+          if (st === "Received" && !dt) {
+            var d = new Date();
+            dt = String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear();
+          }
+          salaries.push({
+            id: "sal_" + Date.now(),
+            editorId: acc.id,
+            editorName: acc.name,
+            month: document.getElementById("cp-sal-month").value,
+            year: document.getElementById("cp-sal-year").value.trim() || "2026",
+            amount: Number(document.getElementById("cp-sal-amt").value) || 0,
+            status: st,
+            paymentDate: dt
+          });
+          localStorage.setItem(SAL_KEY, JSON.stringify(salaries));
+          renderPanel();
+        };
+      }
+
+      var salTbl = document.getElementById("cp-ed-sal-table");
+      if (salTbl) {
+        salTbl.innerHTML = salaries.length
+          ? '<table class="cp-table" style="min-width:680px"><thead><tr><th>#</th><th>Editor</th><th>Month / Year</th><th>Monthly Salary</th><th>Status</th><th>Paid Date</th><th>Action</th></tr></thead><tbody>' +
+            salaries.map(function (s, idx) {
+              return '<tr><td>' + (idx + 1) + '</td><td><strong>' + esc(s.editorName) + '</strong></td><td>' + esc(s.month) + ' ' + esc(s.year) + '</td><td>₹' + (Number(s.amount) || 0).toLocaleString("en-IN") + '</td><td>' + esc(s.status) + '</td><td>' + esc(s.paymentDate || "—") + '</td><td>' +
+                (s.status !== "Received" ? '<button type="button" data-pay-sal="' + idx + '" class="fc-adm-btn" style="min-height:26px;padding:0 10px;font-size:11px;margin-right:4px">Mark Received</button>' : '') +
+                '<button type="button" data-del-sal="' + idx + '" class="fc-adm-btn ghost" style="min-height:26px;padding:0 8px;font-size:11px;color:#B91C1C">Delete</button></td></tr>';
+            }).join("") + '</tbody></table>'
+          : '<p style="font-size:13px;color:#6B655E">No monthly salary records yet.</p>';
+        salTbl.querySelectorAll("[data-pay-sal]").forEach(function (btn) {
+          btn.onclick = function () {
+            var i = parseInt(btn.getAttribute("data-pay-sal"), 10);
+            var d = new Date();
+            salaries[i].status = "Received";
+            salaries[i].paymentDate = String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear();
+            localStorage.setItem(SAL_KEY, JSON.stringify(salaries));
+            renderPanel();
+          };
+        });
+        salTbl.querySelectorAll("[data-del-sal]").forEach(function (btn) {
+          btn.onclick = function () {
+            salaries.splice(parseInt(btn.getAttribute("data-del-sal"), 10), 1);
+            localStorage.setItem(SAL_KEY, JSON.stringify(salaries));
             renderPanel();
           };
         });
