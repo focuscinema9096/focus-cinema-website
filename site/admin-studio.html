@@ -528,11 +528,25 @@
       }
       if (accListEl) {
         accListEl.innerHTML = accounts.map(function (a, i) {
-          return '<div style="display:flex;justify-content:space-between;align-items:center;background:#fff;padding:8px 10px;border-radius:10px;font-size:12.5px;border:1px solid rgba(0,0,0,.08)">' +
+          return '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;background:#fff;padding:8px 10px;border-radius:10px;font-size:12.5px;border:1px solid rgba(0,0,0,.08)">' +
             '<div><strong>' + esc(a.name) + '</strong> · ID: <code>' + esc(a.id) + '</code> · Pass: <code>' + esc(a.passcode) + '</code></div>' +
-            (accounts.length > 1 ? '<button type="button" data-del-acc="' + i + '" class="fc-adm-btn ghost" style="min-height:26px;padding:0 8px;font-size:11px;color:#B91C1C">Remove</button>' : '') +
+            '<div style="display:flex;gap:6px;">' +
+              '<button type="button" data-copy-inv="' + i + '" class="fc-adm-btn" style="min-height:26px;padding:0 10px;font-size:11px">Copy Login Link</button>' +
+              (accounts.length > 1 ? '<button type="button" data-del-acc="' + i + '" class="fc-adm-btn ghost" style="min-height:26px;padding:0 8px;font-size:11px;color:#B91C1C">Remove</button>' : '') +
+            '</div>' +
           '</div>';
         }).join("");
+        accListEl.querySelectorAll("[data-copy-inv]").forEach(function (btn) {
+          btn.onclick = function () {
+            var a = accounts[parseInt(btn.getAttribute("data-copy-inv"), 10)];
+            var assigned = edits.filter(function (e) { return e.editorId === a.id || (e.editorName && e.editorName.toLowerCase() === a.name.toLowerCase()); });
+            var payload = btoa(unescape(encodeURIComponent(JSON.stringify({ account: a, edits: assigned }))));
+            var url = location.origin + "/editor-portal.html?invite=" + encodeURIComponent(payload);
+            if (navigator.clipboard) navigator.clipboard.writeText(url);
+            btn.textContent = "Copied Link ✓";
+            setTimeout(function () { btn.textContent = "Copy Login Link"; }, 1800);
+          };
+        });
         accListEl.querySelectorAll("[data-del-acc]").forEach(function (btn) {
           btn.onclick = function () {
             accounts.splice(parseInt(btn.getAttribute("data-del-acc"), 10), 1);

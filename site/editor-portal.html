@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Editor Portal — Focus Cinema</title>
+  <title>Editor Workspace — Focus Cinema</title>
   <meta name="robots" content="noindex, nofollow" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/site.css" />
   <style>
+    * { box-sizing: border-box; }
     body {
       background: #F4F1EC;
       color: #141210;
@@ -20,10 +21,10 @@
     .ep-wrap {
       max-width: 1280px;
       margin: 0 auto;
-      padding: 28px 20px 80px;
+      padding: 24px 18px 84px;
     }
     .ep-glass {
-      background: rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.82);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
       border: 1px solid rgba(20, 18, 16, 0.08);
@@ -36,14 +37,14 @@
       align-items: center;
       justify-content: space-between;
       gap: 14px;
-      padding: 18px 24px;
+      padding: 18px 22px;
       margin-bottom: 18px;
     }
     .ep-kpis {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 14px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .ep-kpi {
       padding: 18px 20px;
@@ -60,7 +61,7 @@
     .ep-kpi b {
       display: block;
       font-family: 'Outfit', sans-serif;
-      font-size: 28px;
+      font-size: 30px;
       line-height: 1.1;
       color: #141210;
     }
@@ -74,7 +75,7 @@
       margin-bottom: 18px;
     }
     .ep-card h2 {
-      margin: 0 0 12px;
+      margin: 0 0 6px;
       font-family: 'Outfit', sans-serif;
       font-size: 19px;
       letter-spacing: -0.01em;
@@ -86,7 +87,6 @@
     }
     .ep-input, .ep-select {
       width: 100%;
-      box-sizing: border-box;
       min-height: 40px;
       padding: 8px 12px;
       border-radius: 12px;
@@ -115,25 +115,33 @@
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
+    .ep-btn:active { transform: scale(0.97); }
     .ep-btn.red { background: #D90000; color: #FFFFFF; }
+    .ep-btn.green { background: #15803D; color: #FFFFFF; }
     .ep-btn.ghost {
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.9);
       color: #141210;
       border: 1px solid rgba(20, 18, 16, 0.14);
+    }
+    .ep-btn.sm {
+      min-height: 30px;
+      padding: 0 11px;
+      font-size: 11.5px;
     }
     .ep-pills {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
       margin-bottom: 14px;
     }
     .ep-pill {
-      padding: 6px 13px;
+      padding: 6px 12px;
       border-radius: 999px;
       border: 1px solid rgba(20, 18, 16, 0.14);
-      background: rgba(255, 255, 255, 0.7);
-      font-size: 12.5px;
+      background: rgba(255, 255, 255, 0.75);
+      font-size: 12px;
       font-weight: 500;
       cursor: pointer;
       color: #141210;
@@ -143,28 +151,42 @@
       color: #FFFFFF;
       border-color: #141210;
     }
+    .ep-assign-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+      gap: 12px;
+    }
+    .ep-task-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(20, 18, 16, 0.09);
+      border-radius: 18px;
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
     .ep-table-wrap {
       overflow-x: auto;
-      border-radius: 18px;
+      border-radius: 16px;
       border: 1px solid rgba(20, 18, 16, 0.08);
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.94);
     }
     table.ep-table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 760px;
+      min-width: 740px;
       font-size: 13px;
     }
     .ep-table th {
       text-align: left;
-      padding: 12px 12px;
+      padding: 11px 12px;
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: #6B655E;
       border-bottom: 1px solid rgba(20, 18, 16, 0.08);
-      background: rgba(244, 241, 236, 0.7);
+      background: rgba(244, 241, 236, 0.75);
     }
     .ep-table td {
       padding: 10px 12px;
@@ -173,10 +195,9 @@
     }
     .ep-table input, .ep-table select {
       width: 100%;
-      box-sizing: border-box;
       padding: 6px 8px;
       border-radius: 8px;
-      border: 1px solid rgba(20, 18, 16, 0.1);
+      border: 1px solid rgba(20, 18, 16, 0.12);
       background: #FAF9F7;
       font-size: 12.5px;
       font-family: inherit;
@@ -195,13 +216,29 @@
     .ep-badge.pen { background: #FEE2E2; color: #991B1B; }
     .ep-gate {
       max-width: 430px;
-      margin: 64px auto;
-      padding: 32px 28px;
+      margin: 56px auto;
+      padding: 32px 26px;
+    }
+    .ep-toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #141210;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 9999;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+      display: none;
     }
   </style>
 </head>
 <body>
   <div class="ep-wrap" id="ep-root"></div>
+  <div class="ep-toast" id="ep-toast"></div>
 
   <script>
   (function () {
@@ -223,6 +260,15 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg) {
+      var t = document.getElementById("ep-toast");
+      if (!t) return;
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(t._tid);
+      t._tid = setTimeout(function () { t.style.display = "none"; }, 2200);
     }
 
     function loadJSON(key, fallback) {
@@ -276,12 +322,11 @@
     }
 
     function formatINR(n) {
-      var v = Math.round(Number(n) || 0);
-      return "₹" + v.toLocaleString("en-IN");
+      return "₹" + Math.round(Number(n) || 0).toLocaleString("en-IN");
     }
 
     var state = {
-      tab: "edits", // "edits" (main front) | "salary" (side tab)
+      tab: "edits", // "edits" | "salary"
       month: "All",
       year: "All",
       status: "All",
@@ -293,31 +338,45 @@
 
     function renderGate() {
       var accounts = getAccounts();
+      var adminOn = isAdminAuthed();
       root.innerHTML =
         '<div class="ep-glass ep-gate">' +
           '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">' +
             '<a href="index.html" style="font-family:\'Outfit\',sans-serif;font-weight:800;font-size:20px;color:#141210;text-decoration:none;">Foc<span style="color:#D90000">us</span> Cinema</a>' +
-            '<a href="index.html" class="ep-btn ghost" style="min-height:34px;padding:0 12px;font-size:12px;">Back to Site</a>' +
+            '<a href="index.html" class="ep-btn ghost sm">Back to Site</a>' +
           '</div>' +
-          '<div style="font-family:\'JetBrains Mono\',monospace;font-size:11px;letter-spacing:0.1em;color:#D90000;font-weight:600;margin-bottom:6px;">FOCUS CINEMA · EDITOR LOGIN</div>' +
+          '<div style="font-family:\'JetBrains Mono\',monospace;font-size:11px;letter-spacing:0.1em;color:#D90000;font-weight:600;margin-bottom:6px;">FOCUS CINEMA · EDITOR WORKSPACE</div>' +
           '<h1 style="font-family:\'Outfit\',sans-serif;font-size:26px;margin:0 0 8px;">Editor Sign In</h1>' +
-          '<p style="font-size:13.5px;color:#55504A;margin:0 0 20px;line-height:1.5;">Enter the Editor ID and Password assigned by Focus Cinema Admin to view your assigned video edits and dashboard.</p>' +
+          '<p style="font-size:13.5px;color:#55504A;margin:0 0 20px;line-height:1.5;">Enter the Editor ID and Password provided by Focus Cinema Admin to open your assigned video edits and dashboard.</p>' +
           '<form id="ep-login-form" style="display:flex;flex-direction:column;gap:12px;">' +
             '<div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px;">Editor ID or Name</label>' +
             '<input id="ep-login-id" class="ep-input" type="text" placeholder="Enter Editor ID" required /></div>' +
             '<div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px;">Password</label>' +
             '<input id="ep-login-pass" class="ep-input" type="password" placeholder="Enter Password" required /></div>' +
-            '<div id="ep-login-err" style="display:none;color:#B91C1C;font-size:12.5px;font-weight:600;">Invalid Editor ID or Password. Contact Admin for your credentials.</div>' +
-            '<button type="submit" class="ep-btn red" style="width:100%;min-height:44px;margin-top:4px;">Sign In to Editing Dashboard</button>' +
+            '<div id="ep-login-err" style="display:none;color:#B91C1C;font-size:12.5px;font-weight:600;">Invalid Editor ID or Password. Contact Admin for your login details.</div>' +
+            '<button type="submit" class="ep-btn red" style="width:100%;min-height:44px;margin-top:4px;">Sign In to Workspace</button>' +
           '</form>' +
+          (adminOn
+            ? '<div style="margin-top:16px;padding-top:16px;border-top:1px solid rgba(0,0,0,0.08);text-align:center;">' +
+                '<button type="button" id="ep-admin-enter" class="ep-btn ghost" style="width:100%;">Open Workspace as Admin (All Editors)</button>' +
+              '</div>'
+            : '') +
         '</div>';
 
       document.getElementById("ep-login-form").onsubmit = function (e) {
         e.preventDefault();
         var idInput = document.getElementById("ep-login-id").value.trim().toLowerCase();
-        var passInput = document.getElementById("ep-login-pass").value;
+        var passInput = document.getElementById("ep-login-pass").value.trim();
+        var adminPass = localStorage.getItem("fc_admin_pass_v1") || "focus2026";
+        if ((idInput === "admin" || idInput === "faezan") && passInput === adminPass) {
+          try { sessionStorage.setItem(ADMIN_SESSION_KEY, "1"); } catch (_) {}
+          state.viewAllEditors = true;
+          sessionStorage.setItem(EDITOR_SESSION_KEY, JSON.stringify({ id: "admin", name: "Admin Manager", role: "Studio Admin" }));
+          renderDashboard();
+          return;
+        }
         var found = accounts.find(function (a) {
-          return (a.id.toLowerCase() === idInput || a.name.toLowerCase() === idInput) && a.passcode === passInput;
+          return (a.id.toLowerCase() === idInput || a.name.toLowerCase() === idInput) && String(a.passcode || "").trim() === passInput;
         });
         if (!found) {
           document.getElementById("ep-login-err").style.display = "block";
@@ -326,6 +385,15 @@
         sessionStorage.setItem(EDITOR_SESSION_KEY, JSON.stringify({ id: found.id, name: found.name, role: found.role }));
         renderDashboard();
       };
+
+      var admBtn = document.getElementById("ep-admin-enter");
+      if (admBtn) {
+        admBtn.onclick = function () {
+          state.viewAllEditors = true;
+          sessionStorage.setItem(EDITOR_SESSION_KEY, JSON.stringify({ id: "admin", name: "Admin Manager", role: "Studio Admin" }));
+          renderDashboard();
+        };
+      }
     }
 
     function ensureFocusAiForAdmin(openAfter) {
@@ -357,7 +425,7 @@
 
       var adminOn = isAdminAuthed();
       var allEdits = loadJSON(EDITS_KEY, []);
-      var myEdits = (adminOn && state.viewAllEditors)
+      var myEdits = (adminOn && (state.viewAllEditors || session.id === "admin"))
         ? allEdits
         : allEdits.filter(function (e) {
             return e.editorId === session.id ||
@@ -371,8 +439,10 @@
       var lastMonthName = MONTHS[prevDate.getMonth()];
       var lastYearStr = String(prevDate.getFullYear());
 
-      var assignedList = myEdits.filter(function (e) { return e.status === "Assigned"; });
-      var inProgressList = myEdits.filter(function (e) { return e.status === "Editing Now" || e.status === "In Review"; });
+      var activeQueue = myEdits.filter(function (e) {
+        return e.status === "Assigned" || e.status === "Editing Now" || e.status === "In Review";
+      });
+      var assignedOnly = myEdits.filter(function (e) { return e.status === "Assigned"; });
       var completedList = myEdits.filter(function (e) { return e.status === "Completed" || e.status === "Delivered"; });
       var thisMonthEdits = myEdits.filter(function (e) { return e.month === thisMonthName && e.year === thisYearStr; });
       var lastMonthEdits = myEdits.filter(function (e) { return e.month === lastMonthName && e.year === lastYearStr; });
@@ -395,13 +465,37 @@
         return true;
       });
 
+      // Active Assigned Queue Cards (1-click workflow!)
+      var queueCardsHtml = activeQueue.length
+        ? activeQueue.map(function (r) {
+            var g = allEdits.indexOf(r);
+            return '<div class="ep-task-card" data-qg="' + g + '">' +
+              '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
+                '<div>' +
+                  '<div style="font-size:11px;font-family:\'JetBrains Mono\',monospace;color:#6B655E;">' + esc(r.date) + (state.viewAllEditors || session.id === "admin" ? ' · ' + esc(r.editorName) : '') + '</div>' +
+                  '<div style="font-size:15.5px;font-weight:700;margin-top:2px;">' + esc(r.client) + '</div>' +
+                  '<div style="font-size:13.5px;color:#333;">' + esc(r.workName) + '</div>' +
+                '</div>' +
+                statusBadge(r.status) +
+              '</div>' +
+              (r.notes ? '<div style="font-size:12.5px;color:#55504A;background:#FAF8F5;padding:7px 10px;border-radius:10px;">' + esc(r.notes) + '</div>' : '') +
+              '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;">' +
+                (r.status === "Assigned" ? '<button type="button" class="ep-btn sm ep-q-act" data-next="Editing Now">Start Editing</button>' : '') +
+                (r.status === "Editing Now" ? '<button type="button" class="ep-btn sm ghost ep-q-act" data-next="In Review">Send to Review</button>' : '') +
+                '<button type="button" class="ep-btn sm green ep-q-act" data-next="Completed">Mark Completed</button>' +
+              '</div>' +
+            '</div>';
+          }).join("")
+        : '<div style="padding:18px;border-radius:16px;background:#FAF8F5;color:#6B655E;font-size:13.5px;">No pending assigned videos right now. Any video assigned by Admin will appear here automatically.</div>';
+
+      // Complete Editing Table
       var editRowsHtml = filtered.length
         ? filtered.map(function (item, idx) {
             var r = item.r;
             var g = item.globalIdx;
             return '<tr data-g="' + g + '">' +
               '<td style="font-family:\'JetBrains Mono\',monospace;color:#6B655E;">' + (idx + 1) + '</td>' +
-              (state.viewAllEditors ? '<td><input type="text" data-f="editorName" value="' + esc(r.editorName || "") + '" /></td>' : '') +
+              (state.viewAllEditors || session.id === "admin" ? '<td><input type="text" data-f="editorName" value="' + esc(r.editorName || "") + '" /></td>' : '') +
               '<td><input type="text" data-f="client" value="' + esc(r.client) + '" /></td>' +
               '<td><input type="text" data-f="workName" value="' + esc(r.workName) + '" /></td>' +
               '<td><input type="text" data-f="date" value="' + esc(r.date) + '" placeholder="DD/MM/YYYY" /></td>' +
@@ -411,13 +505,13 @@
                     return '<option value="' + st + '"' + (r.status === st ? ' selected' : '') + '>' + st + '</option>';
                   }).join("") +
                 '</select></div></td>' +
-              '<td><input type="text" data-f="notes" value="' + esc(r.notes || "") + '" placeholder="Brief / notes..." /></td>' +
-              '<td><button type="button" class="ep-btn ghost ep-del" style="min-height:30px;padding:0 10px;font-size:11.5px;color:#B91C1C;">Delete</button></td>' +
+              '<td><input type="text" data-f="notes" value="' + esc(r.notes || "") + '" placeholder="Notes..." /></td>' +
+              '<td><button type="button" class="ep-btn ghost sm ep-del" style="color:#B91C1C;">Delete</button></td>' +
             '</tr>';
           }).join("")
-        : '<tr><td colspan="' + (state.viewAllEditors ? 8 : 7) + '" style="text-align:center;padding:28px;color:#6B655E;">No video edits assigned or logged for this filter yet.</td></tr>';
+        : '<tr><td colspan="' + (state.viewAllEditors || session.id === "admin" ? 8 : 7) + '" style="text-align:center;padding:26px;color:#6B655E;">No edits logged for this filter yet.</td></tr>';
 
-      // Side Tab: Salary View
+      // Salary Side Tab Data
       var salaryReceived = myEdits.reduce(function (sum, e) {
         return sum + (e.salaryStatus === "Received" ? (Number(e.salary) || 0) : 0);
       }, 0);
@@ -449,7 +543,7 @@
       root.innerHTML =
         '<div class="ep-glass ep-topbar">' +
           '<div>' +
-            '<div style="font-family:\'JetBrains Mono\',monospace;font-size:11px;color:#D90000;font-weight:600;letter-spacing:0.08em;">FOCUS CINEMA · EDITOR DASHBOARD</div>' +
+            '<div style="font-family:\'JetBrains Mono\',monospace;font-size:11px;color:#D90000;font-weight:600;letter-spacing:0.08em;">FOCUS CINEMA · EDITOR WORKSPACE</div>' +
             '<h1 style="font-family:\'Outfit\',sans-serif;font-size:24px;margin:4px 0 2px;">' + esc(session.name) + '</h1>' +
             '<div style="font-size:13px;color:#55504A;">' + esc(session.role) + ' · ID: <code>' + esc(session.id) + '</code></div>' +
           '</div>' +
@@ -457,51 +551,59 @@
             '<button type="button" id="ep-tab-edits" class="ep-btn ' + (state.tab === "edits" ? "red" : "ghost") + '">Editing Dashboard</button>' +
             '<button type="button" id="ep-tab-salary" class="ep-btn ' + (state.tab === "salary" ? "red" : "ghost") + '">Salary</button>' +
             (adminOn ? '<button type="button" id="ep-toggle-all" class="ep-btn ' + (state.viewAllEditors ? '' : 'ghost') + '">' + (state.viewAllEditors ? 'Viewing: All Editors' : 'View All Editors') + '</button>' : '') +
+            (adminOn ? '<a href="admin-studio.html" class="ep-btn ghost">Admin Studio</a>' : '') +
             (adminOn ? '<button type="button" id="ep-focus-ai" class="ep-btn">Focus AI</button>' : '') +
-            '<a href="index.html" class="ep-btn ghost">Back to Site</a>' +
+            '<a href="index.html" class="ep-btn ghost">Site</a>' +
             '<button type="button" id="ep-logout" class="ep-btn ghost">Sign Out</button>' +
           '</div>' +
         '</div>' +
 
-        // TOP COUNTING KPIs (Right at the top!)
+        // TOP COUNTING KPIs
         '<div class="ep-kpis">' +
           '<div class="ep-glass ep-kpi">' +
-            '<small>Assigned Video Edits</small>' +
-            '<b>' + assignedList.length + '</b>' +
-            '<div class="ep-sub">' + inProgressList.length + ' currently editing / in review</div>' +
+            '<small>Assigned To Do</small>' +
+            '<b>' + assignedOnly.length + '</b>' +
+            '<div class="ep-sub">' + activeQueue.length + ' total active in queue</div>' +
           '</div>' +
           '<div class="ep-glass ep-kpi">' +
             '<small>Total Edited So Far</small>' +
             '<b style="color:#15803D">' + completedList.length + '</b>' +
-            '<div class="ep-sub">Out of ' + myEdits.length + ' total assigned/logged edits</div>' +
+            '<div class="ep-sub">Completed &amp; delivered edits</div>' +
           '</div>' +
           '<div class="ep-glass ep-kpi">' +
             '<small>This Month (' + esc(thisMonthName.slice(0, 3)) + ')</small>' +
             '<b>' + thisMonthEdits.length + '</b>' +
-            '<div class="ep-sub">Edits in ' + esc(thisMonthName) + ' ' + esc(thisYearStr) + '</div>' +
+            '<div class="ep-sub">' + esc(thisMonthName) + ' ' + esc(thisYearStr) + '</div>' +
           '</div>' +
           '<div class="ep-glass ep-kpi">' +
             '<small>Last Month (' + esc(lastMonthName.slice(0, 3)) + ')</small>' +
             '<b>' + lastMonthEdits.length + '</b>' +
-            '<div class="ep-sub">Edits in ' + esc(lastMonthName) + ' ' + esc(lastYearStr) + '</div>' +
+            '<div class="ep-sub">' + esc(lastMonthName) + ' ' + esc(lastYearStr) + '</div>' +
           '</div>' +
         '</div>' +
 
         (state.tab === "edits"
-          ? // MAIN FRONT: Assigned Video Edits & Complete Editing Dashboard (NO Salary Columns!)
+          ? '<div class="ep-glass ep-card">' +
+              '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">' +
+                '<div><h2 style="margin:0;">Assigned Video Edits (To Do &amp; Active)</h2><div style="font-size:12.5px;color:#55504A;">Videos assigned to you — tap Start Editing or Mark Completed when done.</div></div>' +
+              '</div>' +
+              '<div class="ep-assign-grid">' + queueCardsHtml + '</div>' +
+            '</div>' +
+
             '<div class="ep-glass ep-card">' +
               '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">' +
-                '<h2 style="margin:0;">Assigned Video Edits &amp; Work Dashboard</h2>' +
+                '<h2 style="margin:0;">All Edits &amp; Completed Work Log</h2>' +
                 '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
-                  '<input id="ep-search" class="ep-input" style="width:200px;min-height:36px;" type="search" placeholder="Search client or video..." value="' + esc(state.q) + '" />' +
-                  '<select id="ep-year" class="ep-select" style="width:105px;min-height:36px;">' +
+                  '<input id="ep-search" class="ep-input" style="width:190px;min-height:36px;" type="search" placeholder="Search client or video..." value="' + esc(state.q) + '" />' +
+                  '<select id="ep-year" class="ep-select" style="width:100px;min-height:36px;">' +
                     yearsList.map(function (y) { return '<option value="' + y + '"' + (state.year === y ? ' selected' : '') + '>' + y + '</option>'; }).join("") +
                   '</select>' +
-                  '<select id="ep-status-f" class="ep-select" style="width:155px;min-height:36px;">' +
+                  '<select id="ep-status-f" class="ep-select" style="width:150px;min-height:36px;">' +
                     ["All", "Assigned", "Editing Now", "In Review", "Completed", "Delivered"].map(function (s) {
                       return '<option value="' + s + '"' + (state.status === s ? ' selected' : '') + '>Status: ' + s + '</option>';
                     }).join("") +
                   '</select>' +
+                  '<button type="button" id="ep-csv" class="ep-btn ghost sm" style="min-height:36px;">Export CSV</button>' +
                 '</div>' +
               '</div>' +
               '<div class="ep-pills" id="ep-month-pills">' +
@@ -513,7 +615,7 @@
                 '<table class="ep-table">' +
                   '<thead><tr>' +
                     '<th>#</th>' +
-                    (state.viewAllEditors ? '<th>Editor</th>' : '') +
+                    (state.viewAllEditors || session.id === "admin" ? '<th>Editor</th>' : '') +
                     '<th>Client Name</th>' +
                     '<th>Work / Video Name</th>' +
                     '<th>Date</th>' +
@@ -544,10 +646,9 @@
                 '<button type="submit" class="ep-btn red">' + (adminOn ? 'Assign Video Edit' : 'Add Edit') + '</button>' +
               '</form>' +
             '</div>'
-          : // SIDE TAB: Salary & Payment Received Dates (Kept on the side, away from main view)
-            '<div class="ep-glass ep-card">' +
+          : '<div class="ep-glass ep-card">' +
               '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;">' +
-                '<div><h2 style="margin:0;">Salary &amp; Payment History</h2><div style="font-size:13px;color:#55504A;">Received: <strong style="color:#15803D">' + formatINR(salaryReceived) + '</strong> &nbsp;·&nbsp; Pending: <strong style="color:#B91C1C">' + formatINR(salaryPending) + '</strong></div></div>' +
+                '<div><h2 style="margin:0;">Salary &amp; Payment Received History</h2><div style="font-size:13px;color:#55504A;">Received: <strong style="color:#15803D">' + formatINR(salaryReceived) + '</strong> &nbsp;·&nbsp; Pending: <strong style="color:#B91C1C">' + formatINR(salaryPending) + '</strong></div></div>' +
                 '<button type="button" id="ep-back-edits" class="ep-btn ghost">Back to Editing Dashboard</button>' +
               '</div>' +
               '<div class="ep-table-wrap">' +
@@ -576,11 +677,25 @@
         };
       }
       var aiBtn = document.getElementById("ep-focus-ai");
-      if (aiBtn) {
-        aiBtn.onclick = function () { ensureFocusAiForAdmin(true); };
-      }
+      if (aiBtn) aiBtn.onclick = function () { ensureFocusAiForAdmin(true); };
 
       if (state.tab === "edits") {
+        document.querySelectorAll(".ep-task-card[data-qg]").forEach(function (card) {
+          var g = parseInt(card.getAttribute("data-qg"), 10);
+          card.querySelectorAll(".ep-q-act").forEach(function (btn) {
+            btn.onclick = function () {
+              var nextSt = btn.getAttribute("data-next");
+              var fresh = loadJSON(EDITS_KEY, []);
+              if (fresh[g]) {
+                fresh[g].status = nextSt;
+                saveJSON(EDITS_KEY, fresh);
+                showToast("Marked as " + nextSt);
+                renderDashboard();
+              }
+            };
+          });
+        });
+
         document.getElementById("ep-add-form").onsubmit = function (e) {
           e.preventDefault();
           var targetId = session.id;
@@ -608,6 +723,7 @@
             notes: document.getElementById("ep-f-notes").value.trim()
           });
           saveJSON(EDITS_KEY, fresh);
+          showToast("Edit saved");
           renderDashboard();
         };
 
@@ -617,6 +733,21 @@
         document.querySelectorAll("#ep-month-pills [data-m]").forEach(function (btn) {
           btn.onclick = function () { state.month = btn.getAttribute("data-m"); renderDashboard(); };
         });
+
+        document.getElementById("ep-csv").onclick = function () {
+          var header = ["#", "Editor", "Client", "Work Name", "Date", "Status", "Notes"];
+          var lines = [header.join(",")].concat(filtered.map(function (item, i) {
+            var r = item.r;
+            return [i + 1, r.editorName, r.client, r.workName, r.date, r.status, r.notes].map(function (v) {
+              return '"' + String(v || "").replace(/"/g, '""') + '"';
+            }).join(",");
+          }));
+          var blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "focus-editor-edits.csv";
+          a.click();
+        };
 
         document.querySelectorAll(".ep-table tbody tr[data-g]").forEach(function (tr) {
           var g = parseInt(tr.getAttribute("data-g"), 10);
@@ -635,7 +766,8 @@
                 row[field] = el.value;
               }
               saveJSON(EDITS_KEY, fresh);
-              renderDashboard();
+              showToast("Updated");
+              if (field === "status" || field === "date") renderDashboard();
             };
           });
           var delBtn = tr.querySelector(".ep-del");
@@ -644,6 +776,7 @@
               var fresh = loadJSON(EDITS_KEY, []);
               fresh.splice(g, 1);
               saveJSON(EDITS_KEY, fresh);
+              showToast("Removed");
               renderDashboard();
             };
           }
@@ -652,6 +785,39 @@
     }
 
     window.fcRefreshEditorPortal = renderDashboard;
+    window.addEventListener("storage", function (ev) {
+      if (ev.key === EDITS_KEY || ev.key === EDITORS_ACCOUNTS_KEY) {
+        if (getSession()) renderDashboard();
+      }
+    });
+
+    // Support 1-click Admin-generated Editor Invite Links across devices
+    (function checkInviteLink() {
+      try {
+        var params = new URLSearchParams(location.search);
+        var inv = params.get("invite");
+        if (!inv) return;
+        var data = JSON.parse(decodeURIComponent(escape(atob(inv))));
+        if (data && data.account && data.account.id) {
+          var accs = getAccounts();
+          var idx = accs.findIndex(function (a) { return a.id.toLowerCase() === data.account.id.toLowerCase(); });
+          if (idx === -1) accs.push(data.account);
+          else accs[idx] = data.account;
+          saveJSON(EDITORS_ACCOUNTS_KEY, accs);
+          if (Array.isArray(data.edits) && data.edits.length) {
+            var existingEdits = loadJSON(EDITS_KEY, []);
+            data.edits.forEach(function (ne) {
+              if (!existingEdits.some(function (x) { return x.id === ne.id; })) {
+                existingEdits.push(ne);
+              }
+            });
+            saveJSON(EDITS_KEY, existingEdits);
+          }
+          sessionStorage.setItem(EDITOR_SESSION_KEY, JSON.stringify({ id: data.account.id, name: data.account.name, role: data.account.role }));
+          history.replaceState({}, "", location.pathname);
+        }
+      } catch (_) {}
+    })();
 
     if (getSession()) {
       renderDashboard();
