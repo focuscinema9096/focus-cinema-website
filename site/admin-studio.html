@@ -50,6 +50,7 @@
   var PASS_KEY = "fc_admin_pass_v1";
   var SESSION_KEY = "fc_admin_session_v1";
   var SHEET_KEY = "fc_admin_clients_v1";
+  var PKG_PDF_KEY = "fc_admin_pkg_pdfs_v1";
   var DEFAULT_PASS = "focus2026";
   var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
   var YEARS = ["2024","2025","2026","2027"];
@@ -138,6 +139,13 @@
     localStorage.setItem(SHEET_KEY, JSON.stringify(rows));
   }
 
+  function getPkgPdfs() {
+    try { return JSON.parse(localStorage.getItem(PKG_PDF_KEY) || "[]"); } catch (e) { return []; }
+  }
+  function savePkgPdfs(list) {
+    localStorage.setItem(PKG_PDF_KEY, JSON.stringify(list));
+  }
+
   function getRowCollected(r) {
     var f = num(r.fee);
     if (r.payment === "Paid") return f;
@@ -181,7 +189,75 @@
           '<button type="submit" class="fc-adm-btn" style="min-height:46px;font-size:15px">Unlock Control Panel</button>' +
           '<a href="index.html" style="text-align:center;font-size:13px;color:#55504A;padding-top:4px">Back to Focus Cinema Website</a>' +
         '</form>' +
-      '</div>';
+      '</div>' +
+
+      '<section class="cp-card" aria-label="Packages and Work PDFs Vault" style="margin-top:20px">' +
+        '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px">' +
+          '<div><div style="font-family:\'JetBrains Mono\',monospace;font-size:11px;color:#D90000;font-weight:700">PACKAGES &amp; QUOTATIONS VAULT</div><h2 style="margin:2px 0 0;font-family:\'Outfit\',sans-serif;font-weight:800;font-size:22px">Packages &amp; Work PDFs</h2></div>' +
+          '<form id="cp-pkg-form" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">' +
+            '<input type="text" id="cp-pkg-name" class="fc-adm-input" placeholder="Package Name (e.g. Monthly Reel Package)" required style="max-width:250px;min-height:38px">' +
+            '<select id="cp-pkg-cat" class="cp-select light" style="min-height:38px"><option>Monthly Package</option><option>Real Estate</option><option>Hospitality</option><option>Wedding</option><option>Digital Solution</option><option>Other</option></select>' +
+            '<label class="fc-adm-btn" style="min-height:38px;cursor:pointer">+ Upload Package PDF<input type="file" id="cp-pkg-file" accept=".pdf" required style="display:none"></label>' +
+          '</form>' +
+        '</div>' +
+        '<div id="cp-pkg-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px"></div>' +
+      '</section>';
+
+    var pkgListEl = document.getElementById("cp-pkg-list");
+    var pkgPdfs = getPkgPdfs();
+    pkgListEl.innerHTML = pkgPdfs.length
+      ? pkgPdfs.map(function (p, idx) {
+          var safeName = (p.name || "package").replace(/[^a-z0-9]+/gi, "-").toLowerCase() + ".pdf";
+          return (
+            '<div style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:14px 16px;border-radius:16px;background:#FAF8F5;border:1px solid #E5DDD5">' +
+              '<div>' +
+                '<div style="font-family:\'JetBrains Mono\',monospace;font-size:10.5px;color:#D90000;font-weight:700;text-transform:uppercase">' + esc(p.cat || "Package") + ' · ' + esc(p.date || "") + '</div>' +
+                '<div style="font-family:\'Outfit\',sans-serif;font-weight:700;font-size:17px;margin-top:3px">' + esc(p.name) + '</div>' +
+                '<div style="font-size:12px;color:#55504A;margin-top:2px">' + esc(p.fileName || "package.pdf") + (p.sizeKB ? ' (' + p.sizeKB + ' KB)' : '') + '</div>' +
+              '</div>' +
+              '<div style="display:flex;gap:8px">' +
+                '<a href="' + esc(p.data) + '" download="' + esc(safeName) + '" class="fc-adm-btn dark" style="flex:1;min-height:34px;font-size:12px">Download PDF</a>' +
+                '<button type="button" class="fc-adm-btn ghost js-pkg-del" data-idx="' + idx + '" style="min-height:34px;padding:0 12px;font-size:12px">Delete</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("")
+      : '<p style="margin:0;color:#55504A;font-size:14px;grid-column:1/-1">No package PDFs uploaded yet. Type a Package Name above and click <strong>+ Upload Package PDF</strong> to save your packages here for instant download.</p>';
+
+    document.getElementById("cp-pkg-file").onchange = function (e) {
+      var file = e.target.files[0];
+      if (!file) return;
+      var nameInput = document.getElementById("cp-pkg-name");
+      var pkgName = nameInput.value.trim() || file.name.replace(/\.pdf$/i, "");
+      var pkgCat = document.getElementById("cp-pkg-cat").value;
+      var rd = new FileReader();
+      rd.onload = function () {
+        var list = getPkgPdfs();
+        list.unshift({
+          name: pkgName,
+          cat: pkgCat,
+          fileName: file.name,
+          sizeKB: Math.max(1, Math.round(file.size / 1024)),
+          date: todayIndian(),
+          data: rd.result
+        });
+        try {
+          savePkgPdfs(list);
+          renderPanel();
+        } catch (err) {
+          alert("Browser storage limit reached. Keep PDFs under ~1-2 MB or export a Backup JSON.");
+        }
+      };
+      rd.readAsDataURL(file);
+    };
+    pkgListEl.querySelectorAll(".js-pkg-del").forEach(function (btn) {
+      btn.onclick = function () {
+        var list = getPkgPdfs();
+        list.splice(Number(btn.getAttribute("data-idx")), 1);
+        savePkgPdfs(list);
+        renderPanel();
+      };
+    });
 
     document.getElementById("cp-pass").focus();
     document.getElementById("cp-login-form").onsubmit = function (e) {
@@ -320,7 +396,75 @@
             '<button type="button" id="cp-paste-go" class="fc-adm-btn" style="min-height:34px;padding:0 16px;font-size:12.5px">Paste Client Here</button>' +
             '<button type="button" id="cp-paste-cancel" class="fc-adm-btn ghost" style="min-height:34px;padding:0 12px;font-size:12px">Cancel</button>' +
           '</div>' +
-        '</div>';
+        '</div>' +
+
+      '<section class="cp-card" aria-label="Packages and Work PDFs Vault" style="margin-top:20px">' +
+        '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px">' +
+          '<div><div style="font-family:\'JetBrains Mono\',monospace;font-size:11px;color:#D90000;font-weight:700">PACKAGES &amp; QUOTATIONS VAULT</div><h2 style="margin:2px 0 0;font-family:\'Outfit\',sans-serif;font-weight:800;font-size:22px">Packages &amp; Work PDFs</h2></div>' +
+          '<form id="cp-pkg-form" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">' +
+            '<input type="text" id="cp-pkg-name" class="fc-adm-input" placeholder="Package Name (e.g. Monthly Reel Package)" required style="max-width:250px;min-height:38px">' +
+            '<select id="cp-pkg-cat" class="cp-select light" style="min-height:38px"><option>Monthly Package</option><option>Real Estate</option><option>Hospitality</option><option>Wedding</option><option>Digital Solution</option><option>Other</option></select>' +
+            '<label class="fc-adm-btn" style="min-height:38px;cursor:pointer">+ Upload Package PDF<input type="file" id="cp-pkg-file" accept=".pdf" required style="display:none"></label>' +
+          '</form>' +
+        '</div>' +
+        '<div id="cp-pkg-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px"></div>' +
+      '</section>';
+
+    var pkgListEl = document.getElementById("cp-pkg-list");
+    var pkgPdfs = getPkgPdfs();
+    pkgListEl.innerHTML = pkgPdfs.length
+      ? pkgPdfs.map(function (p, idx) {
+          var safeName = (p.name || "package").replace(/[^a-z0-9]+/gi, "-").toLowerCase() + ".pdf";
+          return (
+            '<div style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:14px 16px;border-radius:16px;background:#FAF8F5;border:1px solid #E5DDD5">' +
+              '<div>' +
+                '<div style="font-family:\'JetBrains Mono\',monospace;font-size:10.5px;color:#D90000;font-weight:700;text-transform:uppercase">' + esc(p.cat || "Package") + ' · ' + esc(p.date || "") + '</div>' +
+                '<div style="font-family:\'Outfit\',sans-serif;font-weight:700;font-size:17px;margin-top:3px">' + esc(p.name) + '</div>' +
+                '<div style="font-size:12px;color:#55504A;margin-top:2px">' + esc(p.fileName || "package.pdf") + (p.sizeKB ? ' (' + p.sizeKB + ' KB)' : '') + '</div>' +
+              '</div>' +
+              '<div style="display:flex;gap:8px">' +
+                '<a href="' + esc(p.data) + '" download="' + esc(safeName) + '" class="fc-adm-btn dark" style="flex:1;min-height:34px;font-size:12px">Download PDF</a>' +
+                '<button type="button" class="fc-adm-btn ghost js-pkg-del" data-idx="' + idx + '" style="min-height:34px;padding:0 12px;font-size:12px">Delete</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("")
+      : '<p style="margin:0;color:#55504A;font-size:14px;grid-column:1/-1">No package PDFs uploaded yet. Type a Package Name above and click <strong>+ Upload Package PDF</strong> to save your packages here for instant download.</p>';
+
+    document.getElementById("cp-pkg-file").onchange = function (e) {
+      var file = e.target.files[0];
+      if (!file) return;
+      var nameInput = document.getElementById("cp-pkg-name");
+      var pkgName = nameInput.value.trim() || file.name.replace(/\.pdf$/i, "");
+      var pkgCat = document.getElementById("cp-pkg-cat").value;
+      var rd = new FileReader();
+      rd.onload = function () {
+        var list = getPkgPdfs();
+        list.unshift({
+          name: pkgName,
+          cat: pkgCat,
+          fileName: file.name,
+          sizeKB: Math.max(1, Math.round(file.size / 1024)),
+          date: todayIndian(),
+          data: rd.result
+        });
+        try {
+          savePkgPdfs(list);
+          renderPanel();
+        } catch (err) {
+          alert("Browser storage limit reached. Keep PDFs under ~1-2 MB or export a Backup JSON.");
+        }
+      };
+      rd.readAsDataURL(file);
+    };
+    pkgListEl.querySelectorAll(".js-pkg-del").forEach(function (btn) {
+      btn.onclick = function () {
+        var list = getPkgPdfs();
+        list.splice(Number(btn.getAttribute("data-idx")), 1);
+        savePkgPdfs(list);
+        renderPanel();
+      };
+    });
     }
 
     var dueListHtml = dueRows.length
@@ -430,7 +574,75 @@
           '</div>' +
           '<div style="margin-top:12px;font-family:\'JetBrains Mono\',monospace;font-size:12px;color:#B7B0A7;display:flex;justify-content:space-between"><span>Combined Shoots: ' + (s1.count + s2.count) + '</span><span>Combined Pending: <strong style="color:#FF5A4D">' + formatINR(twoPending) + '</strong></span></div>' +
         '</section>' +
-      '</div>';
+      '</div>' +
+
+      '<section class="cp-card" aria-label="Packages and Work PDFs Vault" style="margin-top:20px">' +
+        '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px">' +
+          '<div><div style="font-family:\'JetBrains Mono\',monospace;font-size:11px;color:#D90000;font-weight:700">PACKAGES &amp; QUOTATIONS VAULT</div><h2 style="margin:2px 0 0;font-family:\'Outfit\',sans-serif;font-weight:800;font-size:22px">Packages &amp; Work PDFs</h2></div>' +
+          '<form id="cp-pkg-form" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">' +
+            '<input type="text" id="cp-pkg-name" class="fc-adm-input" placeholder="Package Name (e.g. Monthly Reel Package)" required style="max-width:250px;min-height:38px">' +
+            '<select id="cp-pkg-cat" class="cp-select light" style="min-height:38px"><option>Monthly Package</option><option>Real Estate</option><option>Hospitality</option><option>Wedding</option><option>Digital Solution</option><option>Other</option></select>' +
+            '<label class="fc-adm-btn" style="min-height:38px;cursor:pointer">+ Upload Package PDF<input type="file" id="cp-pkg-file" accept=".pdf" required style="display:none"></label>' +
+          '</form>' +
+        '</div>' +
+        '<div id="cp-pkg-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px"></div>' +
+      '</section>';
+
+    var pkgListEl = document.getElementById("cp-pkg-list");
+    var pkgPdfs = getPkgPdfs();
+    pkgListEl.innerHTML = pkgPdfs.length
+      ? pkgPdfs.map(function (p, idx) {
+          var safeName = (p.name || "package").replace(/[^a-z0-9]+/gi, "-").toLowerCase() + ".pdf";
+          return (
+            '<div style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:14px 16px;border-radius:16px;background:#FAF8F5;border:1px solid #E5DDD5">' +
+              '<div>' +
+                '<div style="font-family:\'JetBrains Mono\',monospace;font-size:10.5px;color:#D90000;font-weight:700;text-transform:uppercase">' + esc(p.cat || "Package") + ' · ' + esc(p.date || "") + '</div>' +
+                '<div style="font-family:\'Outfit\',sans-serif;font-weight:700;font-size:17px;margin-top:3px">' + esc(p.name) + '</div>' +
+                '<div style="font-size:12px;color:#55504A;margin-top:2px">' + esc(p.fileName || "package.pdf") + (p.sizeKB ? ' (' + p.sizeKB + ' KB)' : '') + '</div>' +
+              '</div>' +
+              '<div style="display:flex;gap:8px">' +
+                '<a href="' + esc(p.data) + '" download="' + esc(safeName) + '" class="fc-adm-btn dark" style="flex:1;min-height:34px;font-size:12px">Download PDF</a>' +
+                '<button type="button" class="fc-adm-btn ghost js-pkg-del" data-idx="' + idx + '" style="min-height:34px;padding:0 12px;font-size:12px">Delete</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("")
+      : '<p style="margin:0;color:#55504A;font-size:14px;grid-column:1/-1">No package PDFs uploaded yet. Type a Package Name above and click <strong>+ Upload Package PDF</strong> to save your packages here for instant download.</p>';
+
+    document.getElementById("cp-pkg-file").onchange = function (e) {
+      var file = e.target.files[0];
+      if (!file) return;
+      var nameInput = document.getElementById("cp-pkg-name");
+      var pkgName = nameInput.value.trim() || file.name.replace(/\.pdf$/i, "");
+      var pkgCat = document.getElementById("cp-pkg-cat").value;
+      var rd = new FileReader();
+      rd.onload = function () {
+        var list = getPkgPdfs();
+        list.unshift({
+          name: pkgName,
+          cat: pkgCat,
+          fileName: file.name,
+          sizeKB: Math.max(1, Math.round(file.size / 1024)),
+          date: todayIndian(),
+          data: rd.result
+        });
+        try {
+          savePkgPdfs(list);
+          renderPanel();
+        } catch (err) {
+          alert("Browser storage limit reached. Keep PDFs under ~1-2 MB or export a Backup JSON.");
+        }
+      };
+      rd.readAsDataURL(file);
+    };
+    pkgListEl.querySelectorAll(".js-pkg-del").forEach(function (btn) {
+      btn.onclick = function () {
+        var list = getPkgPdfs();
+        list.splice(Number(btn.getAttribute("data-idx")), 1);
+        savePkgPdfs(list);
+        renderPanel();
+      };
+    });
 
     document.getElementById("cp-logout").onclick = function () { sessionStorage.removeItem(SESSION_KEY); renderGate(); };
     document.getElementById("cp-bk-exp").onclick = function () {
