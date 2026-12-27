@@ -378,6 +378,7 @@
           '<button type="button" id="cp-dl-site" class="fc-adm-btn">Download Website HTML</button>' +
           '<button type="button" id="cp-bk-exp" class="fc-adm-btn ghost">Backup JSON</button>' +
           '<label class="fc-adm-btn ghost" style="cursor:pointer">Restore JSON<input type="file" id="cp-bk-imp" accept=".json" style="display:none"></label>' +
+          '<button type="button" id="cp-focus-ai" class="fc-adm-btn" style="background:#b91c1c;color:#fff">Focus AI</button>' +
           '<button type="button" id="cp-pass-btn" class="fc-adm-btn ghost">Change Passcode</button>' +
           '<button type="button" id="cp-logout" class="fc-adm-btn ghost">Lock</button>' +
         '</div>' +
@@ -466,6 +467,8 @@
 
     document.getElementById("cp-nav-sheet").onclick = function () { state.view = "sheet"; renderPanel(); };
     document.getElementById("cp-nav-vault").onclick = function () { state.view = "vault"; renderPanel(); };
+    var aiBtn = document.getElementById("cp-focus-ai");
+    if (aiBtn) aiBtn.onclick = function () { ensureStudioFocusAi(true); };
 
     var PKG_CATS = ["All", "Monthly Package", "Real Estate", "Hospitality", "Wedding", "Digital Solution", "Other"];
     var pkgListEl = document.getElementById("cp-pkg-list");
@@ -761,8 +764,32 @@
     };
   }
 
-  if (isAuthed()) renderPanel();
-  else renderGate();
+  function ensureStudioFocusAi(openAfter) {
+    if (!isAuthed()) return;
+    if (window.FocusAI) {
+      if (openAfter) window.FocusAI.toggle();
+      return;
+    }
+    var s = document.createElement("script");
+    s.src = "/assets/focus-ai.js";
+    s.onload = function () {
+      if (openAfter && window.FocusAI) window.FocusAI.open();
+    };
+    document.body.appendChild(s);
+  }
+  window.fcRefreshControlPanel = renderPanel;
+  window.fcOpenVaultTab = function (cat) {
+    state.view = "vault";
+    if (cat && cat !== "all") state.vaultCat = cat;
+    renderPanel();
+  };
+
+  if (isAuthed()) {
+    renderPanel();
+    ensureStudioFocusAi(false);
+  } else {
+    renderGate();
+  }
 })();
 </script>
 </body>

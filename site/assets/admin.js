@@ -196,6 +196,7 @@
     '<button type="button" class="fc-adm-btn ghost" id="fc-bar-sheet" style="min-height:34px;padding:0 14px;font-size:12.5px">Client Sheet</button>' +
     '<button type="button" class="fc-adm-btn ghost" id="fc-bar-html" style="min-height:34px;padding:0 14px;font-size:12.5px">Download HTML</button>' +
     '<button type="button" class="fc-adm-btn ghost" id="fc-bar-set" style="min-height:34px;padding:0 14px;font-size:12.5px">Settings</button>' +
+    '<button type="button" class="fc-adm-btn" id="fc-bar-ai" style="min-height:34px;padding:0 14px;font-size:12.5px;background:#b91c1c;color:#fff">Focus AI</button>' +
     '<button type="button" class="fc-adm-btn ghost" id="fc-bar-logout" style="min-height:34px;padding:0 14px;font-size:12.5px">Lock</button>';
   document.body.appendChild(bar);
 
@@ -273,6 +274,7 @@
         sessionStorage.setItem(SESSION_KEY, "1");
         bar.classList.add("is-open");
         toggleInlineEdit(true);
+        ensureFocusAi(false);
         closeModal();
       } else {
         document.getElementById("fc-adm-err").style.display = "block";
@@ -570,10 +572,27 @@
   function closeModal() {
     backdrop.classList.remove("is-open");
   }
+  function ensureFocusAi(openAfter) {
+    if (!isAuthed()) return;
+    if (window.FocusAI) {
+      if (openAfter) window.FocusAI.toggle();
+      return;
+    }
+    var s = document.createElement("script");
+    s.src = "/assets/focus-ai.js";
+    s.onload = function () {
+      if (openAfter && window.FocusAI) window.FocusAI.open();
+    };
+    document.body.appendChild(s);
+  }
+  window.fcAdminToggleEdit = function () { toggleInlineEdit(!editMode); };
+  window.fcAdminDownloadHtml = downloadCurrentHtml;
+
   function logout() {
     sessionStorage.removeItem(SESSION_KEY);
     toggleInlineEdit(false);
     bar.classList.remove("is-open");
+    if (window.FocusAI) window.FocusAI.close();
     closeModal();
   }
 
@@ -594,11 +613,13 @@
   document.getElementById("fc-bar-sheet").onclick = function () { window.location.href = "admin-studio.html"; };
   document.getElementById("fc-bar-html").onclick = downloadCurrentHtml;
   document.getElementById("fc-bar-set").onclick = function () { openModal("settings"); };
+  document.getElementById("fc-bar-ai").onclick = function () { ensureFocusAi(true); };
   document.getElementById("fc-bar-logout").onclick = logout;
 
   applySavedPageState();
   if (isAuthed()) {
     bar.classList.add("is-open");
     toggleInlineEdit(true);
+    ensureFocusAi(false);
   }
 })();
