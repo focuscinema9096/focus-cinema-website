@@ -252,6 +252,7 @@
           '<td contenteditable="true" data-row="' + i + '" data-col="deliverables">' + esc(r.deliverables) + '</td>' +
           '<td contenteditable="true" data-row="' + i + '" data-col="fee">' + esc(r.fee) + '</td>' +
           '<td contenteditable="true" data-row="' + i + '" data-col="advance" style="font-weight:700;color:' + (num(r.advance) > 0 && pending > 0 ? '#B45309' : '#141210') + '">' + esc(r.advance) + '</td>' +
+          '<td contenteditable="true" data-row="' + i + '" data-col="bookingDate">' + esc(r.bookingDate || r.date || "") + '</td>' +
           '<td style="font-family:\'JetBrains Mono\',monospace;font-weight:700;color:' + (pending > 0 ? '#B91C1C' : '#15803D') + '">' + formatINR(pending) + '</td>' +
           '<td><select class="cp-cell-sel js-sel ' + payCls + '" data-row="' + i + '" data-col="payment">' + payOpts + '</select></td>' +
           '<td><select class="cp-cell-sel js-sel" data-row="' + i + '" data-col="status">' + stOpts + '</select></td>' +
@@ -284,9 +285,10 @@
     var dueListHtml = dueRows.length
       ? dueRows.map(function (r) {
           var badgeCls = r.payment === "Advance" ? "pay-advance" : "pay-pending";
+          var bDate = r.bookingDate || r.date || "";
           return (
             '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:#FAF8F5;border:1px solid #E5DDD5">' +
-              '<div><strong style="font-size:14px">' + esc(r.client) + '</strong> <span style="font-size:12px;color:#55504A">(' + esc(r.month) + ' ' + esc(r.year) + ' · ' + esc(r.project) + ')</span></div>' +
+              '<div><strong style="font-size:14px">' + esc(r.client) + '</strong> <span style="font-size:12px;color:#55504A">(' + esc(r.month) + ' ' + esc(r.year) + ' · ' + esc(r.project) + ')</span>' + (bDate ? '<div style="font-family:\'JetBrains Mono\',monospace;font-size:11px;color:#55504A;margin-top:3px">Advance Booking Date: <strong>' + esc(bDate) + '</strong></div>' : '') + '</div>' +
               '<div style="font-family:\'JetBrains Mono\',monospace;font-size:12px;display:flex;align-items:center;gap:10px">' +
                 '<span class="' + badgeCls + '" style="padding:3px 9px;border-radius:999px;font-weight:700;border:1px solid">' + esc(r.payment.toUpperCase()) + '</span>' +
                 '<span style="color:#B45309">Adv: <strong>' + formatINR(r.advance) + '</strong></span>' +
@@ -350,8 +352,8 @@
 
       '<div class="cp-table-box">' +
         '<table class="cp-table">' +
-          '<thead><tr><th>Month</th><th>Year</th><th>Client Name</th><th>Project / Shoot</th><th>Shoot Date</th><th>Location</th><th>Deliverables</th><th>Fee (₹)</th><th>Advance (₹)</th><th>Pending (₹)</th><th>Payment</th><th>Status</th><th>Notes</th><th>Actions</th></tr></thead>' +
-          '<tbody>' + (trs || '<tr><td colspan="14" style="text-align:center;padding:36px;color:#55504A">No shoots match this filter. Click <strong>+ Add Shoot</strong> above to add one.</td></tr>') + '</tbody>' +
+          '<thead><tr><th>Month</th><th>Year</th><th>Client Name</th><th>Project / Shoot</th><th>Shoot Date</th><th>Location</th><th>Deliverables</th><th>Fee (₹)</th><th>Advance (₹)</th><th>Adv. Booking Date</th><th>Pending (₹)</th><th>Payment</th><th>Status</th><th>Notes</th><th>Actions</th></tr></thead>' +
+          '<tbody>' + (trs || '<tr><td colspan="15" style="text-align:center;padding:36px;color:#55504A">No shoots match this filter. Click <strong>+ Add Shoot</strong> above to add one.</td></tr>') + '</tbody>' +
         '</table>' +
       '</div>' +
 
@@ -452,6 +454,7 @@
           deliverables: c.deliverables,
           fee: c.fee,
           advance: "0",
+          bookingDate: "",
           payment: "Pending",
           status: "Scheduled",
           notes: c.notes
@@ -471,7 +474,7 @@
         month: m, year: y, client: "New Client", project: "Video Shoot",
         date: y + "-" + String(MONTHS.indexOf(m) + 1).padStart(2, "0") + "-01",
         location: "Mumbai", deliverables: "1x 4K Film + Reels",
-        fee: "25000", advance: "10000", payment: "Advance", status: "Scheduled", notes: ""
+        fee: "25000", advance: "10000", bookingDate: new Date().toISOString().slice(0, 10), payment: "Advance", status: "Scheduled", notes: ""
       });
       saveClients(rows);
       renderPanel();
@@ -520,10 +523,10 @@
     });
 
     document.getElementById("cp-csv").onclick = function () {
-      var headers = ["Month","Year","Client Name","Project / Shoot","Shoot Date","Location","Deliverables","Fee (INR)","Advance (INR)","Pending (INR)","Payment","Status","Notes"];
+      var headers = ["Month","Year","Client Name","Project / Shoot","Shoot Date","Location","Deliverables","Fee (INR)","Advance (INR)","Advance Booking Date","Pending (INR)","Payment","Status","Notes"];
       var lines = [headers.join(",")].concat(filtered.map(function (item) {
         var r = item.r;
-        var vals = [r.month, r.year, r.client, r.project, r.date, r.location, r.deliverables, r.fee, r.advance, getRowPending(r), r.payment, r.status, r.notes];
+        var vals = [r.month, r.year, r.client, r.project, r.date, r.location, r.deliverables, r.fee, r.advance, r.bookingDate || r.date || "", getRowPending(r), r.payment, r.status, r.notes];
         return vals.map(function (v) { return '"' + String(v || "").replace(/"/g, '""') + '"'; }).join(",");
       }));
       var blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
