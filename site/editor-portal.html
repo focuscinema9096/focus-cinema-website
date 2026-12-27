@@ -338,7 +338,9 @@
 
     var root = document.getElementById("ep-root");
 
-    function renderGate() {
+    function renderGate(loginTab) {
+      var tab = loginTab || "editor";
+      var isMgrTab = tab === "manager";
       var accounts = getAccounts();
       var adminOn = isAdminAuthed();
       root.innerHTML =
@@ -347,23 +349,30 @@
             '<a href="index.html" style="font-family:\'Outfit\',sans-serif;font-weight:800;font-size:20px;color:#141210;text-decoration:none;">Foc<span style="color:#D90000">us</span> Cinema</a>' +
             '<a href="index.html" class="ep-btn ghost sm">Back to Site</a>' +
           '</div>' +
-          '<div style="font-family:\'JetBrains Mono\',monospace;font-size:11px;letter-spacing:0.1em;color:#D90000;font-weight:600;margin-bottom:6px;">FOCUS CINEMA · EDITOR WORKSPACE</div>' +
-          '<h1 style="font-family:\'Outfit\',sans-serif;font-size:26px;margin:0 0 8px;">Editor Sign In</h1>' +
-          '<p style="font-size:13.5px;color:#55504A;margin:0 0 20px;line-height:1.5;">Enter the Editor ID and Password provided by Focus Cinema Admin to open your assigned video edits and dashboard.</p>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(20,18,16,0.06);padding:4px;border-radius:999px;margin-bottom:18px;">' +
+            '<button type="button" id="ep-gate-ed" class="ep-btn ' + (!isMgrTab ? '' : 'ghost') + '" style="min-height:36px;border:none;' + (!isMgrTab ? '' : 'background:transparent;') + '">Editor Login</button>' +
+            '<button type="button" id="ep-gate-mgr" class="ep-btn ' + (isMgrTab ? 'red' : 'ghost') + '" style="min-height:36px;border:none;' + (isMgrTab ? '' : 'background:transparent;') + '">Manager Login</button>' +
+          '</div>' +
+          '<div style="font-family:\'JetBrains Mono\',monospace;font-size:11px;letter-spacing:0.1em;color:#D90000;font-weight:600;margin-bottom:6px;">' + (isMgrTab ? 'FOCUS CINEMA · ADMIN MANAGER' : 'FOCUS CINEMA · EDITOR WORKSPACE') + '</div>' +
+          '<h1 style="font-family:\'Outfit\',sans-serif;font-size:25px;margin:0 0 8px;">' + (isMgrTab ? 'Manager Sign In' : 'Editor Sign In') + '</h1>' +
+          '<p style="font-size:13.5px;color:#55504A;margin:0 0 18px;line-height:1.5;">' + (isMgrTab ? 'Enter the Manager ID and Password provided by Main Admin to assign edits and view all editor dashboards.' : 'Enter the Editor ID and Password provided by Main Admin to open your assigned video edits and dashboard.') + '</p>' +
           '<form id="ep-login-form" style="display:flex;flex-direction:column;gap:12px;">' +
-            '<div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px;">Editor ID or Name</label>' +
-            '<input id="ep-login-id" class="ep-input" type="text" placeholder="Enter Editor ID" required /></div>' +
+            '<div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px;">' + (isMgrTab ? 'Manager ID or Name' : 'Editor ID or Name') + '</label>' +
+            '<input id="ep-login-id" class="ep-input" type="text" placeholder="' + (isMgrTab ? 'Enter Manager ID' : 'Enter Editor ID') + '" required /></div>' +
             '<div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px;">Password</label>' +
             '<input id="ep-login-pass" class="ep-input" type="password" placeholder="Enter Password" required /></div>' +
-            '<div id="ep-login-err" style="display:none;color:#B91C1C;font-size:12.5px;font-weight:600;">Invalid Editor ID or Password. Contact Admin for your login details.</div>' +
-            '<button type="submit" class="ep-btn red" style="width:100%;min-height:44px;margin-top:4px;">Sign In to Workspace</button>' +
+            '<div id="ep-login-err" style="display:none;color:#B91C1C;font-size:12.5px;font-weight:600;">Invalid ID or Password. Contact Main Admin for your login credentials.</div>' +
+            '<button type="submit" class="ep-btn red" style="width:100%;min-height:44px;margin-top:4px;">' + (isMgrTab ? 'Sign In as Manager' : 'Sign In to Editor Dashboard') + '</button>' +
           '</form>' +
           (adminOn
             ? '<div style="margin-top:16px;padding-top:16px;border-top:1px solid rgba(0,0,0,0.08);text-align:center;">' +
-                '<button type="button" id="ep-admin-enter" class="ep-btn ghost" style="width:100%;">Open Workspace as Admin (All Editors)</button>' +
+                '<button type="button" id="ep-admin-enter" class="ep-btn ghost" style="width:100%;">Open Workspace as Main Admin (All Editors)</button>' +
               '</div>'
             : '') +
         '</div>';
+
+      document.getElementById("ep-gate-ed").onclick = function () { renderGate("editor"); };
+      document.getElementById("ep-gate-mgr").onclick = function () { renderGate("manager"); };
 
       document.getElementById("ep-login-form").onsubmit = function (e) {
         e.preventDefault();
@@ -373,12 +382,15 @@
         if ((idInput === "admin" || idInput === "faezan") && passInput === adminPass) {
           try { sessionStorage.setItem(ADMIN_SESSION_KEY, "1"); } catch (_) {}
           state.viewAllEditors = true;
-          sessionStorage.setItem(EDITOR_SESSION_KEY, JSON.stringify({ id: "admin", name: "Admin Manager", role: "Studio Admin" }));
+          sessionStorage.setItem(EDITOR_SESSION_KEY, JSON.stringify({ id: "admin", name: "Main Admin", role: "Studio Admin", isManager: true }));
           renderDashboard();
           return;
         }
         var found = accounts.find(function (a) {
-          return (a.id.toLowerCase() === idInput || a.name.toLowerCase() === idInput) && String(a.passcode || "").trim() === passInput;
+          var matchesCreds = (a.id.toLowerCase() === idInput || a.name.toLowerCase() === idInput) && String(a.passcode || "").trim() === passInput;
+          if (!matchesCreds) return false;
+          if (isMgrTab) return !!(a.isManager || a.role === "Admin Manager");
+          return true;
         });
         if (!found) {
           document.getElementById("ep-login-err").style.display = "block";
@@ -398,7 +410,7 @@
       if (admBtn) {
         admBtn.onclick = function () {
           state.viewAllEditors = true;
-          sessionStorage.setItem(EDITOR_SESSION_KEY, JSON.stringify({ id: "admin", name: "Admin Manager", role: "Studio Admin" }));
+          sessionStorage.setItem(EDITOR_SESSION_KEY, JSON.stringify({ id: "admin", name: "Main Admin", role: "Studio Admin", isManager: true }));
           renderDashboard();
         };
       }
