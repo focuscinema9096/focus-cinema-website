@@ -316,6 +316,7 @@
         '</div>' +
         '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
           '<a href="index.html" class="fc-adm-btn dark">Open Live Site (Edit Mode)</a>' +
+          '<button type="button" id="cp-dl-site" class="fc-adm-btn">Download Website HTML</button>' +
           '<button type="button" id="cp-pass-btn" class="fc-adm-btn ghost">Change Passcode</button>' +
           '<button type="button" id="cp-logout" class="fc-adm-btn ghost">Lock</button>' +
         '</div>' +
@@ -382,6 +383,37 @@
       '</div>';
 
     document.getElementById("cp-logout").onclick = function () { sessionStorage.removeItem(SESSION_KEY); renderGate(); };
+    document.getElementById("cp-dl-site").onclick = function () {
+      fetch("index.html?v=" + Date.now()).then(function (r) { return r.text(); }).then(function (html) {
+        var parser = new DOMParser();
+        var doc = parser.parseFromString(html, "text/html");
+        try {
+          var st = JSON.parse(localStorage.getItem("fc_admin_page_v3__index_html") || localStorage.getItem("fc_admin_page_v3__") || "{}");
+          var main = doc.getElementById("main");
+          if (main && Array.isArray(st.hiddenIds)) {
+            st.hiddenIds.forEach(function (id) {
+              var el = main.querySelector('[data-fc-sec-id="' + id + '"]') || doc.getElementById(id);
+              if (el) el.style.display = "none";
+            });
+          }
+          if (st.texts) {
+            var roots = [doc.querySelector("header"), main, doc.querySelector("footer")].filter(Boolean);
+            var nodes = [];
+            roots.forEach(function (rt) {
+              Array.prototype.forEach.call(rt.querySelectorAll("h1,h2,h3,h4,p,li,blockquote,.fc-custom-btn"), function (el) {
+                if (!el.hasAttribute("data-fc-admin-open") && !el.querySelector("h1,h2,h3,h4,p,blockquote")) nodes.push(el);
+              });
+            });
+            nodes.forEach(function (el, idx) { if (st.texts[idx] !== undefined) el.innerHTML = st.texts[idx]; });
+          }
+        } catch (e) {}
+        var blob = new Blob(["<!doctype html>\n" + doc.documentElement.outerHTML], { type: "text/html;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "focus-cinema-index.html";
+        a.click();
+      });
+    };
     document.getElementById("cp-pass-btn").onclick = function () {
       var np = prompt("Enter new admin passcode (minimum 4 characters):");
       if (np && np.trim().length >= 4) { localStorage.setItem(PASS_KEY, np.trim()); alert("Passcode updated."); }

@@ -191,6 +191,7 @@
     '<button type="button" class="fc-adm-btn dark" id="fc-bar-save" style="min-height:34px;padding:0 14px;font-size:12.5px;border:1px solid rgba(255,255,255,.2)">Save</button>' +
     '<button type="button" class="fc-adm-btn ghost" id="fc-bar-sec" style="min-height:34px;padding:0 14px;font-size:12.5px">Sections</button>' +
     '<button type="button" class="fc-adm-btn ghost" id="fc-bar-sheet" style="min-height:34px;padding:0 14px;font-size:12.5px">Client Sheet</button>' +
+    '<button type="button" class="fc-adm-btn ghost" id="fc-bar-html" style="min-height:34px;padding:0 14px;font-size:12.5px">Download HTML</button>' +
     '<button type="button" class="fc-adm-btn ghost" id="fc-bar-set" style="min-height:34px;padding:0 14px;font-size:12.5px">Settings</button>' +
     '<button type="button" class="fc-adm-btn ghost" id="fc-bar-logout" style="min-height:34px;padding:0 14px;font-size:12.5px">Lock</button>';
   document.body.appendChild(bar);
@@ -483,6 +484,7 @@
           '<button type="submit" class="fc-adm-btn">Update Passcode</button>' +
         '</form>' +
         '<div style="display:flex;flex-wrap:wrap;gap:10px;padding:18px;border-radius:16px;background:rgba(255,255,255,.6);border:1px solid rgba(20,18,16,.12)">' +
+          '<button type="button" id="fc-download-html" class="fc-adm-btn">Download Page HTML</button>' +
           '<button type="button" id="fc-backup-export" class="fc-adm-btn dark">Export Backup (JSON)</button>' +
           '<label class="fc-adm-btn ghost" style="cursor:pointer">Import Backup (JSON)<input type="file" id="fc-backup-import" accept=".json" style="display:none"></label>' +
           '<button type="button" id="fc-reset-page-btn" class="fc-adm-btn ghost">Reset Page to Default</button>' +
@@ -498,6 +500,7 @@
         document.getElementById("fc-new-pass").value = "";
       }
     };
+    document.getElementById("fc-download-html").onclick = downloadCurrentHtml;
     document.getElementById("fc-backup-export").onclick = function () {
       var data = { clients: getClients(), pageState: loadPageState() };
       var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -530,6 +533,32 @@
     };
   }
 
+  function downloadCurrentHtml() {
+    saveInlineTexts();
+    var clone = document.documentElement.cloneNode(true);
+    ["#fc-adm-backdrop", "#fc-adm-bar"].forEach(function (sel) {
+      var n = clone.querySelector(sel);
+      if (n && n.parentNode) n.parentNode.removeChild(n);
+    });
+    var b = clone.querySelector("body");
+    if (b) b.classList.remove("fc-editing");
+    clone.querySelectorAll("[contenteditable], [data-fc-edit]").forEach(function (el) {
+      el.removeAttribute("contenteditable");
+      el.removeAttribute("data-fc-edit");
+    });
+    clone.querySelectorAll("[data-vfx]").forEach(function (el) {
+      el.classList.add("is-in");
+    });
+    var htmlStr = "<!doctype html>\n" + clone.outerHTML;
+    var fname = (location.pathname.split("/").pop() || "index.html").replace(/[^a-z0-9._-]/gi, "");
+    if (!fname || fname === "") fname = "index.html";
+    var blob = new Blob([htmlStr], { type: "text/html;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "focus-cinema-" + fname;
+    a.click();
+  }
+
   function openModal(tab) {
     backdrop.classList.add("is-open");
     if (isAuthed()) renderDashboard(tab || "page");
@@ -560,6 +589,7 @@
   document.getElementById("fc-bar-save").onclick = saveInlineTexts;
   document.getElementById("fc-bar-sec").onclick = function () { openModal("page"); };
   document.getElementById("fc-bar-sheet").onclick = function () { window.location.href = "admin-studio.html"; };
+  document.getElementById("fc-bar-html").onclick = downloadCurrentHtml;
   document.getElementById("fc-bar-set").onclick = function () { openModal("settings"); };
   document.getElementById("fc-bar-logout").onclick = logout;
 
