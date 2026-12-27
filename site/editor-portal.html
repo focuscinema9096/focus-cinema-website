@@ -248,7 +248,31 @@
     var EDITORS_ACCOUNTS_KEY = "fc_editors_accounts_v1";
     var EDITS_KEY = "fc_editor_edits_v1";
     var SALARIES_KEY = "fc_editor_salaries_v1";
+    var NOTIF_KEY = "fc_admin_notifications_v1";
     var ADMIN_SESSION_KEY = "fc_admin_session_v1";
+    var syncChan = (typeof BroadcastChannel !== "undefined") ? new BroadcastChannel("fc_studio_sync") : null;
+
+    function pushAdminNotification(row) {
+      if (!row || (row.status !== "Completed" && row.status !== "Delivered")) return;
+      var list = loadJSON(NOTIF_KEY, []);
+      var notif = {
+        id: "nt_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        editorName: row.editorName || "Editor",
+        client: row.client || "Client",
+        workName: row.workName || "Video Edit",
+        status: row.status,
+        date: todayIndian(),
+        time: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }),
+        read: false
+      };
+      list.unshift(notif);
+      saveJSON(NOTIF_KEY, list.slice(0, 60));
+      if (syncChan) syncChan.postMessage({ type: "edit_done", notif: notif });
+    }
+
+    function broadcastSync() {
+      if (syncChan) syncChan.postMessage({ type: "sync" });
+    }
 
     var MONTHS = [
       "January", "February", "March", "April", "May", "June",
@@ -592,6 +616,7 @@
             '<button type="button" id="ep-tab-edits" class="ep-btn ' + (state.tab === "edits" ? "red" : "ghost") + '">Editing Dashboard</button>' +
             (isManager ? '<button type="button" id="ep-tab-team" class="ep-btn ' + (state.tab === "team" ? "red" : "ghost") + '">Manage Editors</button>' : '') +
             '<button type="button" id="ep-tab-salary" class="ep-btn ' + (state.tab === "salary" ? "red" : "ghost") + '">Salary</button>' +
+            '<button type="button" id="ep-sync-admin" class="ep-btn ghost" title="Copy update link for Admin on another device">Send Update to Admin</button>' +
             (adminOn ? '<a href="admin-studio.html" class="ep-btn ghost">Main Admin Studio</a>' : '') +
             (adminOn ? '<button type="button" id="ep-focus-ai" class="ep-btn">Focus AI</button>' : '') +
             '<a href="index.html" class="ep-btn ghost">Site</a>' +
@@ -746,6 +771,15 @@
       var backEdits = document.getElementById("ep-back-edits");
       if (backEdits) backEdits.onclick = function () { state.tab = "edits"; renderDashboard(); };
 
+      var syncBtn = document.getElementById("ep-sync-admin");
+      if (syncBtn) {
+        syncBtn.onclick = function () {
+          var payload = btoa(unescape(encodeURIComponent(JSON.stringify({ edits: myEdits, from: session.name }))));
+          var url = location.origin + "/admin-studio.html?syncEdits=" + encodeURIComponent(payload);
+          if (navigator.clipboard) navigator.clipboard.writeText(url);
+          showToast("Update link copied for Admin!");
+        };
+      }
       var toggleAllBtn = document.getElementById("ep-toggle-all");
       if (toggleAllBtn) {
         toggleAllBtn.onclick = function () {
@@ -812,6 +846,8 @@
               if (fresh[g]) {
                 fresh[g].status = nextSt;
                 saveJSON(EDITS_KEY, fresh);
+                pushAdminNotification(fresh[g]);
+                broadcastSync();
                 showToast("Marked as " + nextSt);
                 renderDashboard();
               }
@@ -830,7 +866,7 @@
           }
           var dInfo = parseDateParts(document.getElementById("ep-f-date").value.trim());
           var fresh = loadJSON(EDITS_KEY, []);
-          fresh.push({
+          var newEdit = {
             id: "ed_" + Date.now(),
             editorId: targetId,
             editorName: targetName,
@@ -844,8 +880,11 @@
             salaryStatus: "Pending",
             paymentDate: "",
             notes: document.getElementById("ep-f-notes").value.trim()
-          });
+          };
+          fresh.push(newEdit);
           saveJSON(EDITS_KEY, fresh);
+          pushAdminNotification(newEdit);
+          broadcastSync();
           showToast("Edit saved");
           renderDashboard();
         };
@@ -891,6 +930,8 @@
                 row[field] = el.value;
               }
               saveJSON(EDITS_KEY, fresh);
+              if (field === "status") pushAdminNotification(row);
+              broadcastSync();
               showToast("Updated");
               if (field === "status" || field === "date") renderDashboard();
             };
@@ -911,10 +952,18 @@
 
     window.fcRefreshEditorPortal = renderDashboard;
     window.addEventListener("storage", function (ev) {
-      if (ev.key === EDITS_KEY || ev.key === EDITORS_ACCOUNTS_KEY) {
+      if (ev.key === EDITS_KEY || ev.key === EDITORS_ACCOUNTS_KEY || ev.key === SALARIES_KEY) {
         if (getSession()) renderDashboard();
       }
     });
+    window.addEventListener("focus", function () {
+      if (getSession()) renderDashboard();
+    });
+    if (syncChan) {
+      syncChan.onmessage = function () {
+        if (getSession()) renderDashboard();
+      };
+    }
 
     // Support 1-click Admin-generated Editor Invite Links across devices
     (function checkInviteLink() {

@@ -378,6 +378,7 @@
           '<button type="button" id="cp-dl-site" class="fc-adm-btn">Download Website HTML</button>' +
           '<button type="button" id="cp-bk-exp" class="fc-adm-btn ghost">Backup JSON</button>' +
           '<label class="fc-adm-btn ghost" style="cursor:pointer">Restore JSON<input type="file" id="cp-bk-imp" accept=".json" style="display:none"></label>' +
+          '<button type="button" id="cp-alerts-btn" class="fc-adm-btn ghost" style="position:relative">Alerts <span id="cp-alerts-badge" style="display:none;background:#B91C1C;color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;margin-left:4px">0</span></button>' +
           '<button type="button" id="cp-focus-ai" class="fc-adm-btn" style="background:#b91c1c;color:#fff">Focus AI</button>' +
           '<button type="button" id="cp-pass-btn" class="fc-adm-btn ghost">Change Passcode</button>' +
           '<button type="button" id="cp-logout" class="fc-adm-btn ghost">Lock</button>' +
@@ -1034,6 +1035,142 @@
     ensureStudioFocusAi(false);
   } else {
     renderGate();
+  }
+
+  // Real-time Editor Notifications & Instant Cross-Tab Sync
+  var NOTIF_KEY = "fc_admin_notifications_v1";
+  var syncChan = (typeof BroadcastChannel !== "undefined") ? new BroadcastChannel("fc_studio_sync") : null;
+
+  function loadNotifs() {
+    try { var r = localStorage.getItem(NOTIF_KEY); return r ? JSON.parse(r) : []; } catch (_) { return []; }
+  }
+
+  function showLiveAlertToast(msg) {
+    var t = document.getElementById("cp-live-toast");
+    if (!t) {
+      t = document.createElement("div");
+      t.id = "cp-live-toast";
+      t.style.cssText = "position:fixed;top:18px;right:18px;z-index:2147483645;background:#141210;color:#fff;padding:14px 18px;border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,0.28);font-size:13px;font-weight:600;max-width:340px;border-left:4px solid #D90000;display:none;";
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.style.display = "block";
+    clearTimeout(t._tid);
+    t._tid = setTimeout(function () { t.style.display = "none"; }, 4800);
+  }
+
+  function refreshAlertsUi() {
+    var btn = document.getElementById("cp-alerts-btn");
+    var badge = document.getElementById("cp-alerts-badge");
+    if (!btn || !badge) return;
+    var notifs = loadNotifs();
+    var unread = notifs.filter(function (n) { return !n.read; }).length;
+    badge.textContent = String(unread);
+    badge.style.display = unread > 0 ? "inline-block" : "none";
+    btn.onclick = function () {
+      var box = document.getElementById("cp-alerts-drawer");
+      if (box) { box.remove(); return; }
+      box = document.createElement("div");
+      box.id = "cp-alerts-drawer";
+      box.style.cssText = "position:fixed;top:70px;right:20px;width:min(380px,calc(100vw - 32px));max-height:70vh;overflow-y:auto;background:rgba(255,255,255,0.96);backdrop-filter:blur(20px);border:1px solid rgba(0,0,0,0.12);border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,0.2);padding:16px;z-index:2147483644;";
+      var list = loadNotifs();
+      box.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
+          '<strong style="font-size:14px;">Editor Completion Alerts</strong>' +
+          '<div style="display:flex;gap:6px;">' +
+            '<button type="button" id="cp-al-read" class="fc-adm-btn ghost" style="min-height:26px;padding:0 10px;font-size:11px;">Mark All Read</button>' +
+            '<button type="button" id="cp-al-close" class="fc-adm-btn ghost" style="min-height:26px;padding:0 8px;font-size:12px;">×</button>' +
+          '</div>' +
+        '</div>' +
+        (list.length
+          ? list.slice(0, 20).map(function (n) {
+              return '<div style="padding:10px;border-radius:12px;margin-bottom:8px;background:' + (n.read ? '#F7F4EF' : '#FEF2F2') + ';border:1px solid ' + (n.read ? 'rgba(0,0,0,0.06)' : 'rgba(185,28,28,0.25)') + ';font-size:12.5px;">' +
+                '<div><strong>' + esc(n.editorName) + '</strong> marked <strong>' + esc(n.workName) + '</strong> (' + esc(n.client) + ') as <strong style="color:#15803D">' + esc(n.status) + '</strong></div>' +
+                '<div style="font-size:11px;color:#6B655E;margin-top:3px;">' + esc(n.date) + ' · ' + esc(n.time) + '</div>' +
+              '</div>';
+            }).join("")
+          : '<div style="font-size:13px;color:#6B655E;padding:12px 0;">No editor completion alerts yet.</div>');
+      document.body.appendChild(box);
+      document.getElementById("cp-al-close").onclick = function () { box.remove(); };
+      document.getElementById("cp-al-read").onclick = function () {
+        var upd = loadNotifs().map(function (n) { n.read = true; return n; });
+        localStorage.setItem(NOTIF_KEY, JSON.stringify(upd));
+        box.remove();
+        refreshAlertsUi();
+      };
+    };
+  }
+
+  // Import ?syncEdits= from another device
+  (function checkIncomingEditorSync() {
+    try {
+      var params = new URLSearchParams(location.search);
+      var rawSync = params.get("syncEdits");
+      if (!rawSync) return;
+      var data = JSON.parse(decodeURIComponent(escape(atob(rawSync))));
+      if (data && Array.isArray(data.edits)) {
+        var existing = [];
+        try { existing = JSON.parse(localStorage.getItem("fc_editor_edits_v1") || "[]"); } catch (_) {}
+        var notifs = loadNotifs();
+        data.edits.forEach(function (ne) {
+          var idx = existing.findIndex(function (x) { return x.id === ne.id; });
+          var wasDone = idx !== -1 && (existing[idx].status === "Completed" || existing[idx].status === "Delivered");
+          if (idx === -1) existing.push(ne);
+          else existing[idx] = ne;
+          if (!wasDone && (ne.status === "Completed" || ne.status === "Delivered")) {
+            notifs.unshift({
+              id: "nt_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+              editorName: ne.editorName || data.from || "Editor",
+              client: ne.client || "Client",
+              workName: ne.workName || "Video Edit",
+              status: ne.status,
+              date: todayIndian(),
+              time: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }),
+              read: false
+            });
+          }
+        });
+        localStorage.setItem("fc_editor_edits_v1", JSON.stringify(existing));
+        localStorage.setItem(NOTIF_KEY, JSON.stringify(notifs.slice(0, 60)));
+        history.replaceState({}, "", location.pathname);
+        if (isAuthed()) {
+          renderPanel();
+          showLiveAlertToast("Synced latest updates from " + (data.from || "Editor") + "!");
+        }
+      }
+    } catch (_) {}
+  })();
+
+  var origRenderPanel = renderPanel;
+  renderPanel = function () {
+    origRenderPanel();
+    refreshAlertsUi();
+  };
+  window.fcRefreshControlPanel = renderPanel;
+  if (isAuthed()) refreshAlertsUi();
+
+  window.addEventListener("storage", function (ev) {
+    if (!isAuthed()) return;
+    if (ev.key === "fc_editor_edits_v1" || ev.key === "fc_editors_accounts_v1" || ev.key === "fc_editor_salaries_v1" || ev.key === NOTIF_KEY) {
+      renderPanel();
+      if (ev.key === NOTIF_KEY) {
+        var latest = loadNotifs()[0];
+        if (latest && !latest.read) showLiveAlertToast(latest.editorName + " marked " + latest.workName + " as " + latest.status + "!");
+      }
+    }
+  });
+  window.addEventListener("focus", function () {
+    if (isAuthed()) renderPanel();
+  });
+  if (syncChan) {
+    syncChan.onmessage = function (ev) {
+      if (!isAuthed()) return;
+      renderPanel();
+      if (ev.data && ev.data.type === "edit_done" && ev.data.notif) {
+        var n = ev.data.notif;
+        showLiveAlertToast(n.editorName + " marked " + n.workName + " (" + n.client + ") as " + n.status + "!");
+      }
+    };
   }
 })();
 </script>

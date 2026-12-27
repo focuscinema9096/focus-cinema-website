@@ -616,10 +616,29 @@
   document.getElementById("fc-bar-ai").onclick = function () { ensureFocusAi(true); };
   document.getElementById("fc-bar-logout").onclick = logout;
 
+  function refreshBarAlerts() {
+    var sb = document.getElementById("fc-bar-sheet");
+    if (!sb) return;
+    try {
+      var list = JSON.parse(localStorage.getItem("fc_admin_notifications_v1") || "[]");
+      var unread = list.filter(function (n) { return !n.read; }).length;
+      sb.textContent = unread > 0 ? "Client Sheet (" + unread + " New)" : "Client Sheet";
+    } catch (_) {}
+  }
+
+  window.addEventListener("storage", function (ev) {
+    if (isAuthed() && ev.key === "fc_admin_notifications_v1") refreshBarAlerts();
+  });
+  if (typeof BroadcastChannel !== "undefined") {
+    var bc = new BroadcastChannel("fc_studio_sync");
+    bc.onmessage = function () { if (isAuthed()) refreshBarAlerts(); };
+  }
+
   applySavedPageState();
   if (isAuthed()) {
     bar.classList.add("is-open");
     toggleInlineEdit(true);
     ensureFocusAi(false);
+    refreshBarAlerts();
   }
 })();
