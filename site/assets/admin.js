@@ -11,6 +11,9 @@
       if (k.indexOf("fc_admin_page_") === 0 && k.indexOf("fc_admin_page_v3_") !== 0) {
         localStorage.removeItem(k);
       }
+      if (k.indexOf("fc_admin_page_v3__packages") === 0 && (localStorage.getItem(k) || "").indexOf("Agility-focused") !== -1) {
+        localStorage.removeItem(k);
+      }
     });
   } catch (e) {}
 
