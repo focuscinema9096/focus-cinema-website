@@ -637,10 +637,9 @@
         '</div>' +
       '</div>' +
       '<div style="padding:10px 14px 4px;display:flex;flex-wrap:wrap;gap:6px;">' +
-        '<button type="button" data-ai-chip="Add client Demo Shoot for Drone Shoot on 20/01/2027 fee 15000 advance 5000 at Mumbai" style="border:1px solid rgba(0,0,0,0.1);background:#fff;border-radius:999px;padding:4px 10px;font-size:11px;cursor:pointer;">+ Add Client</button>' +
-        '<button type="button" data-ai-chip="Upload PDF" style="border:1px solid rgba(0,0,0,0.1);background:#fff;border-radius:999px;padding:4px 10px;font-size:11px;cursor:pointer;">Attach Bill PDF</button>' +
         '<button type="button" data-ai-chip="Open Packages Vault" style="border:1px solid rgba(0,0,0,0.1);background:#fff;border-radius:999px;padding:4px 10px;font-size:11px;cursor:pointer;">Packages Vault</button>' +
-        '<button type="button" data-ai-chip="Open Sheet" style="border:1px solid rgba(0,0,0,0.1);background:#fff;border-radius:999px;padding:4px 10px;font-size:11px;cursor:pointer;">Client Sheet</button>' +
+        '<button type="button" data-ai-chip="Toggle edit" style="border:1px solid rgba(0,0,0,0.1);background:#fff;border-radius:999px;padding:4px 10px;font-size:11px;cursor:pointer;">Toggle Edit</button>' +
+        '<button type="button" data-ai-chip="Download HTML" style="border:1px solid rgba(0,0,0,0.1);background:#fff;border-radius:999px;padding:4px 10px;font-size:11px;cursor:pointer;">Download HTML</button>' +
       '</div>' +
       '<div id="fc-ai-logs" style="flex:1;overflow-y:auto;padding:12px 14px;min-height:170px;max-height:320px;"></div>' +
       '<div style="padding:10px 14px 14px;border-top:1px solid rgba(0,0,0,0.08);background:rgba(255,255,255,0.65);">' +

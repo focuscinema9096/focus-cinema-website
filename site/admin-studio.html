@@ -4,42 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Focus Studio Control Panel &amp; Client Sheet</title>
+<title>Focus Studio Control Panel &amp; Packages Vault</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/jetbrainsmono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
 <style>
-.cp-wrap{max-width:1420px;margin:0 auto;padding:28px 28px 80px}
+.cp-wrap{max-width:1360px;margin:0 auto;padding:28px 28px 80px}
 .cp-gate{max-width:420px;margin:10vh auto;padding:32px;border-radius:28px;background:rgba(255,255,255,.72);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.8);box-shadow:0 30px 70px -24px rgba(20,18,16,.3)}
 .cp-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding-bottom:20px;border-bottom:1.5px solid rgba(20,18,16,.12);margin-bottom:24px}
-.cp-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:22px}
-.cp-kpi{padding:18px 20px;border-radius:18px;background:rgba(255,255,255,.72);border:1px solid rgba(20,18,16,.1);box-shadow:0 10px 24px -18px rgba(20,18,16,.25)}
-.cp-kpi small{display:block;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#55504A;margin-bottom:6px}
-.cp-kpi b{font-family:'Outfit',sans-serif;font-weight:800;font-size:26px;letter-spacing:-.02em}
-.cp-filters{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-radius:18px;background:#141210;color:#F1ECE6;margin-bottom:14px}
-.cp-paste-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-radius:16px;background:#FFFBEB;border:1.5px solid #F59E0B;color:#78350F;margin-bottom:14px;font-size:13.5px}
 .cp-months{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .cp-m{min-height:34px;padding:0 13px;border-radius:999px;border:1px solid rgba(20,18,16,.18);background:rgba(255,255,255,.65);color:#141210;font:600 12.5px 'Inter',sans-serif;cursor:pointer;transition:all .15s ease}
 .cp-m:hover{border-color:#141210}
 .cp-m.is-active{background:#D90000;border-color:#D90000;color:#FFFFFF}
-.cp-select{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#F1ECE6;font:600 13.5px 'Inter',sans-serif;cursor:pointer}
-.cp-select option{color:#141210;background:#fff}
-.cp-select.light{border-color:rgba(20,18,16,.2);background:#fff;color:#141210}
-.cp-table-box{overflow-x:auto;border-radius:20px;border:1.5px solid rgba(20,18,16,.14);background:#FFFFFF;box-shadow:0 20px 50px -30px rgba(20,18,16,.3);margin-bottom:28px}
-.cp-table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:1100px}
-.cp-table th,.cp-table td{padding:8px 7px;border-bottom:1px solid #ECE7E2;text-align:left;vertical-align:middle}
-.cp-table th{font-family:'JetBrains Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;background:#F7F4F0;color:#55504A;position:sticky;top:0}
-.cp-table tr:hover td{background:#FAF8F5}
-.cp-table td[contenteditable="true"]:focus{outline:2px solid #D90000;outline-offset:-2px;background:#FFFDFB}
-.cp-cell-sel{border:1px solid #E2DCD5;border-radius:8px;padding:5px 8px;background:#FAF8F5;color:#141210;font:600 12px 'Inter',sans-serif;cursor:pointer}
-.pay-paid{background:#DCFCE7!important;color:#15803D!important;border-color:#86EFAC!important}
-.pay-advance{background:#FEF3C7!important;color:#B45309!important;border-color:#FCD34D!important}
-.pay-pending{background:#FEE2E2!important;color:#B91C1C!important;border-color:#FCA5A5!important}
-.cp-panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:20px;margin-top:8px}
-.cp-card{padding:24px;border-radius:22px;background:rgba(255,255,255,.76);border:1.5px solid rgba(20,18,16,.12);box-shadow:0 16px 36px -24px rgba(20,18,16,.25)}
-.cp-card.dark{background:#141210;color:#F1ECE6;border-color:rgba(255,255,255,.14)}
+.cp-select{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(20,18,16,.2);background:#fff;color:#141210;font:600 13.5px 'Inter',sans-serif;cursor:pointer}
 </style>
 </head>
 <body>
@@ -49,11 +28,8 @@
 (function () {
   var PASS_KEY = "fc_admin_pass_v1";
   var SESSION_KEY = "fc_admin_session_v1";
-  var SHEET_KEY = "fc_admin_clients_v1";
   var PKG_PDF_KEY = "fc_admin_pkg_pdfs_v1";
   var DEFAULT_PASS = "focus2026";
-  var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-  var YEARS = ["2024","2025","2026","2027"];
 
   function getPass() { return localStorage.getItem(PASS_KEY) || DEFAULT_PASS; }
   function isAuthed() { return sessionStorage.getItem(SESSION_KEY) === "1"; }
@@ -62,92 +38,10 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  function num(v) { return Number(String(v || "0").replace(/[^\d]/g, "")) || 0; }
-  function formatINR(n) { return "₹" + num(n).toLocaleString("en-IN"); }
-
-  function formatIndianDate(dateStr) {
-    if (!dateStr) return "";
-    var s = String(dateStr).trim();
-    var iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-    if (iso) {
-      return String(iso[3]).padStart(2, "0") + "/" + String(iso[2]).padStart(2, "0") + "/" + iso[1];
-    }
-    return s;
-  }
-
   function todayIndian() {
     var d = new Date();
     return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear();
   }
-
-  function parseMonthYear(dateStr) {
-    if (!dateStr) return { month: MONTHS[new Date().getMonth()], year: String(new Date().getFullYear()) };
-    var inMatch = String(dateStr).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-    if (inMatch) {
-      var mIdx = Math.max(0, Math.min(11, Number(inMatch[2]) - 1));
-      return { month: MONTHS[mIdx], year: inMatch[3] };
-    }
-    var d = new Date(dateStr);
-    if (!isNaN(d.getTime())) return { month: MONTHS[d.getMonth()], year: String(d.getFullYear()) };
-    return { month: "November", year: "2026" };
-  }
-
-  var REAL_CLIENTS = [
-    { month: "January", year: "2027", client: "Tushar Bhai (Vasai)", project: "Wedding Reel", date: "30/01/2027", location: "Mumbai", deliverables: "5-6 Reels", fee: "8000", advance: "2000", payment: "Advance", status: "Scheduled", notes: "Booked" },
-    { month: "January", year: "2027", client: "Genzii Photography", project: "Drone Shoot", date: "03/01/2027", location: "Jogeshwari Hkb Lawn", deliverables: "Raw Data", fee: "5000", advance: "2000", payment: "Advance", status: "Scheduled", notes: "Booked" },
-    { month: "January", year: "2027", client: "Genzii Photography", project: "Drone Shoot", date: "01/01/2027", location: "Powai", deliverables: "Raw Data", fee: "5000", advance: "2000", payment: "Advance", status: "Scheduled", notes: "Booked" },
-    { month: "November", year: "2026", client: "Growmore", project: "Video Production", date: "01/11/2026", location: "Mumbai", deliverables: "20+ Videos", fee: "15400", advance: "0", payment: "Paid", status: "Scheduled", notes: "Done" },
-    { month: "November", year: "2026", client: "Investor Choice", project: "Video Production", date: "01/11/2026", location: "Mira Road", deliverables: "5 Videos + PM", fee: "12000", advance: "6000", payment: "Advance", status: "Scheduled", notes: "Working", billUrl: "bills/investor-choice-bill.pdf" },
-    { month: "December", year: "2026", client: "Suryoday Heights", project: "Offline Software", date: "01/12/2026", location: "Vasai West", deliverables: "Software Building", fee: "20000", advance: "0", payment: "Pending", status: "Scheduled", notes: "Working" },
-    { month: "December", year: "2026", client: "Suryoday Heights", project: "Website", date: "01/12/2026", location: "Vasai West", deliverables: "Website Build", fee: "20000", advance: "0", payment: "Pending", status: "Scheduled", notes: "Working" },
-    { month: "December", year: "2026", client: "Homestone", project: "Website", date: "01/12/2026", location: "Vasai West", deliverables: "Website Build", fee: "15000", advance: "0", payment: "Pending", status: "Scheduled", notes: "Working" },
-    { month: "November", year: "2026", client: "Suryoday Heights", project: "Video Production", date: "01/12/2026", location: "Vasai West", deliverables: "5 Videos", fee: "5000", advance: "5000", payment: "Paid", status: "Delivered", notes: "Done" },
-    { month: "November", year: "2026", client: "Skylark SH", project: "Video Production", date: "01/12/2026", location: "Vasai West", deliverables: "5 Videos", fee: "5000", advance: "5000", payment: "Paid", status: "Delivered", notes: "Done" },
-    { month: "November", year: "2026", client: "Homestone", project: "Video Production", date: "01/12/2026", location: "Vasai West", deliverables: "8-10 Videos", fee: "15000", advance: "15000", payment: "Paid", status: "Delivered", notes: "Done" },
-    { month: "December", year: "2026", client: "Viral (Venu Realty)", project: "Video Shoot", date: "01/12/2026", location: "Vasai West", deliverables: "5 Flat Videos", fee: "5000", advance: "0", payment: "Pending", status: "Scheduled", notes: "Work Starting Soon" },
-    { month: "December", year: "2026", client: "Viral (Bless)", project: "AV Video", date: "26/12/2026", location: "Vasai West", deliverables: "Drone + Walkthrough", fee: "25000", advance: "0", payment: "Pending", status: "Delivered", notes: "Final Touch" },
-    { month: "December", year: "2026", client: "Suryoday Heights", project: "Real Estate Drone & Walkthrough", date: "01/12/2026", location: "Vasai West, Suncity", deliverables: "Drone + Walkthrough + Stills", fee: "25000", advance: "0", payment: "Pending", status: "Shot Done", notes: "Color grading in progress" }
-  ];
-
-  function getClients() {
-    var rows = [];
-    try {
-      var raw = localStorage.getItem(SHEET_KEY);
-      if (raw) rows = JSON.parse(raw);
-    } catch (e) {}
-    var hasOldDemo = rows && rows.some(function (r) {
-      return r.client === "Fairfield by Marriott" || r.client === "Novotel Imagicaa";
-    });
-    if (!rows || !rows.length || (hasOldDemo && !localStorage.getItem("fc_real_backup_synced_v1"))) {
-      rows = REAL_CLIENTS.map(function (x) { return Object.assign({}, x); });
-      saveClients(rows);
-      localStorage.setItem("fc_real_backup_synced_v1", "1");
-    }
-    rows.forEach(function (r) {
-      if (r.date) r.date = formatIndianDate(r.date);
-      if (r.bookingDate) r.bookingDate = formatIndianDate(r.bookingDate);
-      if (!r.billUrl && String(r.client || "").toLowerCase().indexOf("investor choice") !== -1) {
-        r.billUrl = "bills/investor-choice-bill.pdf";
-      }
-      if (!r.month || !r.year) {
-        var my = parseMonthYear(r.date);
-        r.month = r.month || my.month;
-        r.year = r.year || my.year;
-      }
-      r.fee = String(num(r.fee));
-      if (r.advance === undefined || r.advance === "") {
-        r.advance = r.payment === "Paid" ? r.fee : "0";
-      } else {
-        r.advance = String(num(r.advance));
-      }
-    });
-    return rows;
-  }
-
-  function saveClients(rows) {
-    localStorage.setItem(SHEET_KEY, JSON.stringify(rows));
-  }
-
   function getPkgPdfs() {
     try { return JSON.parse(localStorage.getItem(PKG_PDF_KEY) || "[]"); } catch (e) { return []; }
   }
@@ -155,36 +49,8 @@
     localStorage.setItem(PKG_PDF_KEY, JSON.stringify(list));
   }
 
-  function getRowCollected(r) {
-    var f = num(r.fee);
-    if (r.payment === "Paid") return f;
-    return Math.min(f, num(r.advance));
-  }
-  function getRowPending(r) {
-    var f = num(r.fee);
-    if (r.payment === "Paid") return 0;
-    return Math.max(0, f - num(r.advance));
-  }
-  function getPayClass(p) {
-    if (p === "Paid") return "pay-paid";
-    if (p === "Advance") return "pay-advance";
-    return "pay-pending";
-  }
-
   var root = document.getElementById("cp-root");
   var state = {
-    view: "sheet",
-    year: "2026",
-    month: "All",
-    payFilter: "All",
-    q: "",
-    m1: "October",
-    y1: "2026",
-    m2: "November",
-    y2: "2026",
-    copiedRow: null,
-    pasteMonth: "December",
-    pasteYear: "2026",
     pkgCat: "All",
     pkgSearch: ""
   };
@@ -194,7 +60,7 @@
       '<div class="cp-gate">' +
         '<div style="font-family:\'JetBrains Mono\',monospace;font-size:12px;color:#D90000;font-weight:700;margin-bottom:8px">FOCUS CINEMA STUDIO</div>' +
         '<h1 style="margin:0 0 8px;font-family:\'Outfit\',sans-serif;font-weight:800;font-size:28px">Admin Control Panel</h1>' +
-        '<p style="margin:0 0 20px;font-size:14px;color:#55504A">Enter your passcode to access your Client &amp; Shoots Sheet, Advance/Pending Payments, and 2-Month Income Calculator.</p>' +
+        '<p style="margin:0 0 20px;font-size:14px;color:#55504A">Enter your passcode to access Website Editing, Customization Controls, Focus AI, and Packages Vault.</p>' +
         '<form id="cp-login-form" style="display:grid;gap:12px">' +
           '<input type="password" id="cp-pass" class="fc-adm-input" placeholder="Enter passcode" autocomplete="off" required>' +
           '<div id="cp-err" style="display:none;color:#D90000;font-size:13px;font-weight:600">Incorrect passcode.</div>' +
@@ -209,177 +75,24 @@
       if (document.getElementById("cp-pass").value === getPass()) {
         sessionStorage.setItem(SESSION_KEY, "1");
         renderPanel();
+        ensureStudioFocusAi(false);
       } else {
         document.getElementById("cp-err").style.display = "block";
       }
     };
   }
 
-  function calcMonthStats(rows, m, y) {
-    if (!m || m === "None" || !y || y === "None") return { count: 0, total: 0, collected: 0, pending: 0 };
-    var total = 0, collected = 0, pending = 0, count = 0;
-    rows.forEach(function (r) {
-      if (r.month === m && r.year === y) {
-        count++;
-        total += num(r.fee);
-        collected += getRowCollected(r);
-        pending += getRowPending(r);
-      }
-    });
-    return { count: count, total: total, collected: collected, pending: pending };
-  }
-
   function renderPanel() {
-    var rows = getClients();
-    var filtered = rows.map(function (r, idx) { return { r: r, idx: idx }; }).filter(function (item) {
-      var r = item.r;
-      var okYear = state.year === "All" || r.year === state.year;
-      var okMonth = state.month === "All" || r.month === state.month;
-      var okPay = state.payFilter === "All" ||
-        (state.payFilter === "Advance" && r.payment === "Advance") ||
-        (state.payFilter === "Pending" && r.payment === "Pending") ||
-        (state.payFilter === "Due" && getRowPending(r) > 0) ||
-        (state.payFilter === "Paid" && getRowPending(r) === 0);
-      var okQ = !state.q || JSON.stringify(r).toLowerCase().indexOf(state.q) !== -1;
-      return okYear && okMonth && okPay && okQ;
-    });
-
-    var totalFee = 0, totalCollected = 0, totalPending = 0, delivered = 0;
-    filtered.forEach(function (item) {
-      var r = item.r;
-      totalFee += num(r.fee);
-      totalCollected += getRowCollected(r);
-      totalPending += getRowPending(r);
-      if (r.status === "Delivered") delivered++;
-    });
-
-    var dueRows = rows.filter(function (r) { return getRowPending(r) > 0; });
-    var allAdvanceSum = 0, allPendingSum = 0;
-    dueRows.forEach(function (r) {
-      allAdvanceSum += num(r.advance);
-      allPendingSum += getRowPending(r);
-    });
-
-    var s1 = calcMonthStats(rows, state.m1, state.y1);
-    var s2 = calcMonthStats(rows, state.m2, state.y2);
-    var twoTotal = s1.total + s2.total;
-    var twoCollected = s1.collected + s2.collected;
-    var twoPending = s1.pending + s2.pending;
-
-    var monthBtns = ['<button type="button" class="cp-m' + (state.month === "All" ? " is-active" : "") + '" data-m="All">All Months</button>']
-      .concat(MONTHS.map(function (m) {
-        return '<button type="button" class="cp-m' + (state.month === m ? " is-active" : "") + '" data-m="' + m + '">' + m.slice(0, 3) + '</button>';
-      })).join("");
-
-    var payBtns = [
-      { k: "All", l: "All Payments" },
-      { k: "Advance", l: "Advance" },
-      { k: "Pending", l: "Pending" },
-      { k: "Paid", l: "Paid" }
-    ].map(function (p) {
-      return '<button type="button" class="cp-m' + (state.payFilter === p.k ? " is-active" : "") + '" data-pf="' + p.k + '">' + p.l + '</button>';
-    }).join("");
-
-    var yearOpts = ['<option value="All"' + (state.year === "All" ? " selected" : "") + '>All Years</option>']
-      .concat(YEARS.map(function (y) {
-        return '<option value="' + y + '"' + (state.year === y ? " selected" : "") + '>' + y + '</option>';
-      })).join("");
-
-    var trs = filtered.map(function (item) {
-      var r = item.r;
-      var i = item.idx;
-      var pending = getRowPending(r);
-      var payCls = getPayClass(r.payment);
-      var mOpts = MONTHS.map(function (m) { return '<option value="' + m + '"' + (r.month === m ? " selected" : "") + '>' + m.slice(0, 3) + '</option>'; }).join("");
-      var yOpts = YEARS.map(function (y) { return '<option value="' + y + '"' + (r.year === y ? " selected" : "") + '>' + y + '</option>'; }).join("");
-      var payOpts = ["Paid", "Advance", "Pending"].map(function (p) { return '<option value="' + p + '"' + (r.payment === p ? " selected" : "") + '>' + p + '</option>'; }).join("");
-      var stOpts = ["Scheduled", "Shot Done", "In Edit", "Delivered"].map(function (s) { return '<option value="' + s + '"' + (r.status === s ? " selected" : "") + '>' + s + '</option>'; }).join("");
-
-      var billSrc = r.billData || r.billUrl || "";
-      var billCell = '<td style="white-space:nowrap">' +
-        (billSrc ? '<a href="' + esc(billSrc) + '" download="' + esc((r.client || "client").replace(/[^a-z0-9]+/gi, "-").toLowerCase()) + '-bill.pdf" class="fc-adm-btn" style="min-height:28px;padding:0 10px;font-size:11px;margin-right:4px">Download Bill</a>' : '') +
-        '<label class="fc-adm-btn ghost" style="min-height:28px;padding:0 9px;font-size:11px;cursor:pointer">' + (billSrc ? 'Replace' : 'Upload PDF') + '<input type="file" accept=".pdf,image/*" class="js-bill-up" data-row="' + i + '" style="display:none"></label>' +
-      '</td>';
-
-      return (
-        '<tr>' +
-          '<td><select class="cp-cell-sel js-sel" data-row="' + i + '" data-col="month">' + mOpts + '</select></td>' +
-          '<td><select class="cp-cell-sel js-sel" data-row="' + i + '" data-col="year">' + yOpts + '</select></td>' +
-          '<td contenteditable="true" data-row="' + i + '" data-col="client">' + esc(r.client) + '</td>' +
-          '<td contenteditable="true" data-row="' + i + '" data-col="project">' + esc(r.project) + '</td>' +
-          '<td contenteditable="true" data-row="' + i + '" data-col="date">' + esc(formatIndianDate(r.date)) + '</td>' +
-          '<td contenteditable="true" data-row="' + i + '" data-col="location">' + esc(r.location) + '</td>' +
-          '<td contenteditable="true" data-row="' + i + '" data-col="deliverables">' + esc(r.deliverables) + '</td>' +
-          '<td contenteditable="true" data-row="' + i + '" data-col="fee">' + esc(r.fee) + '</td>' +
-          '<td contenteditable="true" data-row="' + i + '" data-col="advance" style="font-weight:700;color:' + (num(r.advance) > 0 && pending > 0 ? '#B45309' : '#141210') + '">' + esc(r.advance) + '</td>' +
-          '<td contenteditable="true" data-row="' + i + '" data-col="bookingDate">' + esc(formatIndianDate(r.bookingDate || r.date || "")) + '</td>' +
-          '<td style="font-family:\'JetBrains Mono\',monospace;font-weight:700;color:' + (pending > 0 ? '#B91C1C' : '#15803D') + '">' + formatINR(pending) + '</td>' +
-          '<td><select class="cp-cell-sel js-sel ' + payCls + '" data-row="' + i + '" data-col="payment">' + payOpts + '</select></td>' +
-          '<td><select class="cp-cell-sel js-sel" data-row="' + i + '" data-col="status">' + stOpts + '</select></td>' +
-          '<td contenteditable="true" data-row="' + i + '" data-col="notes">' + esc(r.notes) + '</td>' +
-          billCell +
-          '<td style="white-space:nowrap;display:flex;gap:5px">' +
-            '<button type="button" class="fc-adm-btn dark js-copy" data-row="' + i + '" style="min-height:28px;padding:0 10px;font-size:11px" title="Copy client to paste into another month">Copy</button>' +
-            '<button type="button" class="fc-adm-btn ghost js-del" data-row="' + i + '" style="min-height:28px;padding:0 9px;font-size:11px">Del</button>' +
-          '</td>' +
-        '</tr>'
-      );
-    }).join("");
-
-    var pasteBarHtml = "";
-    if (state.copiedRow) {
-      var pmOpts = MONTHS.map(function (m) { return '<option value="' + m + '"' + (state.pasteMonth === m ? " selected" : "") + '>' + m + '</option>'; }).join("");
-      var pyOpts = YEARS.map(function (y) { return '<option value="' + y + '"' + (state.pasteYear === y ? " selected" : "") + '>' + y + '</option>'; }).join("");
-      pasteBarHtml =
-        '<div class="cp-paste-bar" id="cp-paste-bar">' +
-          '<div><strong>Copied Client:</strong> ' + esc(state.copiedRow.client) + ' (' + esc(state.copiedRow.project) + ' · ' + formatINR(state.copiedRow.fee) + ')</div>' +
-          '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">' +
-            '<span style="font-weight:600">Paste into:</span>' +
-            '<select id="cp-paste-m" class="cp-cell-sel">' + pmOpts + '</select>' +
-            '<select id="cp-paste-y" class="cp-cell-sel">' + pyOpts + '</select>' +
-            '<button type="button" id="cp-paste-go" class="fc-adm-btn" style="min-height:34px;padding:0 16px;font-size:12.5px">Paste Client Here</button>' +
-            '<button type="button" id="cp-paste-cancel" class="fc-adm-btn ghost" style="min-height:34px;padding:0 12px;font-size:12px">Cancel</button>' +
-          '</div>' +
-        '</div>';
-    }
-
-    var dueListHtml = dueRows.length
-      ? dueRows.map(function (r) {
-          var badgeCls = r.payment === "Advance" ? "pay-advance" : "pay-pending";
-          var bDate = formatIndianDate(r.bookingDate || r.date || "");
-          var dBill = r.billData || r.billUrl || "";
-          return (
-            '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:#FAF8F5;border:1px solid #E5DDD5">' +
-              '<div><strong style="font-size:14px">' + esc(r.client) + '</strong> <span style="font-size:12px;color:#55504A">(' + esc(r.month) + ' ' + esc(r.year) + ' · ' + esc(r.project) + ')</span>' + (bDate ? '<div style="font-family:\'JetBrains Mono\',monospace;font-size:11px;color:#55504A;margin-top:3px">Advance Booking Date: <strong>' + esc(bDate) + '</strong></div>' : '') + '</div>' +
-              '<div style="font-family:\'JetBrains Mono\',monospace;font-size:12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px">' +
-                '<span class="' + badgeCls + '" style="padding:3px 9px;border-radius:999px;font-weight:700;border:1px solid">' + esc(r.payment.toUpperCase()) + '</span>' +
-                '<span style="color:#B45309">Adv: <strong>' + formatINR(r.advance) + '</strong></span>' +
-                '<span style="color:#B91C1C">Pending: <strong>' + formatINR(getRowPending(r)) + '</strong></span>' +
-                (dBill ? '<a href="' + esc(dBill) + '" download="' + esc((r.client || "client").replace(/[^a-z0-9]+/gi, "-").toLowerCase()) + '-bill.pdf" class="fc-adm-btn dark" style="min-height:28px;padding:0 10px;font-size:11px">Bill PDF</a>' : '') +
-              '</div>' +
-            '</div>'
-          );
-        }).join("")
-      : '<p style="margin:0;color:#15803D;font-weight:600;font-size:14px">All client payments are settled — ₹0 pending!</p>';
-
-    function mSel(id, val) {
-      return '<select id="' + id + '" class="cp-select light"><option value="None"' + (val === "None" ? " selected" : "") + '>-- Month --</option>' + MONTHS.map(function (m) {
-        return '<option value="' + m + '"' + (val === m ? " selected" : "") + '>' + m + '</option>';
-      }).join("") + '</select>';
-    }
-    function ySel(id, val) {
-      return '<select id="' + id + '" class="cp-select light"><option value="None"' + (val === "None" ? " selected" : "") + '>-- Year --</option>' + YEARS.map(function (y) {
-        return '<option value="' + y + '"' + (val === y ? " selected" : "") + '>' + y + '</option>';
-      }).join("") + '</select>';
-    }
+    var PKG_CATS = ["All", "Monthly Package", "Real Estate", "Hospitality", "Wedding", "Digital Solution", "Other"];
+    var pkgPdfs = getPkgPdfs();
 
     root.innerHTML =
       '<div class="cp-top">' +
         '<div>' +
-          '<div style="font-family:\'JetBrains Mono\',monospace;font-size:12px;color:#D90000;font-weight:700">FOCUS CINEMA · STUDIO OS</div>' +
-          '<h1 style="margin:4px 0 0;font-family:\'Outfit\',sans-serif;font-weight:800;font-size:clamp(26px,3.5vw,38px);letter-spacing:-.025em">Client &amp; Shoots Control Panel</h1>' +
+          '<div style="font-family:\'JetBrains Mono\',monospace;font-size:12px;color:#D90000;font-weight:700;letter-spacing:.08em">FOCUS STUDIO · WEBSITE CONTROL &amp; PACKAGES</div>' +
+          '<h1 style="margin:4px 0 0;font-family:\'Outfit\',sans-serif;font-weight:800;font-size:clamp(24px,3vw,36px)">Website Control &amp; Packages Vault</h1>' +
         '</div>' +
-        '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">' +
           '<a href="index.html" class="fc-adm-btn dark">Edit Home</a>' +
           '<a href="portfolio.html" class="fc-adm-btn dark">Edit Portfolio</a>' +
           '<a href="packages.html" class="fc-adm-btn dark">Edit Packages</a>' +
@@ -387,452 +100,86 @@
           '<button type="button" id="cp-dl-site" class="fc-adm-btn">Download Website HTML</button>' +
           '<button type="button" id="cp-bk-exp" class="fc-adm-btn ghost">Backup JSON</button>' +
           '<label class="fc-adm-btn ghost" style="cursor:pointer">Restore JSON<input type="file" id="cp-bk-imp" accept=".json" style="display:none"></label>' +
-          '<button type="button" id="cp-alerts-btn" class="fc-adm-btn ghost" style="position:relative">Alerts <span id="cp-alerts-badge" style="display:none;background:#B91C1C;color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;margin-left:4px">0</span></button>' +
           '<button type="button" id="cp-focus-ai" class="fc-adm-btn" style="background:#b91c1c;color:#fff">Focus AI</button>' +
           '<button type="button" id="cp-pass-btn" class="fc-adm-btn ghost">Change Passcode</button>' +
           '<button type="button" id="cp-logout" class="fc-adm-btn ghost">Lock</button>' +
         '</div>' +
       '</div>' +
 
-      '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px">' +
-        '<button type="button" class="fc-adm-btn ' + (state.view === "sheet" ? "" : "ghost") + '" id="cp-nav-sheet" style="min-height:44px;padding:0 22px;font-size:14.5px">Client &amp; Shoots Sheet</button>' +
-        '<button type="button" class="fc-adm-btn ' + (state.view === "vault" ? "" : "ghost") + '" id="cp-nav-vault" style="min-height:44px;padding:0 22px;font-size:14.5px">Packages &amp; Quotations Vault (' + getPkgPdfs().length + ')</button>' +
-        '<button type="button" class="fc-adm-btn ' + (state.view === "editors" ? "" : "ghost") + '" id="cp-nav-editors" style="min-height:44px;padding:0 22px;font-size:14.5px">Editors &amp; Assignments</button>' +
-      '</div>' +
-
-      '<div id="cp-view-sheet" style="display:' + (state.view === "sheet" ? "block" : "none") + '">' +
-      '<div class="cp-kpis">' +
-        '<div class="cp-kpi"><small>Shoots (' + esc(state.month) + ' ' + esc(state.year) + ')</small><b>' + filtered.length + '</b></div>' +
-        '<div class="cp-kpi"><small>Total Billing</small><b>' + formatINR(totalFee) + '</b></div>' +
-        '<div class="cp-kpi"><small>Advance / Collected</small><b style="color:#15803D">' + formatINR(totalCollected) + '</b></div>' +
-        '<div class="cp-kpi"><small>Pending Balance</small><b style="color:#B91C1C">' + formatINR(totalPending) + '</b></div>' +
-        '<div class="cp-kpi"><small>Delivered</small><b>' + delivered + ' / ' + filtered.length + '</b></div>' +
-      '</div>' +
-
-      '<div class="cp-filters">' +
-        '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">' +
-          '<label style="font-family:\'JetBrains Mono\',monospace;font-size:12px;opacity:.8">YEAR:</label>' +
-          '<select id="cp-year" class="cp-select">' + yearOpts + '</select>' +
-          '<button type="button" id="cp-add-row" class="fc-adm-btn">+ Add Shoot (' + (state.month === "All" ? "Current" : state.month.slice(0, 3)) + ' ' + (state.year === "All" ? "2026" : state.year) + ')</button>' +
-          '<button type="button" id="cp-csv" class="fc-adm-btn ghost" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)">Export Excel / CSV</button>' +
-          '<button type="button" id="cp-print" class="fc-adm-btn ghost" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)">Print / Word PDF</button>' +
-        '</div>' +
-        '<input type="search" id="cp-search" class="fc-adm-input" value="' + esc(state.q) + '" placeholder="Search client, location, deliverables..." style="max-width:280px">' +
-      '</div>' +
-
-      pasteBarHtml +
-
-      '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">' +
-        '<div class="cp-months" aria-label="Filter by month">' + monthBtns + '</div>' +
-        '<div class="cp-months" aria-label="Filter by payment">' + payBtns + '</div>' +
-      '</div>' +
-
-      '<div class="cp-table-box">' +
-        '<table class="cp-table">' +
-          '<thead><tr><th>Month</th><th>Year</th><th>Client Name</th><th>Project / Shoot</th><th>Shoot Date</th><th>Location</th><th>Deliverables</th><th>Fee (₹)</th><th>Advance (₹)</th><th>Adv. Booking Date</th><th>Pending (₹)</th><th>Payment</th><th>Status</th><th>Notes</th><th>Bill PDF</th><th>Actions</th></tr></thead>' +
-          '<tbody>' + (trs || '<tr><td colspan="16" style="text-align:center;padding:36px;color:#55504A">No shoots match this filter. Click <strong>+ Add Shoot</strong> above to add one.</td></tr>') + '</tbody>' +
-        '</table>' +
-      '</div>' +
-
-      '<div class="cp-panels">' +
-        '<section class="cp-card" aria-label="Advance and Pending Payment">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px">' +
-            '<div><div style="font-family:\'JetBrains Mono\',monospace;font-size:11px;color:#D90000;font-weight:700">PAYMENT TRACKER</div><h2 style="margin:2px 0 0;font-family:\'Outfit\',sans-serif;font-weight:800;font-size:22px">Advance &amp; Pending Payments</h2></div>' +
-            '<div style="text-align:right;font-family:\'JetBrains Mono\',monospace;font-size:12px"><div style="color:#B45309">Advance: <strong>' + formatINR(allAdvanceSum) + '</strong></div><div style="color:#B91C1C">Pending: <strong>' + formatINR(allPendingSum) + '</strong></div></div>' +
+      '<section id="cp-view-vault" style="background:#fff;border-radius:20px;padding:24px;border:1px solid rgba(20,18,16,.1);margin-bottom:28px">' +
+        '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:18px">' +
+          '<div>' +
+            '<div style="font-family:\'JetBrains Mono\',monospace;font-size:11px;color:#D90000;font-weight:700;letter-spacing:.08em">PACKAGES &amp; QUOTATIONS VAULT</div>' +
+            '<h2 style="margin:4px 0 0;font-family:\'Outfit\',sans-serif;font-weight:800;font-size:24px">Packages &amp; Quotations PDF Vault</h2>' +
+            '<p style="margin:4px 0 0;font-size:13.5px;color:#55504A">Store Monthly, Real Estate, Hospitality, Wedding, and Digital Solution PDFs here for quick client sharing.</p>' +
           '</div>' +
-          '<div style="display:grid;gap:8px;max-height:260px;overflow:auto">' + dueListHtml + '</div>' +
-        '</section>' +
-
-        '<section class="cp-card dark" aria-label="2-Month Income Calculator">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px">' +
-            '<div><div style="font-family:\'JetBrains Mono\',monospace;font-size:11px;color:#FF5A4D;font-weight:700">INCOME CALCULATOR</div><h2 style="margin:2px 0 0;font-family:\'Outfit\',sans-serif;font-weight:800;font-size:22px">2-Month Income Calculator</h2></div>' +
-            '<button type="button" id="cp-calc-reset" class="fc-adm-btn ghost" style="min-height:34px;padding:0 14px;font-size:12px;background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)">Reset</button>' +
-          '</div>' +
-          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">' +
-            '<div><small style="display:block;font-family:\'JetBrains Mono\',monospace;font-size:10.5px;color:#B7B0A7;margin-bottom:6px">MONTH 1</small><div style="display:flex;gap:6px;flex-wrap:wrap">' + mSel("cp-m1", state.m1) + ySel("cp-y1", state.y1) + '</div></div>' +
-            '<div><small style="display:block;font-family:\'JetBrains Mono\',monospace;font-size:10.5px;color:#B7B0A7;margin-bottom:6px">MONTH 2</small><div style="display:flex;gap:6px;flex-wrap:wrap">' + mSel("cp-m2", state.m2) + ySel("cp-y2", state.y2) + '</div></div>' +
-          '</div>' +
-          '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">' +
-            '<div style="padding:12px;border-radius:14px;background:rgba(255,255,255,.07)"><small style="display:block;font-size:11px;color:#B7B0A7">' + (state.m1 === "None" ? "Month 1" : esc(state.m1.slice(0,3)) + ' ' + esc(state.y1)) + '</small><strong style="font-family:\'Outfit\',sans-serif;font-size:20px">' + formatINR(s1.total) + '</strong><div style="font-size:11px;color:#2ECC71">Paid: ' + formatINR(s1.collected) + '</div></div>' +
-            '<div style="padding:12px;border-radius:14px;background:rgba(255,255,255,.07)"><small style="display:block;font-size:11px;color:#B7B0A7">' + (state.m2 === "None" ? "Month 2" : esc(state.m2.slice(0,3)) + ' ' + esc(state.y2)) + '</small><strong style="font-family:\'Outfit\',sans-serif;font-size:20px">' + formatINR(s2.total) + '</strong><div style="font-size:11px;color:#2ECC71">Paid: ' + formatINR(s2.collected) + '</div></div>' +
-            '<div style="padding:12px;border-radius:14px;background:#D90000"><small style="display:block;font-size:11px;opacity:.9">2-MONTH TOTAL</small><strong style="font-family:\'Outfit\',sans-serif;font-size:22px">' + formatINR(twoTotal) + '</strong><div style="font-size:11px">Collected: ' + formatINR(twoCollected) + '</div></div>' +
-          '</div>' +
-          '<div style="margin-top:12px;font-family:\'JetBrains Mono\',monospace;font-size:12px;color:#B7B0A7;display:flex;justify-content:space-between"><span>Combined Shoots: ' + (s1.count + s2.count) + '</span><span>Combined Pending: <strong style="color:#FF5A4D">' + formatINR(twoPending) + '</strong></span></div>' +
-        '</section>' +
-      '</div>' +
-      '</div>' +
-
-      '<section id="cp-view-vault" class="cp-card" aria-label="Packages and Quotations Vault" style="display:' + (state.view === "vault" ? "block" : "none") + ';padding:28px">' +
-        '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;padding-bottom:18px;border-bottom:1px solid rgba(20,18,16,.1);margin-bottom:18px">' +
-          '<div><div style="font-family:\'JetBrains Mono\',monospace;font-size:11.5px;color:#D90000;font-weight:700;letter-spacing:.08em">DEDICATED SECTION</div><h2 style="margin:2px 0 0;font-family:\'Outfit\',sans-serif;font-weight:800;font-size:28px">PACKAGES &amp; QUOTATIONS VAULT</h2></div>' +
-          '<form id="cp-pkg-form" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">' +
-            '<input type="search" id="cp-pkg-search" class="fc-adm-input" value="' + esc(state.pkgSearch) + '" placeholder="Search packages..." style="max-width:190px;min-height:40px">' +
-            '<input type="text" id="cp-pkg-name" class="fc-adm-input" placeholder="New Package Name..." required style="max-width:220px;min-height:40px">' +
-            '<select id="cp-pkg-cat" class="cp-select light" style="min-height:40px"><option>Monthly Package</option><option>Real Estate</option><option>Hospitality</option><option>Wedding</option><option>Digital Solution</option><option>Other</option></select>' +
+          '<form id="cp-pkg-form" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">' +
+            '<input type="text" id="cp-pkg-name" class="fc-adm-input" placeholder="Package / Quotation Name" required style="width:210px;min-height:40px">' +
+            '<select id="cp-pkg-cat" class="cp-select" style="min-height:40px">' +
+              '<option>Monthly Package</option><option>Real Estate</option><option>Hospitality</option><option>Wedding</option><option>Digital Solution</option><option>Other</option>' +
+            '</select>' +
             '<label class="fc-adm-btn" style="min-height:40px;cursor:pointer">+ Upload Package PDF<input type="file" id="cp-pkg-file" accept=".pdf" required style="display:none"></label>' +
           '</form>' +
         '</div>' +
-        '<div class="cp-months" id="cp-pkg-tabs" aria-label="Filter packages by category" style="margin-bottom:18px"></div>' +
+        '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px">' +
+          '<div class="cp-months" id="cp-pkg-tabs" aria-label="Filter packages by category" style="margin-bottom:0"></div>' +
+          '<input type="search" id="cp-pkg-search" class="fc-adm-input" placeholder="Search packages..." value="' + esc(state.pkgSearch) + '" style="width:220px;min-height:36px">' +
+        '</div>' +
         '<div id="cp-pkg-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:14px"></div>' +
-      '</section>' +
-
-      '<section id="cp-view-editors" style="display:' + (state.view === "editors" ? "block" : "none") + ';background:#fff;border-radius:20px;padding:24px;border:1px solid rgba(20,18,16,.1);margin-bottom:28px">' +
-        '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px">' +
-          '<div><h2 style="margin:0;font-family:Outfit,sans-serif;font-size:22px">Editors &amp; Video Assignments</h2><p style="margin:4px 0 0;font-size:13px;color:#55504A">Create Editor IDs &amp; Passwords, assign video edits directly to an editor&apos;s dashboard, and manage salary payouts.</p></div>' +
-          '<a href="editor-portal.html" target="_blank" class="fc-adm-btn ghost" style="text-decoration:none">Open Editor Portal</a>' +
-        '</div>' +
-        '<h3 style="margin:0 0 10px;font-size:15px">Editor Profiles (Click Any Editor to View Live Dashboard)</h3>' +
-        '<div id="cp-ed-profiles" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:10px;margin-bottom:20px"></div>' +
-        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px;margin-bottom:22px">' +
-          '<div style="background:#F7F4EF;border-radius:16px;padding:16px">' +
-            '<h3 style="margin:0 0 10px;font-size:15px">1. Create New Editor Account</h3>' +
-            '<form id="cp-ed-create" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
-              '<input id="cp-ed-name" class="fc-adm-input" placeholder="Editor Name *" required />' +
-              '<input id="cp-ed-id" class="fc-adm-input" placeholder="Login ID (e.g. rahul1) *" required />' +
-              '<select id="cp-ed-role" class="fc-adm-input">' +
-                '<option value="Video Editor">Video Editor (Personal Dashboard)</option>' +
-                '<option value="Admin Manager">Admin Manager (Manage Editors &amp; Assign)</option>' +
-              '</select>' +
-              '<input id="cp-ed-pass" class="fc-adm-input" placeholder="Password *" required />' +
-              '<button type="submit" class="fc-adm-btn" style="grid-column:1/-1">+ Create Editor Login</button>' +
-            '</form>' +
-            '<div id="cp-ed-accounts-list" style="margin-top:12px;display:flex;flex-direction:column;gap:6px"></div>' +
-          '</div>' +
-          '<div style="background:#F7F4EF;border-radius:16px;padding:16px">' +
-            '<h3 style="margin:0 0 10px;font-size:15px">2. Assign Video Edit to Editor</h3>' +
-            '<form id="cp-ed-assign" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
-              '<select id="cp-as-editor" class="fc-adm-input" required></select>' +
-              '<input id="cp-as-client" class="fc-adm-input" placeholder="Client Name *" required />' +
-              '<input id="cp-as-work" class="fc-adm-input" placeholder="Video / Work Name *" required />' +
-              '<input id="cp-as-date" class="fc-adm-input" placeholder="Date (DD/MM/YYYY)" />' +
-              '<input id="cp-as-notes" class="fc-adm-input" placeholder="Instructions / Notes" style="grid-column:1/-1" />' +
-              '<button type="submit" class="fc-adm-btn" style="grid-column:1/-1;background:#B91C1C;color:#fff">Assign Video Edit</button>' +
-            '</form>' +
-          '</div>' +
-        '</div>' +
-        '<h3 style="margin:0 0 10px;font-size:15px">Assigned &amp; Completed Video Edits (All Editors)</h3>' +
-        '<div id="cp-ed-edits-table" style="overflow-x:auto;margin-bottom:24px"></div>' +
-        '<div style="background:#F7F4EF;border-radius:16px;padding:16px">' +
-          '<h3 style="margin:0 0 10px;font-size:15px">Monthly Salary Payouts (Per-Month Salary, Not Per-Video)</h3>' +
-          '<form id="cp-ed-sal-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:14px">' +
-            '<select id="cp-sal-editor" class="fc-adm-input" required></select>' +
-            '<select id="cp-sal-month" class="fc-adm-input">' + MONTHS.map(function (m) { return '<option>' + m + '</option>'; }).join("") + '</select>' +
-            '<input id="cp-sal-year" class="fc-adm-input" value="2026" placeholder="Year" required />' +
-            '<input id="cp-sal-amt" type="number" min="0" class="fc-adm-input" placeholder="Monthly Salary (₹) *" required />' +
-            '<select id="cp-sal-status" class="fc-adm-input"><option value="Pending">Pending</option><option value="Received">Received</option></select>' +
-            '<input id="cp-sal-date" class="fc-adm-input" placeholder="Paid Date (DD/MM/YYYY)" />' +
-            '<button type="submit" class="fc-adm-btn" style="background:#141210;color:#fff">+ Save Monthly Salary</button>' +
-          '</form>' +
-          '<div id="cp-ed-sal-table" style="overflow-x:auto"></div>' +
-        '</div>' +
       '</section>';
 
-    document.getElementById("cp-nav-sheet").onclick = function () { state.view = "sheet"; renderPanel(); };
-    document.getElementById("cp-nav-vault").onclick = function () { state.view = "vault"; renderPanel(); };
-    document.getElementById("cp-nav-editors").onclick = function () { state.view = "editors"; renderPanel(); };
     var aiBtn = document.getElementById("cp-focus-ai");
     if (aiBtn) aiBtn.onclick = function () { ensureStudioFocusAi(true); };
 
-    // Editors & Assignments logic
-    (function setupEditorsManager() {
-      var ACC_KEY = "fc_editors_accounts_v1";
-      var ED_KEY = "fc_editor_edits_v1";
-      var SAL_KEY = "fc_editor_salaries_v1";
-      function loadArr(k, fb) { try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (_) { return fb; } }
-      var REAL_ACCS = [
-        { id: "Amaan.fc", name: "Amaan Shaikh", role: "Video Editor", passcode: "amaan123" },
-        { id: "Jishan.fc", name: "Jishan Khan", role: "Video Editor", isManager: false, passcode: "jishan123" },
-        { id: "jishan.focuscinema", name: "Jishan Khan", role: "Admin Manager", isManager: true, passcode: "jishan2008" }
-      ];
-      var REAL_EDITS = [
-        { id: "ed_1798363375901", editorId: "Amaan.fc", editorName: "Amaan Shaikh", client: "Skylark", workName: "CP video", date: "27/12/2026", month: "December", year: "2026", status: "Assigned", notes: "Do it" },
-        { id: "ed_1798362786509", editorId: "Amaan.fc", editorName: "Amaan Shaikh", client: "Suryoday", workName: "Suroyday (Mahesh Kevat)", date: "27/12/2026", month: "December", year: "2026", status: "Completed", notes: "Video Competed" },
-        { id: "ed_1798363677419", editorId: "Jishan.fc", editorName: "Jishan Khan", client: "Skylark", workName: "CP video", date: "27/12/2026", month: "December", year: "2026", status: "Assigned", notes: "Do it" }
-      ];
-      var REAL_SAL = [
-        { id: "sal_1798364189600", editorId: "Amaan.fc", editorName: "Amaan Shaikh", month: "November", year: "2026", amount: 6000, status: "Received", paymentDate: "6 Dec 2026" }
-      ];
-      var accounts = loadArr(ACC_KEY, []);
-      if (!accounts.length || (accounts.length === 1 && accounts[0].id === "editor1" && !localStorage.getItem("fc_real_team_seeded_v1"))) {
-        accounts = REAL_ACCS.slice();
-        localStorage.setItem(ACC_KEY, JSON.stringify(accounts));
-        localStorage.setItem("fc_real_team_seeded_v1", "1");
-      }
-      var edits = loadArr(ED_KEY, []);
-      if (!edits.length && !localStorage.getItem("fc_real_edits_seeded_v1")) {
-        edits = REAL_EDITS.slice();
-        localStorage.setItem(ED_KEY, JSON.stringify(edits));
-        localStorage.setItem("fc_real_edits_seeded_v1", "1");
-      }
-      var salaries = loadArr(SAL_KEY, []);
-      if (!salaries.length && !localStorage.getItem("fc_real_sal_seeded_v1")) {
-        salaries = REAL_SAL.slice();
-        localStorage.setItem(SAL_KEY, JSON.stringify(salaries));
-        localStorage.setItem("fc_real_sal_seeded_v1", "1");
-      }
-
-      var profEl = document.getElementById("cp-ed-profiles");
-      if (profEl) {
-        profEl.innerHTML = accounts.map(function (a) {
-          var edList = edits.filter(function (e) { return e.editorId === a.id || (e.editorName && e.editorName.toLowerCase() === a.name.toLowerCase()); });
-          var doneCnt = edList.filter(function (e) { return e.status === "Completed" || e.status === "Delivered"; }).length;
-          var pendCnt = edList.filter(function (e) { return e.status === "Assigned" || e.status === "Editing Now" || e.status === "In Review"; }).length;
-          return '<div style="background:#F7F4EF;border-radius:16px;padding:14px 16px;border:1px solid rgba(20,18,16,0.08);display:flex;flex-direction:column;gap:8px">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px">' +
-              '<div><strong style="font-size:15px">' + esc(a.name) + '</strong><div style="font-size:11.5px;color:#55504A">' + esc(a.role) + ' · ID: <code>' + esc(a.id) + '</code></div></div>' +
-            '</div>' +
-            '<div style="font-size:12.5px;color:#141210">Active/Pending: <strong>' + pendCnt + '</strong> &nbsp;·&nbsp; Completed: <strong style="color:#15803D">' + doneCnt + '</strong></div>' +
-            '<a href="editor-portal.html?viewEditor=' + encodeURIComponent(a.id) + '" class="fc-adm-btn" style="min-height:34px;font-size:12px;text-decoration:none;background:#141210;color:#fff">View Dashboard →</a>' +
-          '</div>';
-        }).join("");
-      }
-
-      var accListEl = document.getElementById("cp-ed-accounts-list");
-      var selEl = document.getElementById("cp-as-editor");
-      var salSelEl = document.getElementById("cp-sal-editor");
-      var dateEl = document.getElementById("cp-as-date");
-      if (dateEl && !dateEl.value) {
-        var d0 = new Date();
-        dateEl.value = String(d0.getDate()).padStart(2, "0") + "/" + String(d0.getMonth() + 1).padStart(2, "0") + "/" + d0.getFullYear();
-      }
-      var accOptsHtml = accounts.map(function (a) {
-        return '<option value="' + esc(a.id) + '">' + esc(a.name) + ' (' + esc(a.id) + ')</option>';
-      }).join("");
-      if (selEl) selEl.innerHTML = accOptsHtml;
-      if (salSelEl) salSelEl.innerHTML = accOptsHtml;
-      if (accListEl) {
-        accListEl.innerHTML = accounts.map(function (a, i) {
-          var mgrBadge = (a.isManager || a.role === "Admin Manager")
-            ? ' <span style="background:#141210;color:#fff;font-size:10px;padding:2px 6px;border-radius:999px;font-weight:700;margin-left:4px;">ADMIN MANAGER</span>'
-            : '';
-          return '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;background:#fff;padding:8px 10px;border-radius:10px;font-size:12.5px;border:1px solid rgba(0,0,0,.08)">' +
-            '<div><strong>' + esc(a.name) + '</strong>' + mgrBadge + ' · ID: <code>' + esc(a.id) + '</code> · Pass: <code>' + esc(a.passcode) + '</code></div>' +
-            '<div style="display:flex;gap:6px;">' +
-              '<button type="button" data-copy-inv="' + i + '" class="fc-adm-btn" style="min-height:26px;padding:0 10px;font-size:11px">Copy Login Link</button>' +
-              (accounts.length > 1 ? '<button type="button" data-del-acc="' + i + '" class="fc-adm-btn ghost" style="min-height:26px;padding:0 8px;font-size:11px;color:#B91C1C">Remove</button>' : '') +
-            '</div>' +
-          '</div>';
-        }).join("");
-        accListEl.querySelectorAll("[data-copy-inv]").forEach(function (btn) {
-          btn.onclick = function () {
-            var a = accounts[parseInt(btn.getAttribute("data-copy-inv"), 10)];
-            var isMgr = !!(a.isManager || a.role === "Admin Manager");
-            var assigned = isMgr ? edits : edits.filter(function (e) { return e.editorId === a.id || (e.editorName && e.editorName.toLowerCase() === a.name.toLowerCase()); });
-            var payloadObj = isMgr ? { account: a, accounts: accounts, edits: assigned } : { account: a, edits: assigned };
-            var payload = btoa(unescape(encodeURIComponent(JSON.stringify(payloadObj))));
-            var url = location.origin + "/editor-portal.html?invite=" + encodeURIComponent(payload);
-            if (navigator.clipboard) navigator.clipboard.writeText(url);
-            btn.textContent = "Copied Link ✓";
-            setTimeout(function () { btn.textContent = "Copy Login Link"; }, 1800);
-          };
-        });
-        accListEl.querySelectorAll("[data-del-acc]").forEach(function (btn) {
-          btn.onclick = function () {
-            accounts.splice(parseInt(btn.getAttribute("data-del-acc"), 10), 1);
-            localStorage.setItem(ACC_KEY, JSON.stringify(accounts));
-            renderPanel();
-          };
-        });
-      }
-
-      var createForm = document.getElementById("cp-ed-create");
-      if (createForm) {
-        createForm.onsubmit = function (e) {
-          e.preventDefault();
-          var nm = document.getElementById("cp-ed-name").value.trim();
-          var id = document.getElementById("cp-ed-id").value.trim();
-          var rl = document.getElementById("cp-ed-role").value || "Video Editor";
-          var ps = document.getElementById("cp-ed-pass").value.trim();
-          accounts.push({ id: id, name: nm, role: rl, isManager: rl === "Admin Manager", passcode: ps });
-          localStorage.setItem(ACC_KEY, JSON.stringify(accounts));
-          if (typeof BroadcastChannel !== "undefined") new BroadcastChannel("fc_studio_sync").postMessage({ type: "sync" });
-          renderPanel();
-        };
-      }
-
-      var assignForm = document.getElementById("cp-ed-assign");
-      if (assignForm) {
-        assignForm.onsubmit = function (e) {
-          e.preventDefault();
-          var edId = document.getElementById("cp-as-editor").value;
-          var acc = accounts.find(function (a) { return a.id === edId; }) || accounts[0];
-          var rawD = document.getElementById("cp-as-date").value.trim();
-          var m = rawD.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-          var ms = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-          var now = new Date();
-          var mo = m ? ms[Math.max(0, Math.min(11, parseInt(m[2], 10) - 1))] : ms[now.getMonth()];
-          var yr = m ? m[3] : String(now.getFullYear());
-          edits.push({
-            id: "ed_" + Date.now(),
-            editorId: acc.id,
-            editorName: acc.name,
-            client: document.getElementById("cp-as-client").value.trim(),
-            workName: document.getElementById("cp-as-work").value.trim(),
-            date: rawD,
-            month: mo,
-            year: yr,
-            status: "Assigned",
-            notes: document.getElementById("cp-as-notes").value.trim()
-          });
-          localStorage.setItem(ED_KEY, JSON.stringify(edits));
-          if (typeof BroadcastChannel !== "undefined") new BroadcastChannel("fc_studio_sync").postMessage({ type: "sync" });
-          renderPanel();
-        };
-      }
-
-      var tblEl = document.getElementById("cp-ed-edits-table");
-      if (tblEl) {
-        tblEl.innerHTML = edits.length
-          ? '<table class="cp-table" style="min-width:780px"><thead><tr><th>#</th><th>Editor</th><th>Client</th><th>Video / Work</th><th>Date</th><th>Status</th><th>Notes</th><th>Action</th></tr></thead><tbody>' +
-            edits.map(function (r, idx) {
-              return '<tr><td>' + (idx + 1) + '</td><td><strong>' + esc(r.editorName) + '</strong></td><td>' + esc(r.client) + '</td><td>' + esc(r.workName) + '</td><td>' + esc(r.date) + '</td><td>' + esc(r.status) + '</td><td>' + esc(r.notes || "—") + '</td><td style="white-space:nowrap">' +
-                '<button type="button" data-copy-ed="' + idx + '" class="fc-adm-btn" style="min-height:26px;padding:0 10px;font-size:11px;margin-right:4px">Copy Task Link</button>' +
-                '<button type="button" data-del-ed="' + idx + '" class="fc-adm-btn ghost" style="min-height:26px;padding:0 8px;font-size:11px;color:#B91C1C">Delete</button></td></tr>';
-            }).join("") + '</tbody></table>'
-          : '<p style="font-size:13px;color:#6B655E">No video edits assigned yet.</p>';
-        tblEl.querySelectorAll("[data-copy-ed]").forEach(function (btn) {
-          btn.onclick = function () {
-            var r = edits[parseInt(btn.getAttribute("data-copy-ed"), 10)];
-            var acc = accounts.find(function (a) { return a.id === r.editorId || a.name.toLowerCase() === (r.editorName || "").toLowerCase(); }) || accounts[0];
-            var payload = btoa(unescape(encodeURIComponent(JSON.stringify({ account: acc, edits: [r] }))));
-            var url = location.origin + "/editor-portal.html?invite=" + encodeURIComponent(payload);
-            if (navigator.clipboard) navigator.clipboard.writeText(url);
-            btn.textContent = "Copied ✓";
-            setTimeout(function () { btn.textContent = "Copy Task Link"; }, 1600);
-          };
-        });
-        tblEl.querySelectorAll("[data-del-ed]").forEach(function (btn) {
-          btn.onclick = function () {
-            edits.splice(parseInt(btn.getAttribute("data-del-ed"), 10), 1);
-            localStorage.setItem(ED_KEY, JSON.stringify(edits));
-            if (typeof BroadcastChannel !== "undefined") new BroadcastChannel("fc_studio_sync").postMessage({ type: "sync" });
-            renderPanel();
-          };
-        });
-      }
-
-      var salForm = document.getElementById("cp-ed-sal-form");
-      if (salForm) {
-        salForm.onsubmit = function (e) {
-          e.preventDefault();
-          var edId = document.getElementById("cp-sal-editor").value;
-          var acc = accounts.find(function (a) { return a.id === edId; }) || accounts[0];
-          var st = document.getElementById("cp-sal-status").value;
-          var dt = document.getElementById("cp-sal-date").value.trim();
-          if (st === "Received" && !dt) {
-            var d = new Date();
-            dt = String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear();
-          }
-          salaries.push({
-            id: "sal_" + Date.now(),
-            editorId: acc.id,
-            editorName: acc.name,
-            month: document.getElementById("cp-sal-month").value,
-            year: document.getElementById("cp-sal-year").value.trim() || "2026",
-            amount: Number(document.getElementById("cp-sal-amt").value) || 0,
-            status: st,
-            paymentDate: dt
-          });
-          localStorage.setItem(SAL_KEY, JSON.stringify(salaries));
-          if (typeof BroadcastChannel !== "undefined") new BroadcastChannel("fc_studio_sync").postMessage({ type: "sync" });
-          renderPanel();
-        };
-      }
-
-      var salTbl = document.getElementById("cp-ed-sal-table");
-      if (salTbl) {
-        salTbl.innerHTML = salaries.length
-          ? '<table class="cp-table" style="min-width:720px"><thead><tr><th>#</th><th>Editor</th><th>Month / Year</th><th>Monthly Salary (₹)</th><th>Status</th><th>Paid Date</th><th>Action</th></tr></thead><tbody>' +
-            salaries.map(function (s, idx) {
-              return '<tr><td>' + (idx + 1) + '</td><td><strong>' + esc(s.editorName) + '</strong></td><td>' + esc(s.month) + ' ' + esc(s.year) + '</td>' +
-                '<td><input type="number" min="0" data-sal-f="amount" data-si="' + idx + '" value="' + esc(s.amount || 0) + '" class="fc-adm-input" style="max-width:110px;min-height:30px;padding:4px 8px"></td>' +
-                '<td><select data-sal-f="status" data-si="' + idx + '" class="fc-adm-input" style="max-width:110px;min-height:30px;padding:4px 8px"><option value="Pending"' + (s.status !== "Received" ? ' selected' : '') + '>Pending</option><option value="Received"' + (s.status === "Received" ? ' selected' : '') + '>Received</option></select></td>' +
-                '<td><input type="text" data-sal-f="paymentDate" data-si="' + idx + '" value="' + esc(s.paymentDate || "") + '" placeholder="DD/MM/YYYY" class="fc-adm-input" style="max-width:115px;min-height:30px;padding:4px 8px"></td>' +
-                '<td><button type="button" data-del-sal="' + idx + '" class="fc-adm-btn ghost" style="min-height:26px;padding:0 8px;font-size:11px;color:#B91C1C">Delete</button></td></tr>';
-            }).join("") + '</tbody></table>'
-          : '<p style="font-size:13px;color:#6B655E">No monthly salary records yet.</p>';
-        salTbl.querySelectorAll("[data-sal-f]").forEach(function (el) {
-          el.onchange = function () {
-            var i = parseInt(el.getAttribute("data-si"), 10);
-            var f = el.getAttribute("data-sal-f");
-            salaries[i][f] = f === "amount" ? (Number(el.value) || 0) : el.value;
-            if (f === "status" && el.value === "Received" && !salaries[i].paymentDate) {
-              var d = new Date();
-              salaries[i].paymentDate = String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear();
-            }
-            localStorage.setItem(SAL_KEY, JSON.stringify(salaries));
-            if (typeof BroadcastChannel !== "undefined") new BroadcastChannel("fc_studio_sync").postMessage({ type: "sync" });
-            renderPanel();
-          };
-        });
-        salTbl.querySelectorAll("[data-del-sal]").forEach(function (btn) {
-          btn.onclick = function () {
-            salaries.splice(parseInt(btn.getAttribute("data-del-sal"), 10), 1);
-            localStorage.setItem(SAL_KEY, JSON.stringify(salaries));
-            if (typeof BroadcastChannel !== "undefined") new BroadcastChannel("fc_studio_sync").postMessage({ type: "sync" });
-            renderPanel();
-          };
-        });
-      }
-    })();
-
-    var PKG_CATS = ["All", "Monthly Package", "Real Estate", "Hospitality", "Wedding", "Digital Solution", "Other"];
     var pkgListEl = document.getElementById("cp-pkg-list");
     var pkgTabsEl = document.getElementById("cp-pkg-tabs");
-    var pkgPdfs = getPkgPdfs();
 
     pkgTabsEl.innerHTML = PKG_CATS.map(function (c) {
       var cnt = c === "All" ? pkgPdfs.length : pkgPdfs.filter(function (p) { return (p.cat || "Other") === c; }).length;
       return '<button type="button" class="cp-m' + (state.pkgCat === c ? " is-active" : "") + '" data-pcat="' + esc(c) + '">' + esc(c === "All" ? "All Packages" : c) + ' (' + cnt + ')</button>';
     }).join("");
 
-    if (state.pkgCat !== "All") {
-      document.getElementById("cp-pkg-cat").value = state.pkgCat;
-    }
-
-    var filteredPkgs = pkgPdfs.map(function (p, idx) { return { p: p, idx: idx }; }).filter(function (item) {
-      var okCat = state.pkgCat === "All" || (item.p.cat || "Other") === state.pkgCat;
-      var okQ = !state.pkgSearch || (item.p.name + " " + item.p.cat + " " + item.p.fileName).toLowerCase().indexOf(state.pkgSearch) !== -1;
-      return okCat && okQ;
+    pkgTabsEl.querySelectorAll("[data-pcat]").forEach(function (b) {
+      b.onclick = function () { state.pkgCat = b.getAttribute("data-pcat"); renderPanel(); };
     });
 
-    pkgListEl.innerHTML = filteredPkgs.length
-      ? filteredPkgs.map(function (item) {
-          var p = item.p;
-          var idx = item.idx;
-          var safeName = (p.name || "package").replace(/[^a-z0-9]+/gi, "-").toLowerCase() + ".pdf";
-          return (
-            '<div style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:14px 16px;border-radius:16px;background:#FAF8F5;border:1px solid #E5DDD5">' +
-              '<div>' +
-                '<div style="font-family:\'JetBrains Mono\',monospace;font-size:10.5px;color:#D90000;font-weight:700;text-transform:uppercase">' + esc(p.cat || "Package") + ' · ' + esc(p.date || "") + '</div>' +
-                '<div style="font-family:\'Outfit\',sans-serif;font-weight:700;font-size:17px;margin-top:3px">' + esc(p.name) + '</div>' +
-                '<div style="font-size:12px;color:#55504A;margin-top:2px">' + esc(p.fileName || "package.pdf") + (p.sizeKB ? ' (' + p.sizeKB + ' KB)' : '') + '</div>' +
-              '</div>' +
-              '<div style="display:flex;gap:8px">' +
-                '<a href="' + esc(p.data) + '" download="' + esc(safeName) + '" class="fc-adm-btn dark" style="flex:1;min-height:34px;font-size:12px">Download PDF</a>' +
-                '<button type="button" class="fc-adm-btn ghost js-pkg-del" data-idx="' + idx + '" style="min-height:34px;padding:0 12px;font-size:12px">Delete</button>' +
-              '</div>' +
-            '</div>'
-          );
-        }).join("")
-      : '<p style="margin:0;color:#55504A;font-size:14px;grid-column:1/-1">No PDFs in <strong>' + esc(state.pkgCat === "All" ? "Packages Vault" : state.pkgCat) + '</strong> yet. Type a Package Name above and click <strong>+ Upload Package PDF</strong> to add one.</p>';
-
-    pkgTabsEl.querySelectorAll("[data-pcat]").forEach(function (btn) {
-      btn.onclick = function () {
-        state.pkgCat = btn.getAttribute("data-pcat");
-        renderPanel();
-      };
-    });
     document.getElementById("cp-pkg-search").oninput = function (e) {
       state.pkgSearch = e.target.value.trim().toLowerCase();
       renderPanel();
     };
 
+    var filteredPkgs = pkgPdfs.map(function (p, i) { return { p: p, i: i }; }).filter(function (item) {
+      if (state.pkgCat !== "All" && (item.p.cat || "Other") !== state.pkgCat) return false;
+      if (state.pkgSearch) {
+        var hay = ((item.p.name || "") + " " + (item.p.cat || "") + " " + (item.p.fileName || "")).toLowerCase();
+        if (hay.indexOf(state.pkgSearch) === -1) return false;
+      }
+      return true;
+    });
+
+    pkgListEl.innerHTML = filteredPkgs.length
+      ? filteredPkgs.map(function (item) {
+          var p = item.p;
+          return '<div style="border:1px solid rgba(20,18,16,.12);border-radius:16px;padding:16px;background:#FAF8F5;display:flex;flex-direction:column;gap:8px">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px">' +
+              '<span style="font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#141210;color:#fff;text-transform:uppercase">' + esc(p.cat || "Other") + '</span>' +
+              '<span style="font-size:11px;color:#6B655E">' + esc(p.sizeKB) + ' KB · ' + esc(p.date || "") + '</span>' +
+            '</div>' +
+            '<strong style="font-size:15px">' + esc(p.name) + '</strong>' +
+            '<div style="font-size:12px;color:#55504A;word-break:break-all">' + esc(p.fileName) + '</div>' +
+            '<div style="display:flex;gap:8px;margin-top:auto;padding-top:6px">' +
+              '<a href="' + p.data + '" download="' + esc(p.fileName) + '" class="fc-adm-btn" style="flex:1;min-height:34px;font-size:12.5px;text-align:center">Download PDF</a>' +
+              '<button type="button" class="fc-adm-btn ghost js-pkg-del" data-idx="' + item.i + '" style="min-height:34px;padding:0 12px;font-size:12px;color:#B91C1C">Delete</button>' +
+            '</div>' +
+          '</div>';
+        }).join("")
+      : '<div style="grid-column:1/-1;padding:28px;text-align:center;color:#6B655E;background:#FAF8F5;border-radius:16px">No package PDFs in this category yet. Enter a name above and upload a PDF.</div>';
+
     document.getElementById("cp-pkg-file").onchange = function (e) {
       var file = e.target.files[0];
       if (!file) return;
       var nameInput = document.getElementById("cp-pkg-name");
-      var pkgName = nameInput.value.trim() || file.name.replace(/\.pdf$/i, "");
+      var pkgName = (nameInput.value || "").trim() || file.name.replace(/\.pdf$/i, "");
       var pkgCat = document.getElementById("cp-pkg-cat").value;
       var rd = new FileReader();
       rd.onload = function () {
@@ -854,6 +201,7 @@
       };
       rd.readAsDataURL(file);
     };
+
     pkgListEl.querySelectorAll(".js-pkg-del").forEach(function (btn) {
       btn.onclick = function () {
         var list = getPkgPdfs();
@@ -873,7 +221,7 @@
       var blob = new Blob([JSON.stringify(dump, null, 2)], { type: "application/json" });
       var a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "focus-cinema-full-backup-" + todayIndian().replace(/\//g, "-") + ".json";
+      a.download = "focus-cinema-website-backup-" + todayIndian().replace(/\//g, "-") + ".json";
       a.click();
     };
     document.getElementById("cp-bk-imp").onchange = function (e) {
@@ -882,191 +230,19 @@
       var rd = new FileReader();
       rd.onload = function () {
         try {
-          var parsed = JSON.parse(rd.result);
-          Object.keys(parsed).forEach(function (k) {
-            if (k.indexOf("fc_") === 0) localStorage.setItem(k, parsed[k]);
-          });
-          alert("Backup restored!");
+          var dump = JSON.parse(rd.result);
+          Object.keys(dump).forEach(function (k) { localStorage.setItem(k, dump[k]); });
           renderPanel();
-        } catch (err) { alert("Invalid backup file."); }
+        } catch (err) { alert("Invalid backup JSON file."); }
       };
       rd.readAsText(f);
     };
-    document.getElementById("cp-dl-site").onclick = function () {
-      fetch("index.html?v=" + Date.now()).then(function (r) { return r.text(); }).then(function (html) {
-        var parser = new DOMParser();
-        var doc = parser.parseFromString(html, "text/html");
-        try {
-          var st = JSON.parse(localStorage.getItem("fc_admin_page_v3__index_html") || localStorage.getItem("fc_admin_page_v3__") || "{}");
-          var main = doc.getElementById("main");
-          if (main && Array.isArray(st.hiddenIds)) {
-            st.hiddenIds.forEach(function (id) {
-              var el = main.querySelector('[data-fc-sec-id="' + id + '"]') || doc.getElementById(id);
-              if (el) el.style.display = "none";
-            });
-          }
-          if (st.texts) {
-            var roots = [doc.querySelector("header"), main, doc.querySelector("footer")].filter(Boolean);
-            var nodes = [];
-            roots.forEach(function (rt) {
-              Array.prototype.forEach.call(rt.querySelectorAll("h1,h2,h3,h4,p,li,blockquote,.fc-custom-btn"), function (el) {
-                if (!el.hasAttribute("data-fc-admin-open") && !el.querySelector("h1,h2,h3,h4,p,blockquote")) nodes.push(el);
-              });
-            });
-            nodes.forEach(function (el, idx) { if (st.texts[idx] !== undefined) el.innerHTML = st.texts[idx]; });
-          }
-        } catch (e) {}
-        var blob = new Blob(["<!doctype html>\n" + doc.documentElement.outerHTML], { type: "text/html;charset=utf-8" });
-        var a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = "focus-cinema-index.html";
-        a.click();
-      });
-    };
     document.getElementById("cp-pass-btn").onclick = function () {
-      var np = prompt("Enter new admin passcode (minimum 4 characters):");
-      if (np && np.trim().length >= 4) { localStorage.setItem(PASS_KEY, np.trim()); alert("Passcode updated."); }
+      var np = prompt("Enter new Admin passcode (min 4 chars):");
+      if (np && np.length >= 4) { localStorage.setItem(PASS_KEY, np); alert("Passcode updated."); }
     };
-    document.getElementById("cp-year").onchange = function (e) { state.year = e.target.value; renderPanel(); };
-    root.querySelectorAll(".cp-m[data-m]").forEach(function (b) {
-      b.onclick = function () { state.month = b.getAttribute("data-m"); renderPanel(); };
-    });
-    root.querySelectorAll(".cp-m[data-pf]").forEach(function (b) {
-      b.onclick = function () { state.payFilter = b.getAttribute("data-pf"); renderPanel(); };
-    });
-    document.getElementById("cp-search").oninput = function (e) { state.q = e.target.value.trim().toLowerCase(); renderPanel(); };
-    document.getElementById("cp-m1").onchange = function (e) { state.m1 = e.target.value; renderPanel(); };
-    document.getElementById("cp-y1").onchange = function (e) { state.y1 = e.target.value; renderPanel(); };
-    document.getElementById("cp-m2").onchange = function (e) { state.m2 = e.target.value; renderPanel(); };
-    document.getElementById("cp-y2").onchange = function (e) { state.y2 = e.target.value; renderPanel(); };
-    document.getElementById("cp-calc-reset").onclick = function () {
-      state.m1 = "None"; state.y1 = "None"; state.m2 = "None"; state.y2 = "None";
-      renderPanel();
-    };
-
-    if (state.copiedRow) {
-      document.getElementById("cp-paste-m").onchange = function (e) { state.pasteMonth = e.target.value; };
-      document.getElementById("cp-paste-y").onchange = function (e) { state.pasteYear = e.target.value; };
-      document.getElementById("cp-paste-cancel").onclick = function () { state.copiedRow = null; renderPanel(); };
-      document.getElementById("cp-paste-go").onclick = function () {
-        var c = state.copiedRow;
-        var mIdx = MONTHS.indexOf(state.pasteMonth);
-        rows.unshift({
-          month: state.pasteMonth,
-          year: state.pasteYear,
-          client: c.client,
-          project: c.project,
-          date: "01/" + String(mIdx + 1).padStart(2, "0") + "/" + state.pasteYear,
-          location: c.location,
-          deliverables: c.deliverables,
-          fee: c.fee,
-          advance: "0",
-          bookingDate: "",
-          payment: "Pending",
-          status: "Scheduled",
-          notes: c.notes
-        });
-        saveClients(rows);
-        state.month = state.pasteMonth;
-        state.year = state.pasteYear;
-        state.copiedRow = null;
-        renderPanel();
-      };
-    }
-
-    document.getElementById("cp-add-row").onclick = function () {
-      var m = state.month === "All" ? MONTHS[new Date().getMonth()] : state.month;
-      var y = state.year === "All" ? String(new Date().getFullYear()) : state.year;
-      rows.unshift({
-        month: m, year: y, client: "New Client", project: "Video Shoot",
-        date: "01/" + String(MONTHS.indexOf(m) + 1).padStart(2, "0") + "/" + y,
-        location: "Mumbai", deliverables: "1x 4K Film + Reels",
-        fee: "25000", advance: "10000", bookingDate: todayIndian(), payment: "Advance", status: "Scheduled", notes: ""
-      });
-      saveClients(rows);
-      renderPanel();
-    };
-
-    root.querySelectorAll("td[contenteditable]").forEach(function (td) {
-      td.onblur = function () {
-        var r = Number(td.getAttribute("data-row"));
-        var c = td.getAttribute("data-col");
-        var val = td.textContent.trim();
-        if (c === "fee" || c === "advance") val = String(num(val));
-        rows[r][c] = val;
-        if (c === "advance" && num(val) > 0 && num(val) < num(rows[r].fee)) rows[r].payment = "Advance";
-        if (c === "advance" && num(val) >= num(rows[r].fee) && num(rows[r].fee) > 0) rows[r].payment = "Paid";
-        saveClients(rows);
-        if (c === "fee" || c === "advance") renderPanel();
-      };
-    });
-    root.querySelectorAll(".js-sel").forEach(function (sel) {
-      sel.onchange = function () {
-        var idx = Number(sel.getAttribute("data-row"));
-        var col = sel.getAttribute("data-col");
-        rows[idx][col] = sel.value;
-        if (col === "payment" && sel.value === "Paid") rows[idx].advance = rows[idx].fee;
-        if (col === "payment" && sel.value === "Pending") rows[idx].advance = "0";
-        saveClients(rows);
-        renderPanel();
-      };
-    });
-    root.querySelectorAll(".js-copy").forEach(function (btn) {
-      btn.onclick = function () {
-        var src = rows[Number(btn.getAttribute("data-row"))];
-        state.copiedRow = JSON.parse(JSON.stringify(src));
-        var nextIdx = (MONTHS.indexOf(src.month) + 1) % 12;
-        state.pasteMonth = MONTHS[nextIdx];
-        state.pasteYear = nextIdx === 0 ? String(Number(src.year) + 1) : src.year;
-        renderPanel();
-      };
-    });
-    root.querySelectorAll(".js-bill-up").forEach(function (inp) {
-      inp.onchange = function (e) {
-        var file = e.target.files[0];
-        if (!file) return;
-        var ri = Number(inp.getAttribute("data-row"));
-        var reader = new FileReader();
-        reader.onload = function () {
-          rows[ri].billData = reader.result;
-          saveClients(rows);
-          renderPanel();
-        };
-        reader.readAsDataURL(file);
-      };
-    });
-    root.querySelectorAll(".js-del").forEach(function (btn) {
-      btn.onclick = function () {
-        rows.splice(Number(btn.getAttribute("data-row")), 1);
-        saveClients(rows);
-        renderPanel();
-      };
-    });
-
-    document.getElementById("cp-csv").onclick = function () {
-      var headers = ["Month","Year","Client Name","Project / Shoot","Shoot Date","Location","Deliverables","Fee (INR)","Advance (INR)","Advance Booking Date","Pending (INR)","Payment","Status","Notes"];
-      var lines = [headers.join(",")].concat(filtered.map(function (item) {
-        var r = item.r;
-        var vals = [r.month, r.year, r.client, r.project, r.date, r.location, r.deliverables, r.fee, r.advance, r.bookingDate || r.date || "", getRowPending(r), r.payment, r.status, r.notes];
-        return vals.map(function (v) { return '"' + String(v || "").replace(/"/g, '""') + '"'; }).join(",");
-      }));
-      var blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      var a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "focus-cinema-shoots-" + state.month.toLowerCase() + "-" + state.year + ".csv";
-      a.click();
-    };
-
-    document.getElementById("cp-print").onclick = function () {
-      var w = window.open("", "_blank");
-      if (!w) return;
-      var printRows = filtered.map(function (item) {
-        var r = item.r;
-        return "<tr><td>" + esc(r.month) + " " + esc(r.year) + "</td><td>" + esc(r.client) + "</td><td>" + esc(r.project) + "</td><td>" + esc(r.date) + "</td><td>" + formatINR(r.fee) + "</td><td>" + formatINR(r.advance) + "</td><td>" + formatINR(getRowPending(r)) + "</td><td>" + esc(r.payment) + "</td><td>" + esc(r.status) + "</td></tr>";
-      }).join("");
-      w.document.write("<!doctype html><html><head><title>Focus Cinema — " + esc(state.month) + " " + esc(state.year) + " Sheet</title><style>body{font-family:Inter,sans-serif;padding:24px}table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{border:1px solid #ccc;padding:8px;text-align:left}th{background:#141210;color:#fff}</style></head><body><h2>Focus Cinema — Client &amp; Shoots Report (" + esc(state.month) + " " + esc(state.year) + ")</h2><p><strong>Total Billing:</strong> " + formatINR(totalFee) + " &nbsp;|&nbsp; <strong>Collected:</strong> " + formatINR(totalCollected) + " &nbsp;|&nbsp; <strong>Pending:</strong> " + formatINR(totalPending) + "</p><table><thead><tr><th>Month/Year</th><th>Client</th><th>Project</th><th>Date</th><th>Fee</th><th>Advance</th><th>Pending</th><th>Payment</th><th>Status</th></tr></thead><tbody>" + printRows + "</tbody></table></body></html>");
-      w.document.close();
-      w.print();
+    document.getElementById("cp-dl-site").onclick = function () {
+      window.location.href = "index.html";
     };
   }
 
@@ -1083,10 +259,10 @@
     };
     document.body.appendChild(s);
   }
+
   window.fcRefreshControlPanel = renderPanel;
   window.fcOpenVaultTab = function (cat) {
-    state.view = "vault";
-    if (cat && cat !== "all") state.vaultCat = cat;
+    if (cat && cat !== "all") state.pkgCat = cat;
     renderPanel();
   };
 
@@ -1095,142 +271,6 @@
     ensureStudioFocusAi(false);
   } else {
     renderGate();
-  }
-
-  // Real-time Editor Notifications & Instant Cross-Tab Sync
-  var NOTIF_KEY = "fc_admin_notifications_v1";
-  var syncChan = (typeof BroadcastChannel !== "undefined") ? new BroadcastChannel("fc_studio_sync") : null;
-
-  function loadNotifs() {
-    try { var r = localStorage.getItem(NOTIF_KEY); return r ? JSON.parse(r) : []; } catch (_) { return []; }
-  }
-
-  function showLiveAlertToast(msg) {
-    var t = document.getElementById("cp-live-toast");
-    if (!t) {
-      t = document.createElement("div");
-      t.id = "cp-live-toast";
-      t.style.cssText = "position:fixed;top:18px;right:18px;z-index:2147483645;background:#141210;color:#fff;padding:14px 18px;border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,0.28);font-size:13px;font-weight:600;max-width:340px;border-left:4px solid #D90000;display:none;";
-      document.body.appendChild(t);
-    }
-    t.textContent = msg;
-    t.style.display = "block";
-    clearTimeout(t._tid);
-    t._tid = setTimeout(function () { t.style.display = "none"; }, 4800);
-  }
-
-  function refreshAlertsUi() {
-    var btn = document.getElementById("cp-alerts-btn");
-    var badge = document.getElementById("cp-alerts-badge");
-    if (!btn || !badge) return;
-    var notifs = loadNotifs();
-    var unread = notifs.filter(function (n) { return !n.read; }).length;
-    badge.textContent = String(unread);
-    badge.style.display = unread > 0 ? "inline-block" : "none";
-    btn.onclick = function () {
-      var box = document.getElementById("cp-alerts-drawer");
-      if (box) { box.remove(); return; }
-      box = document.createElement("div");
-      box.id = "cp-alerts-drawer";
-      box.style.cssText = "position:fixed;top:70px;right:20px;width:min(380px,calc(100vw - 32px));max-height:70vh;overflow-y:auto;background:rgba(255,255,255,0.96);backdrop-filter:blur(20px);border:1px solid rgba(0,0,0,0.12);border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,0.2);padding:16px;z-index:2147483644;";
-      var list = loadNotifs();
-      box.innerHTML =
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
-          '<strong style="font-size:14px;">Editor Completion Alerts</strong>' +
-          '<div style="display:flex;gap:6px;">' +
-            '<button type="button" id="cp-al-read" class="fc-adm-btn ghost" style="min-height:26px;padding:0 10px;font-size:11px;">Mark All Read</button>' +
-            '<button type="button" id="cp-al-close" class="fc-adm-btn ghost" style="min-height:26px;padding:0 8px;font-size:12px;">×</button>' +
-          '</div>' +
-        '</div>' +
-        (list.length
-          ? list.slice(0, 20).map(function (n) {
-              return '<div style="padding:10px;border-radius:12px;margin-bottom:8px;background:' + (n.read ? '#F7F4EF' : '#FEF2F2') + ';border:1px solid ' + (n.read ? 'rgba(0,0,0,0.06)' : 'rgba(185,28,28,0.25)') + ';font-size:12.5px;">' +
-                '<div><strong>' + esc(n.editorName) + '</strong> marked <strong>' + esc(n.workName) + '</strong> (' + esc(n.client) + ') as <strong style="color:#15803D">' + esc(n.status) + '</strong></div>' +
-                '<div style="font-size:11px;color:#6B655E;margin-top:3px;">' + esc(n.date) + ' · ' + esc(n.time) + '</div>' +
-              '</div>';
-            }).join("")
-          : '<div style="font-size:13px;color:#6B655E;padding:12px 0;">No editor completion alerts yet.</div>');
-      document.body.appendChild(box);
-      document.getElementById("cp-al-close").onclick = function () { box.remove(); };
-      document.getElementById("cp-al-read").onclick = function () {
-        var upd = loadNotifs().map(function (n) { n.read = true; return n; });
-        localStorage.setItem(NOTIF_KEY, JSON.stringify(upd));
-        box.remove();
-        refreshAlertsUi();
-      };
-    };
-  }
-
-  // Import ?syncEdits= from another device
-  (function checkIncomingEditorSync() {
-    try {
-      var params = new URLSearchParams(location.search);
-      var rawSync = params.get("syncEdits");
-      if (!rawSync) return;
-      var data = JSON.parse(decodeURIComponent(escape(atob(rawSync))));
-      if (data && Array.isArray(data.edits)) {
-        var existing = [];
-        try { existing = JSON.parse(localStorage.getItem("fc_editor_edits_v1") || "[]"); } catch (_) {}
-        var notifs = loadNotifs();
-        data.edits.forEach(function (ne) {
-          var idx = existing.findIndex(function (x) { return x.id === ne.id; });
-          var wasDone = idx !== -1 && (existing[idx].status === "Completed" || existing[idx].status === "Delivered");
-          if (idx === -1) existing.push(ne);
-          else existing[idx] = ne;
-          if (!wasDone && (ne.status === "Completed" || ne.status === "Delivered")) {
-            notifs.unshift({
-              id: "nt_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
-              editorName: ne.editorName || data.from || "Editor",
-              client: ne.client || "Client",
-              workName: ne.workName || "Video Edit",
-              status: ne.status,
-              date: todayIndian(),
-              time: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }),
-              read: false
-            });
-          }
-        });
-        localStorage.setItem("fc_editor_edits_v1", JSON.stringify(existing));
-        localStorage.setItem(NOTIF_KEY, JSON.stringify(notifs.slice(0, 60)));
-        history.replaceState({}, "", location.pathname);
-        if (isAuthed()) {
-          renderPanel();
-          showLiveAlertToast("Synced latest updates from " + (data.from || "Editor") + "!");
-        }
-      }
-    } catch (_) {}
-  })();
-
-  var origRenderPanel = renderPanel;
-  renderPanel = function () {
-    origRenderPanel();
-    refreshAlertsUi();
-  };
-  window.fcRefreshControlPanel = renderPanel;
-  if (isAuthed()) refreshAlertsUi();
-
-  window.addEventListener("storage", function (ev) {
-    if (!isAuthed()) return;
-    if (ev.key === "fc_editor_edits_v1" || ev.key === "fc_editors_accounts_v1" || ev.key === "fc_editor_salaries_v1" || ev.key === NOTIF_KEY) {
-      renderPanel();
-      if (ev.key === NOTIF_KEY) {
-        var latest = loadNotifs()[0];
-        if (latest && !latest.read) showLiveAlertToast(latest.editorName + " marked " + latest.workName + " as " + latest.status + "!");
-      }
-    }
-  });
-  window.addEventListener("focus", function () {
-    if (isAuthed()) renderPanel();
-  });
-  if (syncChan) {
-    syncChan.onmessage = function (ev) {
-      if (!isAuthed()) return;
-      renderPanel();
-      if (ev.data && ev.data.type === "edit_done" && ev.data.notif) {
-        var n = ev.data.notif;
-        showLiveAlertToast(n.editorName + " marked " + n.workName + " (" + n.client + ") as " + n.status + "!");
-      }
-    };
   }
 })();
 </script>

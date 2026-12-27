@@ -193,7 +193,7 @@
     '<button type="button" class="fc-adm-btn" id="fc-bar-edit" style="min-height:34px;padding:0 14px;font-size:12.5px">Live Edit: ON</button>' +
     '<button type="button" class="fc-adm-btn dark" id="fc-bar-save" style="min-height:34px;padding:0 14px;font-size:12.5px;border:1px solid rgba(255,255,255,.2)">Save</button>' +
     '<button type="button" class="fc-adm-btn ghost" id="fc-bar-sec" style="min-height:34px;padding:0 14px;font-size:12.5px">Sections</button>' +
-    '<button type="button" class="fc-adm-btn ghost" id="fc-bar-sheet" style="min-height:34px;padding:0 14px;font-size:12.5px">Client Sheet</button>' +
+    '<button type="button" class="fc-adm-btn ghost" id="fc-bar-sheet" style="min-height:34px;padding:0 14px;font-size:12.5px">Packages Vault</button>' +
     '<button type="button" class="fc-adm-btn ghost" id="fc-bar-html" style="min-height:34px;padding:0 14px;font-size:12.5px">Download HTML</button>' +
     '<button type="button" class="fc-adm-btn ghost" id="fc-bar-set" style="min-height:34px;padding:0 14px;font-size:12.5px">Settings</button>' +
     '<button type="button" class="fc-adm-btn" id="fc-bar-ai" style="min-height:34px;padding:0 14px;font-size:12.5px;background:#b91c1c;color:#fff">Focus AI</button>' +
@@ -616,29 +616,10 @@
   document.getElementById("fc-bar-ai").onclick = function () { ensureFocusAi(true); };
   document.getElementById("fc-bar-logout").onclick = logout;
 
-  function refreshBarAlerts() {
-    var sb = document.getElementById("fc-bar-sheet");
-    if (!sb) return;
-    try {
-      var list = JSON.parse(localStorage.getItem("fc_admin_notifications_v1") || "[]");
-      var unread = list.filter(function (n) { return !n.read; }).length;
-      sb.textContent = unread > 0 ? "Client Sheet (" + unread + " New)" : "Client Sheet";
-    } catch (_) {}
-  }
-
-  window.addEventListener("storage", function (ev) {
-    if (isAuthed() && ev.key === "fc_admin_notifications_v1") refreshBarAlerts();
-  });
-  if (typeof BroadcastChannel !== "undefined") {
-    var bc = new BroadcastChannel("fc_studio_sync");
-    bc.onmessage = function () { if (isAuthed()) refreshBarAlerts(); };
-  }
-
   applySavedPageState();
   if (isAuthed()) {
     bar.classList.add("is-open");
     toggleInlineEdit(true);
     ensureFocusAi(false);
-    refreshBarAlerts();
   }
 })();
