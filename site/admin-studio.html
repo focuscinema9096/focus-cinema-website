@@ -174,7 +174,9 @@
     y2: "2026",
     copiedRow: null,
     pasteMonth: "December",
-    pasteYear: "2026"
+    pasteYear: "2026",
+    pkgCat: "All",
+    pkgSearch: ""
   };
 
   function renderGate() {
@@ -388,6 +390,20 @@
         '<div class="cp-kpi"><small>Delivered</small><b>' + delivered + ' / ' + filtered.length + '</b></div>' +
       '</div>' +
 
+      '<section class="cp-card" aria-label="Packages and Work PDFs Vault" style="margin-bottom:22px">' +
+        '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px">' +
+          '<div><div style="font-family:\'JetBrains Mono\',monospace;font-size:11px;color:#D90000;font-weight:700">PACKAGES &amp; QUOTATIONS VAULT</div><h2 style="margin:2px 0 0;font-family:\'Outfit\',sans-serif;font-weight:800;font-size:22px">Packages &amp; Work PDFs</h2></div>' +
+          '<form id="cp-pkg-form" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">' +
+            '<input type="search" id="cp-pkg-search" class="fc-adm-input" value="' + esc(state.pkgSearch) + '" placeholder="Search packages..." style="max-width:190px;min-height:38px">' +
+            '<input type="text" id="cp-pkg-name" class="fc-adm-input" placeholder="New Package Name..." required style="max-width:210px;min-height:38px">' +
+            '<select id="cp-pkg-cat" class="cp-select light" style="min-height:38px"><option>Monthly Package</option><option>Real Estate</option><option>Hospitality</option><option>Wedding</option><option>Digital Solution</option><option>Other</option></select>' +
+            '<label class="fc-adm-btn" style="min-height:38px;cursor:pointer">+ Upload Package PDF<input type="file" id="cp-pkg-file" accept=".pdf" required style="display:none"></label>' +
+          '</form>' +
+        '</div>' +
+        '<div class="cp-months" id="cp-pkg-tabs" aria-label="Filter packages by category" style="margin-bottom:14px"></div>' +
+        '<div id="cp-pkg-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:12px"></div>' +
+      '</section>' +
+
       '<div class="cp-filters">' +
         '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">' +
           '<label style="font-family:\'JetBrains Mono\',monospace;font-size:12px;opacity:.8">YEAR:</label>' +
@@ -438,24 +454,32 @@
           '</div>' +
           '<div style="margin-top:12px;font-family:\'JetBrains Mono\',monospace;font-size:12px;color:#B7B0A7;display:flex;justify-content:space-between"><span>Combined Shoots: ' + (s1.count + s2.count) + '</span><span>Combined Pending: <strong style="color:#FF5A4D">' + formatINR(twoPending) + '</strong></span></div>' +
         '</section>' +
-      '</div>' +
+      '</div>';
 
-      '<section class="cp-card" aria-label="Packages and Work PDFs Vault" style="margin-top:20px">' +
-        '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px">' +
-          '<div><div style="font-family:\'JetBrains Mono\',monospace;font-size:11px;color:#D90000;font-weight:700">PACKAGES &amp; QUOTATIONS VAULT</div><h2 style="margin:2px 0 0;font-family:\'Outfit\',sans-serif;font-weight:800;font-size:22px">Packages &amp; Work PDFs</h2></div>' +
-          '<form id="cp-pkg-form" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">' +
-            '<input type="text" id="cp-pkg-name" class="fc-adm-input" placeholder="Package Name (e.g. Monthly Reel Package)" required style="max-width:250px;min-height:38px">' +
-            '<select id="cp-pkg-cat" class="cp-select light" style="min-height:38px"><option>Monthly Package</option><option>Real Estate</option><option>Hospitality</option><option>Wedding</option><option>Digital Solution</option><option>Other</option></select>' +
-            '<label class="fc-adm-btn" style="min-height:38px;cursor:pointer">+ Upload Package PDF<input type="file" id="cp-pkg-file" accept=".pdf" required style="display:none"></label>' +
-          '</form>' +
-        '</div>' +
-        '<div id="cp-pkg-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px"></div>' +
-      '</section>';
-
+    var PKG_CATS = ["All", "Monthly Package", "Real Estate", "Hospitality", "Wedding", "Digital Solution", "Other"];
     var pkgListEl = document.getElementById("cp-pkg-list");
+    var pkgTabsEl = document.getElementById("cp-pkg-tabs");
     var pkgPdfs = getPkgPdfs();
-    pkgListEl.innerHTML = pkgPdfs.length
-      ? pkgPdfs.map(function (p, idx) {
+
+    pkgTabsEl.innerHTML = PKG_CATS.map(function (c) {
+      var cnt = c === "All" ? pkgPdfs.length : pkgPdfs.filter(function (p) { return (p.cat || "Other") === c; }).length;
+      return '<button type="button" class="cp-m' + (state.pkgCat === c ? " is-active" : "") + '" data-pcat="' + esc(c) + '">' + esc(c === "All" ? "All Packages" : c) + ' (' + cnt + ')</button>';
+    }).join("");
+
+    if (state.pkgCat !== "All") {
+      document.getElementById("cp-pkg-cat").value = state.pkgCat;
+    }
+
+    var filteredPkgs = pkgPdfs.map(function (p, idx) { return { p: p, idx: idx }; }).filter(function (item) {
+      var okCat = state.pkgCat === "All" || (item.p.cat || "Other") === state.pkgCat;
+      var okQ = !state.pkgSearch || (item.p.name + " " + item.p.cat + " " + item.p.fileName).toLowerCase().indexOf(state.pkgSearch) !== -1;
+      return okCat && okQ;
+    });
+
+    pkgListEl.innerHTML = filteredPkgs.length
+      ? filteredPkgs.map(function (item) {
+          var p = item.p;
+          var idx = item.idx;
           var safeName = (p.name || "package").replace(/[^a-z0-9]+/gi, "-").toLowerCase() + ".pdf";
           return (
             '<div style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:14px 16px;border-radius:16px;background:#FAF8F5;border:1px solid #E5DDD5">' +
@@ -471,7 +495,18 @@
             '</div>'
           );
         }).join("")
-      : '<p style="margin:0;color:#55504A;font-size:14px;grid-column:1/-1">No package PDFs uploaded yet. Type a Package Name above and click <strong>+ Upload Package PDF</strong> to save your packages here for instant download.</p>';
+      : '<p style="margin:0;color:#55504A;font-size:14px;grid-column:1/-1">No PDFs in <strong>' + esc(state.pkgCat === "All" ? "Packages Vault" : state.pkgCat) + '</strong> yet. Type a Package Name above and click <strong>+ Upload Package PDF</strong> to add one.</p>';
+
+    pkgTabsEl.querySelectorAll("[data-pcat]").forEach(function (btn) {
+      btn.onclick = function () {
+        state.pkgCat = btn.getAttribute("data-pcat");
+        renderPanel();
+      };
+    });
+    document.getElementById("cp-pkg-search").oninput = function (e) {
+      state.pkgSearch = e.target.value.trim().toLowerCase();
+      renderPanel();
+    };
 
     document.getElementById("cp-pkg-file").onchange = function (e) {
       var file = e.target.files[0];
