@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Editor Portal — Focus Cinema</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/site.css" />
+  <style>
+    body {
+      background: #F4F1EC;
+      color: #141210;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+    }
+    .ep-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+    }
+    .ep-glass {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(20, 18, 16, 0.08);
+      border-radius: 24px;
+      box-shadow: 0 12px 36px rgba(20, 18, 16, 0.06);
+    }
+    .ep-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px 24px;
+      margin-bottom: 22px;
+    }
+    .ep-kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .ep-kpi {
+      padding: 18px 20px;
+    }
+    .ep-kpi small {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #6B655E;
+      margin-bottom: 6px;
+    }
+    .ep-kpi b {
+      display: block;
+      font-family: 'Outfit', sans-serif;
+      font-size: 28px;
+      line-height: 1.1;
+      color: #141210;
+    }
+    .ep-kpi .ep-sub {
+      margin-top: 6px;
+      font-size: 12.5px;
+      color: #55504A;
+    }
+    .ep-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .ep-card {
+      padding: 20px 22px;
+    }
+    .ep-card h2, .ep-card h3 {
+      margin: 0 0 12px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 18px;
+      letter-spacing: -0.01em;
+    }
+    .ep-form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+    .ep-input, .ep-select {
+      width: 100%;
+      box-sizing: border-box;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(20, 18, 16, 0.14);
+      background: #FFFFFF;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: #141210;
+      outline: none;
+    }
+    .ep-input:focus, .ep-select:focus {
+      border-color: #D90000;
+    }
+    .ep-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: none;
+      background: #141210;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .ep-btn.red { background: #D90000; color: #FFFFFF; }
+    .ep-btn.ghost {
+      background: rgba(255, 255, 255, 0.85);
+      color: #141210;
+      border: 1px solid rgba(20, 18, 16, 0.14);
+    }
+    .ep-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .ep-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(20, 18, 16, 0.14);
+      background: rgba(255, 255, 255, 0.7);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      color: #141210;
+    }
+    .ep-pill.active {
+      background: #141210;
+      color: #FFFFFF;
+      border-color: #141210;
+    }
+    .ep-table-wrap {
+      overflow-x: auto;
+      border-radius: 18px;
+      border: 1px solid rgba(20, 18, 16, 0.08);
+      background: rgba(255, 255, 255, 0.9);
+    }
+    table.ep-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 960px;
+      font-size: 13px;
+    }
+    .ep-table th {
+      text-align: left;
+      padding: 12px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6B655E;
+      border-bottom: 1px solid rgba(20, 18, 16, 0.08);
+      background: rgba(244, 241, 236, 0.7);
+    }
+    .ep-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(20, 18, 16, 0.06);
+      vertical-align: middle;
+    }
+    .ep-table input, .ep-table select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(20, 18, 16, 0.1);
+      background: #FAF9F7;
+      font-size: 12.5px;
+      font-family: inherit;
+    }
+    .ep-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .ep-badge.rec { background: #DCFCE7; color: #166534; }
+    .ep-badge.pen { background: #FEE2E2; color: #991B1B; }
+    .ep-badge.now { background: #FEF3C7; color: #92400E; }
+    .ep-gate {
+      max-width: 440px;
+      margin: 64px auto;
+      padding: 32px 28px;
+    }
+  </style>
+</head>
+<body>
+  <div class="ep-wrap" id="ep-root"></div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    var EDITOR_SESSION_KEY = "fc_editor_session_v1";
+    var EDITORS_ACCOUNTS_KEY = "fc_editors_accounts_v1";
+    var EDITS_KEY = "fc_editor_edits_v1";
+    var ADMIN_SESSION_KEY = "fc_admin_session_v1";
+
+    var MONTHS = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function loadJSON(key, fallback) {
+      try {
+        var raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function saveJSON(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+
+    function getAccounts() {
+      var list = loadJSON(EDITORS_ACCOUNTS_KEY, null);
+      if (!Array.isArray(list) || list.length === 0) {
+        list = [{ id: "editor1", name: "Focus Editor", role: "Lead Video Editor", passcode: "editor2026" }];
+        saveJSON(EDITORS_ACCOUNTS_KEY, list);
+      }
+      return list;
+    }
+
+    function getSession() {
+      try {
+        var raw = sessionStorage.getItem(EDITOR_SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function isAdminAuthed() {
+      try { return sessionStorage.getItem(ADMIN_SESSION_KEY) === "1"; } catch (_) { return false; }
+    }
+
+    function todayIndian() {
+      var d = new Date();
+      return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear();
+    }
+
+    function parseDateParts(str) {
+      var m = String(str || "").match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (m) {
+        var mIdx = Math.max(0, Math.min(11, parseInt(m[2], 10) - 1));
+        return { month: MONTHS[mIdx], year: m[3], normalized: m[1].padStart(2, "0") + "/" + String(mIdx + 1).padStart(2, "0") + "/" + m[3] };
+      }
+      var d = new Date();
+      return { month: MONTHS[d.getMonth()], year: String(d.getFullYear()), normalized: todayIndian() };
+    }
+
+    function formatINR(n) {
+      var v = Math.round(Number(n) || 0);
+      return "₹" + v.toLocaleString("en-IN");
+    }
+
+    var state = {
+      month: "All",
+      year: "All",
+      status: "All",
+      salaryFilter: "All",
+      q: "",
+      viewAllEditors: false
+    };
+
+    var root = document.getElementById("ep-root");
+
+    function renderGate(mode) {
+      var gateMode = mode || "login";
+      var accounts = getAccounts();
+      root.innerHTML =
+        '<div class="ep-glass ep-gate">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">' +
+            '<a href="index.html" style="font-family:\'Outfit\',sans-serif;font-weight:800;font-size:20px;color:#141210;text-decoration:none;">Foc<span style="color:#D90000">us</span> Cinema</a>' +
+            '<a href="index.html" class="ep-btn ghost" style="min-height:34px;padding:0 12px;font-size:12px;">Back to Site</a>' +
+          '</div>' +
+          '<div style="font-family:\'JetBrains Mono\',monospace;font-size:11px;letter-spacing:0.1em;color:#D90000;font-weight:600;margin-bottom:6px;">EDITOR PORTAL</div>' +
+          '<h1 style="font-family:\'Outfit\',sans-serif;font-size:26px;margin:0 0 8px;">' + (gateMode === "register" ? "Create Editor Account" : "Editor Sign In") + '</h1>' +
+          '<p style="font-size:13.5px;color:#55504A;margin:0 0 20px;line-height:1.5;">Access your personal edit tracker, monthly productivity breakdown, client work log, and salary received history.</p>' +
+          (gateMode === "login"
+            ? '<form id="ep-login-form" style="display:flex;flex-direction:column;gap:12px;">' +
+                '<div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px;">Editor Name or ID</label>' +
+                '<input id="ep-login-id" class="ep-input" type="text" placeholder="e.g. Focus Editor or editor1" required /></div>' +
+                '<div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px;">Passcode</label>' +
+                '<input id="ep-login-pass" class="ep-input" type="password" placeholder="Enter editor passcode" required /></div>' +
+                '<div id="ep-login-err" style="display:none;color:#B91C1C;font-size:12.5px;font-weight:600;">Invalid editor name/ID or passcode.</div>' +
+                '<button type="submit" class="ep-btn red" style="width:100%;min-height:44px;margin-top:4px;">Sign In to Dashboard</button>' +
+              '</form>' +
+              '<div style="margin-top:16px;text-align:center;font-size:12.5px;color:#55504A;">New editor on the team? <button type="button" id="ep-go-reg" style="background:none;border:none;color:#D90000;font-weight:600;cursor:pointer;padding:0;">Create Editor Profile</button></div>'
+            : '<form id="ep-reg-form" style="display:flex;flex-direction:column;gap:12px;">' +
+                '<div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px;">Full Name</label>' +
+                '<input id="ep-reg-name" class="ep-input" type="text" placeholder="e.g. Rahul Verma" required /></div>' +
+                '<div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px;">Role</label>' +
+                '<input id="ep-reg-role" class="ep-input" type="text" value="Video Editor" required /></div>' +
+                '<div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px;">Create Passcode</label>' +
+                '<input id="ep-reg-pass" class="ep-input" type="password" placeholder="Min 4 characters" minlength="4" required /></div>' +
+                '<button type="submit" class="ep-btn red" style="width:100%;min-height:44px;margin-top:4px;">Create &amp; Open Dashboard</button>' +
+              '</form>' +
+              '<div style="margin-top:16px;text-align:center;font-size:12.5px;color:#55504A;">Already have an account? <button type="button" id="ep-go-login" style="background:none;border:none;color:#D90000;font-weight:600;cursor:pointer;padding:0;">Sign In</button></div>'
+          ) +
+        '</div>';
+
+      if (gateMode === "login") {
+        document.getElementById("ep-go-reg").onclick = function () { renderGate("register"); };
+        document.getElementById("ep-login-form").onsubmit = function (e) {
+          e.preventDefault();
+          var idInput = document.getElementById("ep-login-id").value.trim().toLowerCase();
+          var passInput = document.getElementById("ep-login-pass").value;
+          var found = accounts.find(function (a) {
+            return (a.id.toLowerCase() === idInput || a.name.toLowerCase() === idInput) && a.passcode === passInput;
+          });
+          if (!found) {
+            document.getElementById("ep-login-err").style.display = "block";
+            return;
+          }
+          sessionStorage.setItem(EDITOR_SESSION_KEY, JSON.stringify({ id: found.id, name: found.name, role: found.role }));
+          renderDashboard();
+        };
+      } else {
+        document.getElementById("ep-go-login").onclick = function () { renderGate("login"); };
+        document.getElementById("ep-reg-form").onsubmit = function (e) {
+          e.preventDefault();
+          var name = document.getElementById("ep-reg-name").value.trim();
+          var role = document.getElementById("ep-reg-role").value.trim() || "Video Editor";
+          var pass = document.getElementById("ep-reg-pass").value;
+          var id = name.toLowerCase().replace(/[^a-z0-9]+/g, "") + "_" + String(Date.now()).slice(-3);
+          accounts.push({ id: id, name: name, role: role, passcode: pass });
+          saveJSON(EDITORS_ACCOUNTS_KEY, accounts);
+          sessionStorage.setItem(EDITOR_SESSION_KEY, JSON.stringify({ id: id, name: name, role: role }));
+          renderDashboard();
+        };
+      }
+    }
+
+    function ensureFocusAiForAdmin(openAfter) {
+      if (!isAdminAuthed()) return;
+      if (window.FocusAI) {
+        if (openAfter) window.FocusAI.toggle();
+        return;
+      }
+      var s = document.createElement("script");
+      s.src = "/assets/focus-ai.js";
+      s.onload = function () {
+        if (openAfter && window.FocusAI) window.FocusAI.open();
+      };
+      document.body.appendChild(s);
+    }
+
+    function renderDashboard() {
+      var session = getSession();
+      if (!session) {
+        renderGate("login");
+        return;
+      }
+
+      var adminOn = isAdminAuthed();
+      var allEdits = loadJSON(EDITS_KEY, []);
+      var myEdits = (adminOn && state.viewAllEditors)
+        ? allEdits
+        : allEdits.filter(function (e) { return !e.editorId || e.editorId === session.id || e.editorName === session.name; });
+
+      // Current & Last Month
+      var now = new Date();
+      var thisMonthName = MONTHS[now.getMonth()];
+      var thisYearStr = String(now.getFullYear());
+      var prevDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      var lastMonthName = MONTHS[prevDate.getMonth()];
+      var lastYearStr = String(prevDate.getFullYear());
+
+      var editingNowList = myEdits.filter(function (e) { return e.status === "Editing Now" || e.status === "In Review"; });
+      var completedTotal = myEdits.filter(function (e) { return e.status === "Completed" || e.status === "Delivered"; });
+      var thisMonthEdits = myEdits.filter(function (e) { return e.month === thisMonthName && e.year === thisYearStr; });
+      var lastMonthEdits = myEdits.filter(function (e) { return e.month === lastMonthName && e.year === lastYearStr; });
+
+      var salaryReceived = myEdits.reduce(function (sum, e) {
+        return sum + (e.salaryStatus === "Received" ? (Number(e.salary) || 0) : 0);
+      }, 0);
+      var salaryPending = myEdits.reduce(function (sum, e) {
+        return sum + (e.salaryStatus !== "Received" ? (Number(e.salary) || 0) : 0);
+      }, 0);
+      var latestPayment = myEdits
+        .filter(function (e) { return e.salaryStatus === "Received" && e.paymentDate; })
+        .slice(-1)[0];
+
+      // Filtered table rows
+      var yearsSet = { "2026": true, "2027": true };
+      myEdits.forEach(function (e) { if (e.year) yearsSet[e.year] = true; });
+      var yearsList = ["All"].concat(Object.keys(yearsSet).sort());
+
+      var filtered = myEdits.map(function (r, idx) {
+        return { r: r, globalIdx: allEdits.indexOf(r) };
+      }).filter(function (item) {
+        var r = item.r;
+        if (state.month !== "All" && r.month !== state.month) return false;
+        if (state.year !== "All" && r.year !== state.year) return false;
+        if (state.status !== "All" && r.status !== state.status) return false;
+        if (state.salaryFilter !== "All" && r.salaryStatus !== state.salaryFilter) return false;
+        if (state.q) {
+          var hay = ((r.client || "") + " " + (r.workName || "") + " " + (r.editorName || "") + " " + (r.notes || "")).toLowerCase();
+          if (hay.indexOf(state.q) === -1) return false;
+        }
+        return true;
+      });
+
+      var nowListHtml = editingNowList.length
+        ? editingNowList.slice(0, 4).map(function (e) {
+            return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(0,0,0,0.06);font-size:13px;">' +
+              '<div><strong>' + esc(e.client) + '</strong> — ' + esc(e.workName) + '</div>' +
+              '<span class="ep-badge now">' + esc(e.status) + '</span></div>';
+          }).join("")
+        : '<div style="font-size:13px;color:#6B655E;">No active edits right now. Log a new edit below to track it.</div>';
+
+      var rowsHtml = filtered.length
+        ? filtered.map(function (item, idx) {
+            var r = item.r;
+            var g = item.globalIdx;
+            var salBadge = r.salaryStatus === "Received"
+              ? '<span class="ep-badge rec">Received</span>'
+              : '<span class="ep-badge pen">Pending</span>';
+            return '<tr data-g="' + g + '">' +
+              '<td style="font-family:\'JetBrains Mono\',monospace;color:#6B655E;">' + (idx + 1) + '</td>' +
+              (state.viewAllEditors ? '<td><input type="text" data-f="editorName" value="' + esc(r.editorName || "") + '" /></td>' : '') +
+              '<td><input type="text" data-f="client" value="' + esc(r.client) + '" /></td>' +
+              '<td><input type="text" data-f="workName" value="' + esc(r.workName) + '" /></td>' +
+              '<td><input type="text" data-f="date" value="' + esc(r.date) + '" placeholder="DD/MM/YYYY" /></td>' +
+              '<td><select data-f="status">' +
+                ["Editing Now", "In Review", "Completed", "Delivered"].map(function (st) {
+                  return '<option value="' + st + '"' + (r.status === st ? ' selected' : '') + '>' + st + '</option>';
+                }).join("") +
+              '</select></td>' +
+              '<td><input type="number" min="0" data-f="salary" value="' + esc(r.salary || 0) + '" /></td>' +
+              '<td><div style="display:flex;align-items:center;gap:6px;">' + salBadge +
+                '<select data-f="salaryStatus" style="max-width:105px;">' +
+                  '<option value="Pending"' + (r.salaryStatus !== "Received" ? ' selected' : '') + '>Pending</option>' +
+                  '<option value="Received"' + (r.salaryStatus === "Received" ? ' selected' : '') + '>Received</option>' +
+                '</select></div></td>' +
+              '<td><input type="text" data-f="paymentDate" value="' + esc(r.paymentDate || "") + '" placeholder="DD/MM/YYYY" /></td>' +
+              '<td><input type="text" data-f="notes" value="' + esc(r.notes || "") + '" placeholder="Notes..." /></td>' +
+              '<td><button type="button" class="ep-btn ghost ep-del" style="min-height:30px;padding:0 10px;font-size:11.5px;color:#B91C1C;">Delete</button></td>' +
+            '</tr>';
+          }).join("")
+        : '<tr><td colspan="' + (state.viewAllEditors ? 11 : 10) + '" style="text-align:center;padding:28px;color:#6B655E;">No edit entries match this filter yet. Add your first edit above.</td></tr>';
+
+      root.innerHTML =
+        '<div class="ep-glass ep-topbar">' +
+          '<div>' +
+            '<div style="font-family:\'JetBrains Mono\',monospace;font-size:11px;color:#D90000;font-weight:600;letter-spacing:0.08em;">FOCUS CINEMA · EDITOR PORTAL</div>' +
+            '<h1 style="font-family:\'Outfit\',sans-serif;font-size:24px;margin:4px 0 2px;">' + esc(session.name) + '</h1>' +
+            '<div style="font-size:13px;color:#55504A;">' + esc(session.role) + ' · Personal Edit &amp; Salary Tracker</div>' +
+          '</div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
+            (adminOn ? '<button type="button" id="ep-toggle-all" class="ep-btn ' + (state.viewAllEditors ? 'red' : 'ghost') + '">' + (state.viewAllEditors ? 'Viewing: All Editors' : 'View All Editors') + '</button>' : '') +
+            (adminOn ? '<button type="button" id="ep-focus-ai" class="ep-btn red">Focus AI</button>' : '') +
+            '<a href="index.html" class="ep-btn ghost">Back to Website</a>' +
+            '<button type="button" id="ep-logout" class="ep-btn ghost">Sign Out</button>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="ep-kpis">' +
+          '<div class="ep-glass ep-kpi">' +
+            '<small>Editing Right Now</small>' +
+            '<b>' + editingNowList.length + '</b>' +
+            '<div class="ep-sub">Active projects in progress</div>' +
+          '</div>' +
+          '<div class="ep-glass ep-kpi">' +
+            '<small>Total Edited So Far</small>' +
+            '<b>' + completedTotal.length + '</b>' +
+            '<div class="ep-sub">Out of ' + myEdits.length + ' logged edits</div>' +
+          '</div>' +
+          '<div class="ep-glass ep-kpi">' +
+            '<small>This Month vs Last Month</small>' +
+            '<b>' + thisMonthEdits.length + ' <span style="font-size:15px;font-weight:500;color:#6B655E;">vs ' + lastMonthEdits.length + '</span></b>' +
+            '<div class="ep-sub">' + esc(thisMonthName.slice(0, 3)) + ' ' + esc(thisYearStr) + ' vs ' + esc(lastMonthName.slice(0, 3)) + ' ' + esc(lastYearStr) + '</div>' +
+          '</div>' +
+          '<div class="ep-glass ep-kpi">' +
+            '<small>Salary Received</small>' +
+            '<b style="color:#15803D">' + formatINR(salaryReceived) + '</b>' +
+            '<div class="ep-sub">Pending: <strong style="color:#B91C1C">' + formatINR(salaryPending) + '</strong>' + (latestPayment ? ' · Last paid: ' + esc(latestPayment.paymentDate) : '') + '</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="ep-grid-2">' +
+          '<div class="ep-glass ep-card">' +
+            '<h2>Currently Editing</h2>' +
+            nowListHtml +
+          '</div>' +
+          '<div class="ep-glass ep-card">' +
+            '<h2>+ Log New Edit / Work</h2>' +
+            '<form id="ep-add-form" class="ep-form-grid">' +
+              '<input id="ep-f-client" class="ep-input" type="text" placeholder="Client Name *" required />' +
+              '<input id="ep-f-work" class="ep-input" type="text" placeholder="Work Name (e.g. Reel / Drone) *" required />' +
+              '<input id="ep-f-date" class="ep-input" type="text" value="' + todayIndian() + '" placeholder="Edit Date (DD/MM/YYYY)" required />' +
+              '<select id="ep-f-status" class="ep-select">' +
+                '<option value="Editing Now">Editing Now</option>' +
+                '<option value="In Review">In Review</option>' +
+                '<option value="Completed">Completed</option>' +
+                '<option value="Delivered">Delivered</option>' +
+              '</select>' +
+              '<input id="ep-f-salary" class="ep-input" type="number" min="0" placeholder="Salary (₹)" />' +
+              '<select id="ep-f-salstatus" class="ep-select">' +
+                '<option value="Pending">Salary: Pending</option>' +
+                '<option value="Received">Salary: Received</option>' +
+              '</select>' +
+              '<input id="ep-f-paydate" class="ep-input" type="text" placeholder="Payment Received Date (DD/MM/YYYY)" />' +
+              '<input id="ep-f-notes" class="ep-input" type="text" placeholder="Notes / Deliverables" />' +
+              '<button type="submit" class="ep-btn red" style="grid-column:1 / -1;">Add Edit Entry</button>' +
+            '</form>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="ep-glass ep-card">' +
+          '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">' +
+            '<h2 style="margin:0;">Complete Edit &amp; Salary Log</h2>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
+              '<input id="ep-search" class="ep-input" style="width:200px;min-height:36px;" type="search" placeholder="Search client or work..." value="' + esc(state.q) + '" />' +
+              '<select id="ep-year" class="ep-select" style="width:105px;min-height:36px;">' +
+                yearsList.map(function (y) { return '<option value="' + y + '"' + (state.year === y ? ' selected' : '') + '>' + y + '</option>'; }).join("") +
+              '</select>' +
+              '<select id="ep-status-f" class="ep-select" style="width:140px;min-height:36px;">' +
+                ["All", "Editing Now", "In Review", "Completed", "Delivered"].map(function (s) {
+                  return '<option value="' + s + '"' + (state.status === s ? ' selected' : '') + '>Status: ' + s + '</option>';
+                }).join("") +
+              '</select>' +
+              '<select id="ep-sal-f" class="ep-select" style="width:140px;min-height:36px;">' +
+                ["All", "Received", "Pending"].map(function (s) {
+                  return '<option value="' + s + '"' + (state.salaryFilter === s ? ' selected' : '') + '>Salary: ' + s + '</option>';
+                }).join("") +
+              '</select>' +
+            '</div>' +
+          '</div>' +
+          '<div class="ep-pills" id="ep-month-pills">' +
+            ['All'].concat(MONTHS).map(function (m) {
+              return '<button type="button" class="ep-pill' + (state.month === m ? ' active' : '') + '" data-m="' + m + '">' + (m === 'All' ? 'All Months' : m.slice(0, 3)) + '</button>';
+            }).join("") +
+          '</div>' +
+          '<div class="ep-table-wrap">' +
+            '<table class="ep-table">' +
+              '<thead><tr>' +
+                '<th>#</th>' +
+                (state.viewAllEditors ? '<th>Editor</th>' : '') +
+                '<th>Client Name</th>' +
+                '<th>Work / Project Name</th>' +
+                '<th>Edit Date</th>' +
+                '<th>Edit Status</th>' +
+                '<th>Salary (₹)</th>' +
+                '<th>Salary Status</th>' +
+                '<th>Payment Received Date</th>' +
+                '<th>Notes</th>' +
+                '<th>Action</th>' +
+              '</tr></thead>' +
+              '<tbody>' + rowsHtml + '</tbody>' +
+            '</table>' +
+          '</div>' +
+        '</div>';
+
+      document.getElementById("ep-logout").onclick = function () {
+        sessionStorage.removeItem(EDITOR_SESSION_KEY);
+        renderGate("login");
+      };
+
+      var toggleAllBtn = document.getElementById("ep-toggle-all");
+      if (toggleAllBtn) {
+        toggleAllBtn.onclick = function () {
+          state.viewAllEditors = !state.viewAllEditors;
+          renderDashboard();
+        };
+      }
+
+      var aiBtn = document.getElementById("ep-focus-ai");
+      if (aiBtn) {
+        aiBtn.onclick = function () { ensureFocusAiForAdmin(true); };
+      }
+
+      document.getElementById("ep-add-form").onsubmit = function (e) {
+        e.preventDefault();
+        var client = document.getElementById("ep-f-client").value.trim();
+        var workName = document.getElementById("ep-f-work").value.trim();
+        var rawDate = document.getElementById("ep-f-date").value.trim();
+        var dInfo = parseDateParts(rawDate);
+        var salStatus = document.getElementById("ep-f-salstatus").value;
+        var payDate = document.getElementById("ep-f-paydate").value.trim();
+        if (salStatus === "Received" && !payDate) payDate = todayIndian();
+
+        var fresh = loadJSON(EDITS_KEY, []);
+        fresh.push({
+          id: "ed_" + Date.now(),
+          editorId: session.id,
+          editorName: session.name,
+          client: client,
+          workName: workName,
+          date: dInfo.normalized,
+          month: dInfo.month,
+          year: dInfo.year,
+          status: document.getElementById("ep-f-status").value,
+          salary: Number(document.getElementById("ep-f-salary").value) || 0,
+          salaryStatus: salStatus,
+          paymentDate: payDate,
+          notes: document.getElementById("ep-f-notes").value.trim()
+        });
+        saveJSON(EDITS_KEY, fresh);
+        renderDashboard();
+      };
+
+      document.getElementById("ep-search").oninput = function (e) { state.q = e.target.value.trim().toLowerCase(); renderDashboard(); };
+      document.getElementById("ep-year").onchange = function (e) { state.year = e.target.value; renderDashboard(); };
+      document.getElementById("ep-status-f").onchange = function (e) { state.status = e.target.value; renderDashboard(); };
+      document.getElementById("ep-sal-f").onchange = function (e) { state.salaryFilter = e.target.value; renderDashboard(); };
+      document.querySelectorAll("#ep-month-pills [data-m]").forEach(function (btn) {
+        btn.onclick = function () { state.month = btn.getAttribute("data-m"); renderDashboard(); };
+      });
+
+      document.querySelectorAll(".ep-table tbody tr[data-g]").forEach(function (tr) {
+        var g = parseInt(tr.getAttribute("data-g"), 10);
+        tr.querySelectorAll("[data-f]").forEach(function (el) {
+          el.onchange = function () {
+            var fresh = loadJSON(EDITS_KEY, []);
+            var row = fresh[g];
+            if (!row) return;
+            var field = el.getAttribute("data-f");
+            if (field === "salary") {
+              row.salary = Number(el.value) || 0;
+            } else if (field === "date") {
+              var dp = parseDateParts(el.value);
+              row.date = dp.normalized;
+              row.month = dp.month;
+              row.year = dp.year;
+            } else {
+              row[field] = el.value;
+              if (field === "salaryStatus" && el.value === "Received" && !row.paymentDate) {
+                row.paymentDate = todayIndian();
+              }
+            }
+            saveJSON(EDITS_KEY, fresh);
+            renderDashboard();
+          };
+        });
+        var delBtn = tr.querySelector(".ep-del");
+        if (delBtn) {
+          delBtn.onclick = function () {
+            var fresh = loadJSON(EDITS_KEY, []);
+            fresh.splice(g, 1);
+            saveJSON(EDITS_KEY, fresh);
+            renderDashboard();
+          };
+        }
+      });
+    }
+
+    window.fcRefreshEditorPortal = renderDashboard;
+
+    if (getSession()) {
+      renderDashboard();
+      if (isAdminAuthed()) ensureFocusAiForAdmin(false);
+    } else {
+      renderGate("login");
+    }
+  })();
+  </script>
+</body>
+</html>

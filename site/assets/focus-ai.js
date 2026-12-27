@@ -5,6 +5,7 @@
   var SESSION_KEY = "fc_admin_session_v1";
   var CLIENTS_KEY = "fc_admin_clients_v1";
   var PKGS_KEY = "fc_admin_pkg_pdfs_v1";
+  var EDITS_KEY = "fc_editor_edits_v1";
   var PAGE_PREFIX = "fc_admin_page_v3_";
 
   var MONTHS = [
@@ -136,6 +137,9 @@
     if (typeof window.fcRefreshControlPanel === "function") {
       window.fcRefreshControlPanel();
     }
+    if (typeof window.fcRefreshEditorPortal === "function") {
+      window.fcRefreshEditorPortal();
+    }
   }
 
   function triggerClientPdfUpload(clientQuery) {
@@ -265,10 +269,68 @@
     addLog("user", text);
     var lower = text.toLowerCase();
 
-    // 1. Open Control Panel / Sheet
+    // 1. Open Control Panel / Sheet / Editor Portal
     if (/^(open|go to|show)\s+(sheet|control panel|admin studio|clients)$/i.test(lower)) {
       addLog("ai", "Opening Focus Control Panel...");
       window.location.href = "/admin-studio.html";
+      return;
+    }
+    if (/^(open|go to|show)\s+(editor\s+portal|editor\s+dashboard|editors?)$/i.test(lower)) {
+      addLog("ai", "Opening Editor Portal...");
+      window.location.href = "/editor-portal.html";
+      return;
+    }
+
+    // 1b. Log Editor Work or Mark Editor Salary Received
+    if (/\b(add|log|assign)\s+edit\b/i.test(lower)) {
+      var dInfo = parseIndianDate(text);
+      var edMatch = text.match(/\b(?:for|editor)\s+([A-Za-z][A-Za-z\s]{1,28}?)(?=\s+(?:client|work|on|salary|₹)|$|,)/i);
+      var clMatch = text.match(/\bclient\s+([A-Za-z0-9\s.&()\-]{2,36}?)(?=\s+(?:work|on|salary|₹)|$|,)/i);
+      var wkMatch = text.match(/\bwork\s+([A-Za-z0-9\s.&+\-]{2,40}?)(?=\s+(?:on|salary|₹|status)|$|,)/i);
+      var salMatch = lower.match(/(?:salary|pay)\s*(?:is|of|:|=|₹|rs\.?)?\s*([₹\d,\.]+\s*(?:k|lakh|lac)?)/i);
+      var salVal = salMatch ? parseAmountToken(salMatch[1]) : 0;
+      var salDone = /\b(received|paid)\b/i.test(lower);
+      var edits = loadJSON(EDITS_KEY, []);
+      var entry = {
+        id: "ed_" + Date.now(),
+        editorId: "editor1",
+        editorName: edMatch ? edMatch[1].trim() : "Focus Editor",
+        client: clMatch ? clMatch[1].trim() : "Studio Client",
+        workName: wkMatch ? wkMatch[1].trim() : "Video Edit",
+        date: dInfo.normalized || dInfo.date,
+        month: dInfo.month,
+        year: dInfo.year,
+        status: /\b(completed|done|delivered)\b/i.test(lower) ? "Completed" : "Editing Now",
+        salary: salVal,
+        salaryStatus: salDone ? "Received" : "Pending",
+        paymentDate: salDone ? todayIndian() : "",
+        notes: "Added via Focus AI"
+      };
+      edits.push(entry);
+      saveJSON(EDITS_KEY, edits);
+      notifyAppUpdate();
+      addLog("ai", "Logged edit for " + entry.editorName + ": " + entry.client + " — " + entry.workName + " (" + entry.date + ", Salary: ₹" + entry.salary + " " + entry.salaryStatus + ").");
+      return;
+    }
+
+    if (/\b(mark|set)\s+salary\s+(received|paid)\b/i.test(lower)) {
+      var targetEd = text.match(/(?:for|of)\s+([A-Za-z0-9\s.&()\-]{2,36}?)(?=\s+(?:on|₹)|$)/i);
+      var qEd = targetEd ? targetEd[1].trim().toLowerCase() : "";
+      var dPay = parseIndianDate(text).date;
+      var listEd = loadJSON(EDITS_KEY, []);
+      var updatedCount = 0;
+      listEd.forEach(function (item) {
+        if (!qEd || (item.editorName || "").toLowerCase().indexOf(qEd) !== -1 || (item.client || "").toLowerCase().indexOf(qEd) !== -1) {
+          if (item.salaryStatus !== "Received") {
+            item.salaryStatus = "Received";
+            item.paymentDate = dPay;
+            updatedCount++;
+          }
+        }
+      });
+      saveJSON(EDITS_KEY, listEd);
+      notifyAppUpdate();
+      addLog("ai", updatedCount ? ("Marked " + updatedCount + " edit salary entry(s) as Received on " + dPay + ".") : "No pending salary entries matched.");
       return;
     }
 
