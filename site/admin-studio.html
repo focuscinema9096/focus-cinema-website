@@ -28,8 +28,8 @@
 .cp-select option{color:#141210;background:#fff}
 .cp-select.light{border-color:rgba(20,18,16,.2);background:#fff;color:#141210}
 .cp-table-box{overflow-x:auto;border-radius:20px;border:1.5px solid rgba(20,18,16,.14);background:#FFFFFF;box-shadow:0 20px 50px -30px rgba(20,18,16,.3);margin-bottom:28px}
-.cp-table{width:100%;border-collapse:collapse;font-size:13px;min-width:1240px}
-.cp-table th,.cp-table td{padding:10px;border-bottom:1px solid #ECE7E2;text-align:left;vertical-align:middle}
+.cp-table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:1100px}
+.cp-table th,.cp-table td{padding:8px 7px;border-bottom:1px solid #ECE7E2;text-align:left;vertical-align:middle}
 .cp-table th{font-family:'JetBrains Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;background:#F7F4F0;color:#55504A;position:sticky;top:0}
 .cp-table tr:hover td{background:#FAF8F5}
 .cp-table td[contenteditable="true"]:focus{outline:2px solid #D90000;outline-offset:-2px;background:#FFFDFB}
@@ -123,6 +123,14 @@
         r.advance = String(num(r.advance));
       }
     });
+    if (!localStorage.getItem("fc_ic_bill_seeded_v1")) {
+      var hasIC = rows.some(function (r) { return String(r.client || "").toLowerCase().indexOf("investor choice") !== -1; });
+      if (!hasIC) {
+        rows.unshift({ month: "November", year: "2026", client: "Investor Choice", project: "6-Video Content Shoot & Post-Production", date: "08/11/2026", location: "Mumbai", deliverables: "6 Videos + Posting (FC-QT-2026-084)", fee: "12000", advance: "6000", bookingDate: "08/11/2026", payment: "Advance", status: "In Edit", notes: "Irshad Yunus Bhathara", billUrl: "bills/investor-choice-bill.pdf" });
+        saveClients(rows);
+      }
+      localStorage.setItem("fc_ic_bill_seeded_v1", "1");
+    }
     return rows;
   }
 
