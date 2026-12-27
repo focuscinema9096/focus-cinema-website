@@ -281,26 +281,47 @@
       return;
     }
 
-    // 1b. Log Editor Work or Mark Editor Salary Received
+    // 1a. Create Editor Account (Admin only)
+    if (/\b(create|add|new)\s+editor\b/i.test(lower)) {
+      var nmM = text.match(/(?:create|add|new)\s+editor\s+([A-Za-z][A-Za-z\s]{1,28}?)(?=\s+(?:id|pass|password|role)|$)/i);
+      var idM = text.match(/\bid\s+([A-Za-z0-9_\-]{2,24})/i);
+      var psM = text.match(/\b(?:pass|password|passcode)\s+(\S{3,30})/i);
+      var edName = nmM ? nmM[1].trim() : "New Editor";
+      var edId = idM ? idM[1].trim() : edName.toLowerCase().replace(/[^a-z0-9]+/g, "");
+      var edPass = psM ? psM[1].trim() : "editor2026";
+      var accs = loadJSON("fc_editors_accounts_v1", []);
+      accs.push({ id: edId, name: edName, role: "Video Editor", passcode: edPass });
+      saveJSON("fc_editors_accounts_v1", accs);
+      notifyAppUpdate();
+      addLog("ai", "Created Editor Login — Name: " + edName + " | ID: " + edId + " | Password: " + edPass);
+      return;
+    }
+
+    // 1b. Log / Assign Editor Work or Mark Editor Salary Received
     if (/\b(add|log|assign)\s+edit\b/i.test(lower)) {
       var dInfo = parseIndianDate(text);
-      var edMatch = text.match(/\b(?:for|editor)\s+([A-Za-z][A-Za-z\s]{1,28}?)(?=\s+(?:client|work|on|salary|₹)|$|,)/i);
+      var edMatch = text.match(/\b(?:for|to|editor)\s+([A-Za-z][A-Za-z\s]{1,28}?)(?=\s+(?:client|work|on|salary|₹)|$|,)/i);
       var clMatch = text.match(/\bclient\s+([A-Za-z0-9\s.&()\-]{2,36}?)(?=\s+(?:work|on|salary|₹)|$|,)/i);
       var wkMatch = text.match(/\bwork\s+([A-Za-z0-9\s.&+\-]{2,40}?)(?=\s+(?:on|salary|₹|status)|$|,)/i);
       var salMatch = lower.match(/(?:salary|pay)\s*(?:is|of|:|=|₹|rs\.?)?\s*([₹\d,\.]+\s*(?:k|lakh|lac)?)/i);
       var salVal = salMatch ? parseAmountToken(salMatch[1]) : 0;
       var salDone = /\b(received|paid)\b/i.test(lower);
+      var accList = loadJSON("fc_editors_accounts_v1", []);
+      var rawEdName = edMatch ? edMatch[1].trim() : "Focus Editor";
+      var matchedAcc = accList.find(function (a) {
+        return a.name.toLowerCase().indexOf(rawEdName.toLowerCase()) !== -1 || a.id.toLowerCase() === rawEdName.toLowerCase();
+      });
       var edits = loadJSON(EDITS_KEY, []);
       var entry = {
         id: "ed_" + Date.now(),
-        editorId: "editor1",
-        editorName: edMatch ? edMatch[1].trim() : "Focus Editor",
+        editorId: matchedAcc ? matchedAcc.id : "editor1",
+        editorName: matchedAcc ? matchedAcc.name : rawEdName,
         client: clMatch ? clMatch[1].trim() : "Studio Client",
         workName: wkMatch ? wkMatch[1].trim() : "Video Edit",
         date: dInfo.normalized || dInfo.date,
         month: dInfo.month,
         year: dInfo.year,
-        status: /\b(completed|done|delivered)\b/i.test(lower) ? "Completed" : "Editing Now",
+        status: /\bassign\b/i.test(lower) ? "Assigned" : (/\b(completed|done|delivered)\b/i.test(lower) ? "Completed" : "Editing Now"),
         salary: salVal,
         salaryStatus: salDone ? "Received" : "Pending",
         paymentDate: salDone ? todayIndian() : "",

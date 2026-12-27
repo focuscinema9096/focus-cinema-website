@@ -387,6 +387,7 @@
       '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px">' +
         '<button type="button" class="fc-adm-btn ' + (state.view === "sheet" ? "" : "ghost") + '" id="cp-nav-sheet" style="min-height:44px;padding:0 22px;font-size:14.5px">Client &amp; Shoots Sheet</button>' +
         '<button type="button" class="fc-adm-btn ' + (state.view === "vault" ? "" : "ghost") + '" id="cp-nav-vault" style="min-height:44px;padding:0 22px;font-size:14.5px">Packages &amp; Quotations Vault (' + getPkgPdfs().length + ')</button>' +
+        '<button type="button" class="fc-adm-btn ' + (state.view === "editors" ? "" : "ghost") + '" id="cp-nav-editors" style="min-height:44px;padding:0 22px;font-size:14.5px">Editors &amp; Assignments</button>' +
       '</div>' +
 
       '<div id="cp-view-sheet" style="display:' + (state.view === "sheet" ? "block" : "none") + '">' +
@@ -463,12 +464,159 @@
         '</div>' +
         '<div class="cp-months" id="cp-pkg-tabs" aria-label="Filter packages by category" style="margin-bottom:18px"></div>' +
         '<div id="cp-pkg-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:14px"></div>' +
+      '</section>' +
+
+      '<section id="cp-view-editors" style="display:' + (state.view === "editors" ? "block" : "none") + ';background:#fff;border-radius:20px;padding:24px;border:1px solid rgba(20,18,16,.1);margin-bottom:28px">' +
+        '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px">' +
+          '<div><h2 style="margin:0;font-family:Outfit,sans-serif;font-size:22px">Editors &amp; Video Assignments</h2><p style="margin:4px 0 0;font-size:13px;color:#55504A">Create Editor IDs &amp; Passwords, assign video edits directly to an editor&apos;s dashboard, and manage salary payouts.</p></div>' +
+          '<a href="editor-portal.html" target="_blank" class="fc-adm-btn ghost" style="text-decoration:none">Open Editor Portal</a>' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px;margin-bottom:22px">' +
+          '<div style="background:#F7F4EF;border-radius:16px;padding:16px">' +
+            '<h3 style="margin:0 0 10px;font-size:15px">1. Create New Editor Account</h3>' +
+            '<form id="cp-ed-create" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+              '<input id="cp-ed-name" class="fc-adm-input" placeholder="Editor Name *" required />' +
+              '<input id="cp-ed-id" class="fc-adm-input" placeholder="Login ID (e.g. rahul1) *" required />' +
+              '<input id="cp-ed-role" class="fc-adm-input" placeholder="Role (e.g. Reel Editor)" value="Video Editor" />' +
+              '<input id="cp-ed-pass" class="fc-adm-input" placeholder="Password *" required />' +
+              '<button type="submit" class="fc-adm-btn" style="grid-column:1/-1">+ Create Editor Login</button>' +
+            '</form>' +
+            '<div id="cp-ed-accounts-list" style="margin-top:12px;display:flex;flex-direction:column;gap:6px"></div>' +
+          '</div>' +
+          '<div style="background:#F7F4EF;border-radius:16px;padding:16px">' +
+            '<h3 style="margin:0 0 10px;font-size:15px">2. Assign Video Edit to Editor</h3>' +
+            '<form id="cp-ed-assign" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+              '<select id="cp-as-editor" class="fc-adm-input" required></select>' +
+              '<input id="cp-as-client" class="fc-adm-input" placeholder="Client Name *" required />' +
+              '<input id="cp-as-work" class="fc-adm-input" placeholder="Video / Work Name *" required />' +
+              '<input id="cp-as-date" class="fc-adm-input" placeholder="Date (DD/MM/YYYY)" />' +
+              '<input id="cp-as-salary" type="number" min="0" class="fc-adm-input" placeholder="Salary (₹)" />' +
+              '<input id="cp-as-notes" class="fc-adm-input" placeholder="Instructions / Notes" />' +
+              '<button type="submit" class="fc-adm-btn" style="grid-column:1/-1;background:#B91C1C;color:#fff">Assign Video Edit</button>' +
+            '</form>' +
+          '</div>' +
+        '</div>' +
+        '<h3 style="margin:0 0 10px;font-size:15px">Assigned &amp; Completed Video Edits (All Editors)</h3>' +
+        '<div id="cp-ed-edits-table" style="overflow-x:auto"></div>' +
       '</section>';
 
     document.getElementById("cp-nav-sheet").onclick = function () { state.view = "sheet"; renderPanel(); };
     document.getElementById("cp-nav-vault").onclick = function () { state.view = "vault"; renderPanel(); };
+    document.getElementById("cp-nav-editors").onclick = function () { state.view = "editors"; renderPanel(); };
     var aiBtn = document.getElementById("cp-focus-ai");
     if (aiBtn) aiBtn.onclick = function () { ensureStudioFocusAi(true); };
+
+    // Editors & Assignments logic
+    (function setupEditorsManager() {
+      var ACC_KEY = "fc_editors_accounts_v1";
+      var ED_KEY = "fc_editor_edits_v1";
+      function loadArr(k, fb) { try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (_) { return fb; } }
+      var accounts = loadArr(ACC_KEY, [{ id: "editor1", name: "Focus Editor", role: "Lead Video Editor", passcode: "editor2026" }]);
+      var edits = loadArr(ED_KEY, []);
+
+      var accListEl = document.getElementById("cp-ed-accounts-list");
+      var selEl = document.getElementById("cp-as-editor");
+      var dateEl = document.getElementById("cp-as-date");
+      if (dateEl && !dateEl.value) {
+        var d0 = new Date();
+        dateEl.value = String(d0.getDate()).padStart(2, "0") + "/" + String(d0.getMonth() + 1).padStart(2, "0") + "/" + d0.getFullYear();
+      }
+      if (selEl) {
+        selEl.innerHTML = accounts.map(function (a) {
+          return '<option value="' + esc(a.id) + '">' + esc(a.name) + ' (' + esc(a.id) + ')</option>';
+        }).join("");
+      }
+      if (accListEl) {
+        accListEl.innerHTML = accounts.map(function (a, i) {
+          return '<div style="display:flex;justify-content:space-between;align-items:center;background:#fff;padding:8px 10px;border-radius:10px;font-size:12.5px;border:1px solid rgba(0,0,0,.08)">' +
+            '<div><strong>' + esc(a.name) + '</strong> · ID: <code>' + esc(a.id) + '</code> · Pass: <code>' + esc(a.passcode) + '</code></div>' +
+            (accounts.length > 1 ? '<button type="button" data-del-acc="' + i + '" class="fc-adm-btn ghost" style="min-height:26px;padding:0 8px;font-size:11px;color:#B91C1C">Remove</button>' : '') +
+          '</div>';
+        }).join("");
+        accListEl.querySelectorAll("[data-del-acc]").forEach(function (btn) {
+          btn.onclick = function () {
+            accounts.splice(parseInt(btn.getAttribute("data-del-acc"), 10), 1);
+            localStorage.setItem(ACC_KEY, JSON.stringify(accounts));
+            renderPanel();
+          };
+        });
+      }
+
+      var createForm = document.getElementById("cp-ed-create");
+      if (createForm) {
+        createForm.onsubmit = function (e) {
+          e.preventDefault();
+          var nm = document.getElementById("cp-ed-name").value.trim();
+          var id = document.getElementById("cp-ed-id").value.trim();
+          var rl = document.getElementById("cp-ed-role").value.trim() || "Video Editor";
+          var ps = document.getElementById("cp-ed-pass").value.trim();
+          accounts.push({ id: id, name: nm, role: rl, passcode: ps });
+          localStorage.setItem(ACC_KEY, JSON.stringify(accounts));
+          renderPanel();
+        };
+      }
+
+      var assignForm = document.getElementById("cp-ed-assign");
+      if (assignForm) {
+        assignForm.onsubmit = function (e) {
+          e.preventDefault();
+          var edId = document.getElementById("cp-as-editor").value;
+          var acc = accounts.find(function (a) { return a.id === edId; }) || accounts[0];
+          var rawD = document.getElementById("cp-as-date").value.trim();
+          var m = rawD.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+          var ms = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+          var now = new Date();
+          var mo = m ? ms[Math.max(0, Math.min(11, parseInt(m[2], 10) - 1))] : ms[now.getMonth()];
+          var yr = m ? m[3] : String(now.getFullYear());
+          edits.push({
+            id: "ed_" + Date.now(),
+            editorId: acc.id,
+            editorName: acc.name,
+            client: document.getElementById("cp-as-client").value.trim(),
+            workName: document.getElementById("cp-as-work").value.trim(),
+            date: rawD,
+            month: mo,
+            year: yr,
+            status: "Assigned",
+            salary: Number(document.getElementById("cp-as-salary").value) || 0,
+            salaryStatus: "Pending",
+            paymentDate: "",
+            notes: document.getElementById("cp-as-notes").value.trim()
+          });
+          localStorage.setItem(ED_KEY, JSON.stringify(edits));
+          renderPanel();
+        };
+      }
+
+      var tblEl = document.getElementById("cp-ed-edits-table");
+      if (tblEl) {
+        tblEl.innerHTML = edits.length
+          ? '<table class="cp-table" style="min-width:820px"><thead><tr><th>#</th><th>Editor</th><th>Client</th><th>Video / Work</th><th>Date</th><th>Status</th><th>Salary (₹)</th><th>Salary Status</th><th>Paid Date</th><th>Action</th></tr></thead><tbody>' +
+            edits.map(function (r, idx) {
+              return '<tr><td>' + (idx + 1) + '</td><td><strong>' + esc(r.editorName) + '</strong></td><td>' + esc(r.client) + '</td><td>' + esc(r.workName) + '</td><td>' + esc(r.date) + '</td><td>' + esc(r.status) + '</td><td>₹' + (Number(r.salary) || 0).toLocaleString("en-IN") + '</td><td>' + esc(r.salaryStatus || "Pending") + '</td><td>' + esc(r.paymentDate || "—") + '</td><td>' +
+                (r.salaryStatus !== "Received" ? '<button type="button" data-pay-ed="' + idx + '" class="fc-adm-btn" style="min-height:26px;padding:0 10px;font-size:11px;margin-right:4px">Mark Paid</button>' : '') +
+                '<button type="button" data-del-ed="' + idx + '" class="fc-adm-btn ghost" style="min-height:26px;padding:0 8px;font-size:11px;color:#B91C1C">Delete</button></td></tr>';
+            }).join("") + '</tbody></table>'
+          : '<p style="font-size:13px;color:#6B655E">No video edits assigned yet.</p>';
+        tblEl.querySelectorAll("[data-pay-ed]").forEach(function (btn) {
+          btn.onclick = function () {
+            var i = parseInt(btn.getAttribute("data-pay-ed"), 10);
+            var d = new Date();
+            edits[i].salaryStatus = "Received";
+            edits[i].paymentDate = String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear();
+            localStorage.setItem(ED_KEY, JSON.stringify(edits));
+            renderPanel();
+          };
+        });
+        tblEl.querySelectorAll("[data-del-ed]").forEach(function (btn) {
+          btn.onclick = function () {
+            edits.splice(parseInt(btn.getAttribute("data-del-ed"), 10), 1);
+            localStorage.setItem(ED_KEY, JSON.stringify(edits));
+            renderPanel();
+          };
+        });
+      }
+    })();
 
     var PKG_CATS = ["All", "Monthly Package", "Real Estate", "Hospitality", "Wedding", "Digital Solution", "Other"];
     var pkgListEl = document.getElementById("cp-pkg-list");
