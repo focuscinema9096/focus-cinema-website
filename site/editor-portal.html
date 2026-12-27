@@ -326,10 +326,11 @@
     }
 
     var state = {
-      tab: "edits", // "edits" | "salary"
+      tab: "edits", // "edits" | "team" | "salary"
       month: "All",
       year: "All",
       status: "All",
+      editorFilter: "All",
       q: "",
       viewAllEditors: false
     };
@@ -382,7 +383,13 @@
           document.getElementById("ep-login-err").style.display = "block";
           return;
         }
-        sessionStorage.setItem(EDITOR_SESSION_KEY, JSON.stringify({ id: found.id, name: found.name, role: found.role }));
+        sessionStorage.setItem(EDITOR_SESSION_KEY, JSON.stringify({
+          id: found.id,
+          name: found.name,
+          role: found.role,
+          isManager: !!(found.isManager || found.role === "Admin Manager")
+        }));
+        if (found.isManager || found.role === "Admin Manager") state.viewAllEditors = true;
         renderDashboard();
       };
 
@@ -424,9 +431,16 @@
       }
 
       var adminOn = isAdminAuthed();
+      var isManager = !!(adminOn || session.isManager || session.role === "Admin Manager");
+      var accounts = getAccounts();
       var allEdits = loadJSON(EDITS_KEY, []);
-      var myEdits = (adminOn && (state.viewAllEditors || session.id === "admin"))
-        ? allEdits
+      var myEdits = isManager
+        ? (state.editorFilter === "All"
+            ? allEdits
+            : allEdits.filter(function (e) {
+                return e.editorId === state.editorFilter ||
+                  (e.editorName && e.editorName.toLowerCase() === state.editorFilter.toLowerCase());
+              }))
         : allEdits.filter(function (e) {
             return e.editorId === session.id ||
               (e.editorName && e.editorName.toLowerCase() === session.name.toLowerCase());
@@ -472,7 +486,7 @@
             return '<div class="ep-task-card" data-qg="' + g + '">' +
               '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
                 '<div>' +
-                  '<div style="font-size:11px;font-family:\'JetBrains Mono\',monospace;color:#6B655E;">' + esc(r.date) + (state.viewAllEditors || session.id === "admin" ? ' · ' + esc(r.editorName) : '') + '</div>' +
+                  '<div style="font-size:11px;font-family:\'JetBrains Mono\',monospace;color:#6B655E;">' + esc(r.date) + (isManager ? ' · ' + esc(r.editorName) : '') + '</div>' +
                   '<div style="font-size:15.5px;font-weight:700;margin-top:2px;">' + esc(r.client) + '</div>' +
                   '<div style="font-size:13.5px;color:#333;">' + esc(r.workName) + '</div>' +
                 '</div>' +
@@ -495,7 +509,7 @@
             var g = item.globalIdx;
             return '<tr data-g="' + g + '">' +
               '<td style="font-family:\'JetBrains Mono\',monospace;color:#6B655E;">' + (idx + 1) + '</td>' +
-              (state.viewAllEditors || session.id === "admin" ? '<td><input type="text" data-f="editorName" value="' + esc(r.editorName || "") + '" /></td>' : '') +
+              (isManager ? '<td><input type="text" data-f="editorName" value="' + esc(r.editorName || "") + '" /></td>' : '') +
               '<td><input type="text" data-f="client" value="' + esc(r.client) + '" /></td>' +
               '<td><input type="text" data-f="workName" value="' + esc(r.workName) + '" /></td>' +
               '<td><input type="text" data-f="date" value="' + esc(r.date) + '" placeholder="DD/MM/YYYY" /></td>' +
@@ -509,7 +523,7 @@
               '<td><button type="button" class="ep-btn ghost sm ep-del" style="color:#B91C1C;">Delete</button></td>' +
             '</tr>';
           }).join("")
-        : '<tr><td colspan="' + (state.viewAllEditors || session.id === "admin" ? 8 : 7) + '" style="text-align:center;padding:26px;color:#6B655E;">No edits logged for this filter yet.</td></tr>';
+        : '<tr><td colspan="' + (isManager ? 8 : 7) + '" style="text-align:center;padding:26px;color:#6B655E;">No edits logged for this filter yet.</td></tr>';
 
       // Salary Side Tab Data
       var salaryReceived = myEdits.reduce(function (sum, e) {
@@ -535,23 +549,26 @@
           }).join("")
         : '<tr><td colspan="7" style="text-align:center;padding:26px;color:#6B655E;">No salary records yet.</td></tr>';
 
-      var accounts = getAccounts();
       var editorOpts = accounts.map(function (a) {
         return '<option value="' + esc(a.id) + '">' + esc(a.name) + ' (' + esc(a.id) + ')</option>';
       }).join("");
+      var editorFilterOpts = '<option value="All"' + (state.editorFilter === "All" ? ' selected' : '') + '>All Editors</option>' +
+        accounts.map(function (a) {
+          return '<option value="' + esc(a.id) + '"' + (state.editorFilter === a.id ? ' selected' : '') + '>Editor: ' + esc(a.name) + '</option>';
+        }).join("");
 
       root.innerHTML =
         '<div class="ep-glass ep-topbar">' +
           '<div>' +
-            '<div style="font-family:\'JetBrains Mono\',monospace;font-size:11px;color:#D90000;font-weight:600;letter-spacing:0.08em;">FOCUS CINEMA · EDITOR WORKSPACE</div>' +
+            '<div style="font-family:\'JetBrains Mono\',monospace;font-size:11px;color:#D90000;font-weight:600;letter-spacing:0.08em;">FOCUS CINEMA · ' + (isManager ? 'ADMIN MANAGER CONTROL PANEL' : 'EDITOR WORKSPACE') + '</div>' +
             '<h1 style="font-family:\'Outfit\',sans-serif;font-size:24px;margin:4px 0 2px;">' + esc(session.name) + '</h1>' +
-            '<div style="font-size:13px;color:#55504A;">' + esc(session.role) + ' · ID: <code>' + esc(session.id) + '</code></div>' +
+            '<div style="font-size:13px;color:#55504A;">' + esc(session.role) + ' · ID: <code>' + esc(session.id) + '</code>' + (isManager && !adminOn ? ' · Restricted to Editor Control Only' : '') + '</div>' +
           '</div>' +
           '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
             '<button type="button" id="ep-tab-edits" class="ep-btn ' + (state.tab === "edits" ? "red" : "ghost") + '">Editing Dashboard</button>' +
+            (isManager ? '<button type="button" id="ep-tab-team" class="ep-btn ' + (state.tab === "team" ? "red" : "ghost") + '">Manage Editors</button>' : '') +
             '<button type="button" id="ep-tab-salary" class="ep-btn ' + (state.tab === "salary" ? "red" : "ghost") + '">Salary</button>' +
-            (adminOn ? '<button type="button" id="ep-toggle-all" class="ep-btn ' + (state.viewAllEditors ? '' : 'ghost') + '">' + (state.viewAllEditors ? 'Viewing: All Editors' : 'View All Editors') + '</button>' : '') +
-            (adminOn ? '<a href="admin-studio.html" class="ep-btn ghost">Admin Studio</a>' : '') +
+            (adminOn ? '<a href="admin-studio.html" class="ep-btn ghost">Main Admin Studio</a>' : '') +
             (adminOn ? '<button type="button" id="ep-focus-ai" class="ep-btn">Focus AI</button>' : '') +
             '<a href="index.html" class="ep-btn ghost">Site</a>' +
             '<button type="button" id="ep-logout" class="ep-btn ghost">Sign Out</button>' +
@@ -594,7 +611,8 @@
               '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">' +
                 '<h2 style="margin:0;">All Edits &amp; Completed Work Log</h2>' +
                 '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
-                  '<input id="ep-search" class="ep-input" style="width:190px;min-height:36px;" type="search" placeholder="Search client or video..." value="' + esc(state.q) + '" />' +
+                  '<input id="ep-search" class="ep-input" style="width:180px;min-height:36px;" type="search" placeholder="Search client or video..." value="' + esc(state.q) + '" />' +
+                  (isManager ? '<select id="ep-ed-filter" class="ep-select" style="width:165px;min-height:36px;">' + editorFilterOpts + '</select>' : '') +
                   '<select id="ep-year" class="ep-select" style="width:100px;min-height:36px;">' +
                     yearsList.map(function (y) { return '<option value="' + y + '"' + (state.year === y ? ' selected' : '') + '>' + y + '</option>'; }).join("") +
                   '</select>' +
@@ -615,7 +633,7 @@
                 '<table class="ep-table">' +
                   '<thead><tr>' +
                     '<th>#</th>' +
-                    (state.viewAllEditors || session.id === "admin" ? '<th>Editor</th>' : '') +
+                    (isManager ? '<th>Editor</th>' : '') +
                     '<th>Client Name</th>' +
                     '<th>Work / Video Name</th>' +
                     '<th>Date</th>' +
@@ -629,9 +647,9 @@
             '</div>' +
 
             '<div class="ep-glass ep-card">' +
-              '<h2>' + (adminOn ? '+ Assign Video Edit to Editor' : '+ Log New Edit') + '</h2>' +
+              '<h2>' + (isManager ? '+ Assign Video Edit to Editor' : '+ Log New Edit') + '</h2>' +
               '<form id="ep-add-form" class="ep-form-grid">' +
-                (adminOn ? '<select id="ep-f-editor" class="ep-select">' + editorOpts + '</select>' : '') +
+                (isManager ? '<select id="ep-f-editor" class="ep-select">' + editorOpts + '</select>' : '') +
                 '<input id="ep-f-client" class="ep-input" type="text" placeholder="Client Name *" required />' +
                 '<input id="ep-f-work" class="ep-input" type="text" placeholder="Video / Work Name *" required />' +
                 '<input id="ep-f-date" class="ep-input" type="text" value="' + todayIndian() + '" placeholder="Date (DD/MM/YYYY)" required />' +
@@ -643,10 +661,33 @@
                   '<option value="Delivered">Delivered</option>' +
                 '</select>' +
                 '<input id="ep-f-notes" class="ep-input" type="text" placeholder="Notes / Instructions" />' +
-                '<button type="submit" class="ep-btn red">' + (adminOn ? 'Assign Video Edit' : 'Add Edit') + '</button>' +
+                '<button type="submit" class="ep-btn red">' + (isManager ? 'Assign Video Edit' : 'Add Edit') + '</button>' +
               '</form>' +
             '</div>'
-          : '<div class="ep-glass ep-card">' +
+          : (state.tab === "team" && isManager
+            ? '<div class="ep-glass ep-card">' +
+                '<h2>Manage Team Editors (Admin Manager)</h2>' +
+                '<p style="font-size:13px;color:#55504A;margin:0 0 14px;">Create Editor IDs &amp; Passwords and copy 1-click Login Links. Website customization remains locked to Main Admin.</p>' +
+                '<form id="ep-mgr-create" class="ep-form-grid" style="margin-bottom:16px;">' +
+                  '<input id="ep-mc-name" class="ep-input" placeholder="Editor Name *" required />' +
+                  '<input id="ep-mc-id" class="ep-input" placeholder="Editor ID (e.g. rahul1) *" required />' +
+                  '<input id="ep-mc-pass" class="ep-input" placeholder="Password *" required />' +
+                  '<button type="submit" class="ep-btn red">+ Add Editor</button>' +
+                '</form>' +
+                '<div style="display:flex;flex-direction:column;gap:8px;">' +
+                  accounts.map(function (a, i) {
+                    var badge = (a.isManager || a.role === "Admin Manager") ? '<span class="ep-badge assigned">Admin Manager</span>' : '<span class="ep-badge done">Editor</span>';
+                    return '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;background:#fff;padding:10px 14px;border-radius:14px;border:1px solid rgba(0,0,0,0.08);font-size:13px;">' +
+                      '<div><strong>' + esc(a.name) + '</strong> ' + badge + ' · ID: <code>' + esc(a.id) + '</code> · Pass: <code>' + esc(a.passcode) + '</code></div>' +
+                      '<div style="display:flex;gap:6px;">' +
+                        '<button type="button" data-mgr-copy="' + i + '" class="ep-btn sm">Copy Login Link</button>' +
+                        ((accounts.length > 1 && !a.isManager) ? '<button type="button" data-mgr-del="' + i + '" class="ep-btn ghost sm" style="color:#B91C1C;">Remove</button>' : '') +
+                      '</div>' +
+                    '</div>';
+                  }).join("") +
+                '</div>' +
+              '</div>'
+            : '<div class="ep-glass ep-card">' +
               '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;">' +
                 '<div><h2 style="margin:0;">Salary &amp; Payment Received History</h2><div style="font-size:13px;color:#55504A;">Received: <strong style="color:#15803D">' + formatINR(salaryReceived) + '</strong> &nbsp;·&nbsp; Pending: <strong style="color:#B91C1C">' + formatINR(salaryPending) + '</strong></div></div>' +
                 '<button type="button" id="ep-back-edits" class="ep-btn ghost">Back to Editing Dashboard</button>' +
@@ -657,7 +698,7 @@
                   '<tbody>' + salRowsHtml + '</tbody>' +
                 '</table>' +
               '</div>' +
-            '</div>'
+            '</div>')
         );
 
       document.getElementById("ep-logout").onclick = function () {
@@ -665,6 +706,8 @@
         renderGate();
       };
       document.getElementById("ep-tab-edits").onclick = function () { state.tab = "edits"; renderDashboard(); };
+      var teamTab = document.getElementById("ep-tab-team");
+      if (teamTab) teamTab.onclick = function () { state.tab = "team"; renderDashboard(); };
       document.getElementById("ep-tab-salary").onclick = function () { state.tab = "salary"; renderDashboard(); };
       var backEdits = document.getElementById("ep-back-edits");
       if (backEdits) backEdits.onclick = function () { state.tab = "edits"; renderDashboard(); };
@@ -678,6 +721,46 @@
       }
       var aiBtn = document.getElementById("ep-focus-ai");
       if (aiBtn) aiBtn.onclick = function () { ensureFocusAiForAdmin(true); };
+
+      if (state.tab === "team" && isManager) {
+        var mgrForm = document.getElementById("ep-mgr-create");
+        if (mgrForm) {
+          mgrForm.onsubmit = function (e) {
+            e.preventDefault();
+            var freshAccs = getAccounts();
+            freshAccs.push({
+              id: document.getElementById("ep-mc-id").value.trim(),
+              name: document.getElementById("ep-mc-name").value.trim(),
+              role: "Video Editor",
+              isManager: false,
+              passcode: document.getElementById("ep-mc-pass").value.trim()
+            });
+            saveJSON(EDITORS_ACCOUNTS_KEY, freshAccs);
+            showToast("Editor created");
+            renderDashboard();
+          };
+        }
+        document.querySelectorAll("[data-mgr-copy]").forEach(function (btn) {
+          btn.onclick = function () {
+            var a = accounts[parseInt(btn.getAttribute("data-mgr-copy"), 10)];
+            var assigned = allEdits.filter(function (e) { return e.editorId === a.id || (e.editorName && e.editorName.toLowerCase() === a.name.toLowerCase()); });
+            var payload = btoa(unescape(encodeURIComponent(JSON.stringify({ account: a, edits: assigned }))));
+            var url = location.origin + "/editor-portal.html?invite=" + encodeURIComponent(payload);
+            if (navigator.clipboard) navigator.clipboard.writeText(url);
+            btn.textContent = "Copied ✓";
+            setTimeout(function () { btn.textContent = "Copy Login Link"; }, 1800);
+          };
+        });
+        document.querySelectorAll("[data-mgr-del]").forEach(function (btn) {
+          btn.onclick = function () {
+            var freshAccs = getAccounts();
+            freshAccs.splice(parseInt(btn.getAttribute("data-mgr-del"), 10), 1);
+            saveJSON(EDITORS_ACCOUNTS_KEY, freshAccs);
+            showToast("Editor removed");
+            renderDashboard();
+          };
+        });
+      }
 
       if (state.tab === "edits") {
         document.querySelectorAll(".ep-task-card[data-qg]").forEach(function (card) {
@@ -727,6 +810,8 @@
           renderDashboard();
         };
 
+        var edFilterEl = document.getElementById("ep-ed-filter");
+        if (edFilterEl) edFilterEl.onchange = function (e) { state.editorFilter = e.target.value; renderDashboard(); };
         document.getElementById("ep-search").oninput = function (e) { state.q = e.target.value.trim().toLowerCase(); renderDashboard(); };
         document.getElementById("ep-year").onchange = function (e) { state.year = e.target.value; renderDashboard(); };
         document.getElementById("ep-status-f").onchange = function (e) { state.status = e.target.value; renderDashboard(); };
@@ -800,9 +885,12 @@
         var data = JSON.parse(decodeURIComponent(escape(atob(inv))));
         if (data && data.account && data.account.id) {
           var accs = getAccounts();
-          var idx = accs.findIndex(function (a) { return a.id.toLowerCase() === data.account.id.toLowerCase(); });
-          if (idx === -1) accs.push(data.account);
-          else accs[idx] = data.account;
+          var toMerge = Array.isArray(data.accounts) ? data.accounts : [data.account];
+          toMerge.forEach(function (accItem) {
+            var idx = accs.findIndex(function (a) { return a.id.toLowerCase() === accItem.id.toLowerCase(); });
+            if (idx === -1) accs.push(accItem);
+            else accs[idx] = accItem;
+          });
           saveJSON(EDITORS_ACCOUNTS_KEY, accs);
           if (Array.isArray(data.edits) && data.edits.length) {
             var existingEdits = loadJSON(EDITS_KEY, []);
@@ -813,7 +901,12 @@
             });
             saveJSON(EDITS_KEY, existingEdits);
           }
-          sessionStorage.setItem(EDITOR_SESSION_KEY, JSON.stringify({ id: data.account.id, name: data.account.name, role: data.account.role }));
+          sessionStorage.setItem(EDITOR_SESSION_KEY, JSON.stringify({
+            id: data.account.id,
+            name: data.account.name,
+            role: data.account.role,
+            isManager: !!(data.account.isManager || data.account.role === "Admin Manager")
+          }));
           history.replaceState({}, "", location.pathname);
         }
       } catch (_) {}
