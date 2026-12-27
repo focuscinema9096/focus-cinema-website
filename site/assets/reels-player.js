@@ -5,15 +5,28 @@
   function pauseMainShowreel() {
     var yt = document.querySelector("#reel iframe");
     if (yt && yt.contentWindow) {
+      yt.contentWindow.postMessage(JSON.stringify({ event: "command", func: "mute", args: [] }), "*");
       yt.contentWindow.postMessage(JSON.stringify({ event: "command", func: "pauseVideo", args: [] }), "*");
       var pb = document.getElementById("reel-pause");
       if (pb) pb.textContent = "Play";
+      var sb = document.getElementById("reel-sound");
+      if (sb) {
+        sb.textContent = "Sound off";
+        sb.setAttribute("aria-pressed", "false");
+      }
     }
   }
 
+  function pauseAllNativeMedia() {
+    document.querySelectorAll("video, audio").forEach(function (m) {
+      try { m.pause(); m.muted = true; } catch (e) {}
+    });
+  }
+
   function stopActiveReel() {
-    if (activeFrame && activeFrame.parentNode) {
-      activeFrame.parentNode.removeChild(activeFrame);
+    if (activeFrame) {
+      try { activeFrame.src = "about:blank"; } catch (e) {}
+      if (activeFrame.parentNode) activeFrame.parentNode.removeChild(activeFrame);
     }
     if (activeCard) {
       activeCard.classList.remove("is-reel-playing");
@@ -43,7 +56,6 @@
     var code = extractReelCode(card.getAttribute("href"));
     if (!code) return;
 
-    // If Admin Live Edit is active, let admin.js handle it
     if (document.body.classList.contains("fc-editing")) return;
 
     var stage = card.querySelector(".fc-reel-frame, .pv-t");
@@ -51,10 +63,10 @@
 
     e.preventDefault();
 
-    // Pause any previously playing reel or showreel so only 1 video plays at a time
     if (activeCard === card) return;
     stopActiveReel();
     pauseMainShowreel();
+    pauseAllNativeMedia();
 
     var iframe = document.createElement("iframe");
     iframe.src = "https://www.instagram.com/reel/" + code + "/embed/";
@@ -78,11 +90,9 @@
     activeFrame = iframe;
   });
 
-  // Also pause active inline reel if user clicks Play on the main YouTube showreel
-  var pauseBtn = document.getElementById("reel-pause");
-  if (pauseBtn) {
-    pauseBtn.addEventListener("click", function () {
-      if (pauseBtn.textContent === "Pause") stopActiveReel();
-    });
-  }
+  // Stop any playing inline reel when the user interacts with the main Showreel controls
+  ["reel-pause", "reel-sound", "reel-play"].forEach(function (id) {
+    var btn = document.getElementById(id);
+    if (btn) btn.addEventListener("click", stopActiveReel);
+  });
 })();
