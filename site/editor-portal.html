@@ -583,9 +583,21 @@
       }, 0);
       var salRowsHtml = mySalaries.length
         ? mySalaries.map(function (r, idx) {
+            var gIdx = allSalaries.indexOf(r);
             var badge = r.status === "Received"
               ? '<span class="ep-badge done">Received</span>'
               : '<span class="ep-badge pen">Pending</span>';
+            if (isManager) {
+              return '<tr data-sg="' + gIdx + '">' +
+                '<td style="font-family:\'JetBrains Mono\',monospace;color:#6B655E;">' + (idx + 1) + '</td>' +
+                '<td><strong>' + esc(r.editorName) + '</strong></td>' +
+                '<td><div style="display:flex;gap:4px;"><input type="text" data-sf="month" value="' + esc(r.month) + '" style="max-width:95px" /><input type="text" data-sf="year" value="' + esc(r.year) + '" style="max-width:65px" /></div></td>' +
+                '<td><input type="number" min="0" data-sf="amount" value="' + esc(r.amount || 0) + '" style="max-width:110px" /></td>' +
+                '<td><div style="display:flex;align-items:center;gap:6px;">' + badge + '<select data-sf="status" style="max-width:105px;"><option value="Pending"' + (r.status !== "Received" ? ' selected' : '') + '>Pending</option><option value="Received"' + (r.status === "Received" ? ' selected' : '') + '>Received</option></select></div></td>' +
+                '<td><input type="text" data-sf="paymentDate" value="' + esc(r.paymentDate || "") + '" placeholder="DD/MM/YYYY" style="max-width:115px" /></td>' +
+                '<td><button type="button" class="ep-btn ghost sm ep-sdel" style="color:#B91C1C;">Delete</button></td>' +
+              '</tr>';
+            }
             return '<tr>' +
               '<td style="font-family:\'JetBrains Mono\',monospace;color:#6B655E;">' + (idx + 1) + '</td>' +
               '<td><strong>' + esc(r.editorName) + '</strong></td>' +
@@ -595,7 +607,7 @@
               '<td>' + (r.paymentDate ? esc(r.paymentDate) : '<span style="color:#888">—</span>') + '</td>' +
             '</tr>';
           }).join("")
-        : '<tr><td colspan="6" style="text-align:center;padding:26px;color:#6B655E;">No monthly salary records yet.</td></tr>';
+        : '<tr><td colspan="' + (isManager ? 7 : 6) + '" style="text-align:center;padding:26px;color:#6B655E;">No monthly salary records yet.</td></tr>';
 
       var editorOpts = accounts.map(function (a) {
         return '<option value="' + esc(a.id) + '">' + esc(a.name) + ' (' + esc(a.id) + ')</option>';
@@ -751,9 +763,20 @@
                 '<div><h2 style="margin:0;">Monthly Salary &amp; Payment Received History</h2><div style="font-size:13px;color:#55504A;">Received: <strong style="color:#15803D">' + formatINR(salaryReceived) + '</strong> &nbsp;·&nbsp; Pending: <strong style="color:#B91C1C">' + formatINR(salaryPending) + '</strong></div></div>' +
                 '<button type="button" id="ep-back-edits" class="ep-btn ghost">Back to Editing Dashboard</button>' +
               '</div>' +
+              (isManager
+                ? '<form id="ep-sal-add" class="ep-form-grid" style="margin-bottom:16px;padding:14px;background:#F7F4EF;border-radius:16px;">' +
+                    '<select id="ep-sa-editor" class="ep-select" required>' + editorOpts + '</select>' +
+                    '<select id="ep-sa-month" class="ep-select">' + MONTHS.map(function (m) { return '<option>' + m + '</option>'; }).join("") + '</select>' +
+                    '<input id="ep-sa-year" class="ep-input" value="' + thisYearStr + '" placeholder="Year" required />' +
+                    '<input id="ep-sa-amt" type="number" min="0" class="ep-input" placeholder="Monthly Salary (₹) *" required />' +
+                    '<select id="ep-sa-status" class="ep-select"><option value="Received">Received</option><option value="Pending">Pending</option></select>' +
+                    '<input id="ep-sa-date" class="ep-input" value="' + todayIndian() + '" placeholder="Paid Date (DD/MM/YYYY)" />' +
+                    '<button type="submit" class="ep-btn red">+ Add Salary Payout</button>' +
+                  '</form>'
+                : '') +
               '<div class="ep-table-wrap">' +
                 '<table class="ep-table">' +
-                  '<thead><tr><th>#</th><th>Editor</th><th>Month / Year</th><th>Monthly Salary</th><th>Status</th><th>Payment Received Date</th></tr></thead>' +
+                  '<thead><tr><th>#</th><th>Editor</th><th>Month / Year</th><th>Monthly Salary</th><th>Status</th><th>Payment Received Date</th>' + (isManager ? '<th>Action</th>' : '') + '</tr></thead>' +
                   '<tbody>' + salRowsHtml + '</tbody>' +
                 '</table>' +
               '</div>' +
@@ -795,6 +818,64 @@
           renderDashboard();
         };
       });
+
+      if (state.tab === "salary" && isManager) {
+        var saForm = document.getElementById("ep-sal-add");
+        if (saForm) {
+          saForm.onsubmit = function (e) {
+            e.preventDefault();
+            var edId = document.getElementById("ep-sa-editor").value;
+            var acc = accounts.find(function (a) { return a.id === edId; }) || accounts[0];
+            var st = document.getElementById("ep-sa-status").value;
+            var dt = document.getElementById("ep-sa-date").value.trim();
+            if (st === "Received" && !dt) dt = todayIndian();
+            var freshSal = loadJSON(SALARIES_KEY, []);
+            freshSal.push({
+              id: "sal_" + Date.now(),
+              editorId: acc.id,
+              editorName: acc.name,
+              month: document.getElementById("ep-sa-month").value,
+              year: document.getElementById("ep-sa-year").value.trim() || thisYearStr,
+              amount: Number(document.getElementById("ep-sa-amt").value) || 0,
+              status: st,
+              paymentDate: dt
+            });
+            saveJSON(SALARIES_KEY, freshSal);
+            broadcastSync();
+            showToast("Salary saved");
+            renderDashboard();
+          };
+        }
+        document.querySelectorAll("tr[data-sg]").forEach(function (tr) {
+          var sg = parseInt(tr.getAttribute("data-sg"), 10);
+          tr.querySelectorAll("[data-sf]").forEach(function (el) {
+            el.onchange = function () {
+              var freshSal = loadJSON(SALARIES_KEY, []);
+              if (!freshSal[sg]) return;
+              var sf = el.getAttribute("data-sf");
+              freshSal[sg][sf] = sf === "amount" ? (Number(el.value) || 0) : el.value;
+              if (sf === "status" && el.value === "Received" && !freshSal[sg].paymentDate) {
+                freshSal[sg].paymentDate = todayIndian();
+              }
+              saveJSON(SALARIES_KEY, freshSal);
+              broadcastSync();
+              showToast("Salary updated");
+              renderDashboard();
+            };
+          });
+          var sdel = tr.querySelector(".ep-sdel");
+          if (sdel) {
+            sdel.onclick = function () {
+              var freshSal = loadJSON(SALARIES_KEY, []);
+              freshSal.splice(sg, 1);
+              saveJSON(SALARIES_KEY, freshSal);
+              broadcastSync();
+              showToast("Salary removed");
+              renderDashboard();
+            };
+          }
+        });
+      }
 
       if (state.tab === "team" && isManager) {
         var mgrForm = document.getElementById("ep-mgr-create");
@@ -964,6 +1045,18 @@
         if (getSession()) renderDashboard();
       };
     }
+    // Instant 1.5s background snapshot watcher so updates appear without manual refresh
+    var lastSnap = "";
+    setInterval(function () {
+      if (!getSession()) return;
+      var activeTag = document.activeElement && document.activeElement.tagName;
+      if (activeTag === "INPUT" || activeTag === "SELECT" || activeTag === "TEXTAREA") return;
+      var snap = (localStorage.getItem(EDITS_KEY) || "") + "|" + (localStorage.getItem(SALARIES_KEY) || "") + "|" + (localStorage.getItem(EDITORS_ACCOUNTS_KEY) || "");
+      if (lastSnap && snap !== lastSnap) {
+        renderDashboard();
+      }
+      lastSnap = snap;
+    }, 1500);
 
     // Support 1-click Admin-generated Editor Invite Links across devices
     (function checkInviteLink() {
