@@ -99,6 +99,7 @@
     } catch (e) {}
     if (!rows || !rows.length) {
       rows = [
+        { month: "November", year: "2026", client: "Investor Choice", project: "6-Video Content Shoot & Post-Production", date: "08/11/2026", location: "Mumbai", deliverables: "6 Videos + Posting (FC-QT-2026-084)", fee: "12000", advance: "6000", bookingDate: "08/11/2026", payment: "Advance", status: "In Edit", notes: "Irshad Yunus Bhathara", billUrl: "bills/investor-choice-bill.pdf" },
         { month: "November", year: "2026", client: "Fairfield by Marriott", project: "Hospitality & Property Film", date: "10/11/2026", location: "Vadodara", deliverables: "1x 4K Film + 3x Reels", fee: "45000", advance: "45000", bookingDate: "05/11/2026", payment: "Paid", status: "Delivered", notes: "Published on YouTube" },
         { month: "December", year: "2026", client: "Suryoday Heights", project: "Real Estate Drone & Walkthrough", date: "01/12/2026", location: "Mumbai", deliverables: "Drone + Walkthrough + Stills", fee: "60000", advance: "25000", bookingDate: "25/11/2026", payment: "Advance", status: "In Edit", notes: "Advance received, balance on delivery" },
         { month: "October", year: "2026", client: "Novotel Imagicaa", project: "Resort Campaign Shoot", date: "18/10/2026", location: "Khopoli", deliverables: "Campaign Film + 5 Reels", fee: "55000", advance: "55000", bookingDate: "12/10/2026", payment: "Paid", status: "Delivered", notes: "Completed & delivered" }
@@ -107,6 +108,9 @@
     rows.forEach(function (r) {
       if (r.date) r.date = formatIndianDate(r.date);
       if (r.bookingDate) r.bookingDate = formatIndianDate(r.bookingDate);
+      if (!r.billUrl && String(r.client || "").toLowerCase().indexOf("investor choice") !== -1) {
+        r.billUrl = "bills/investor-choice-bill.pdf";
+      }
       if (!r.month || !r.year) {
         var my = parseMonthYear(r.date);
         r.month = r.month || my.month;
@@ -263,6 +267,12 @@
       var payOpts = ["Paid", "Advance", "Pending"].map(function (p) { return '<option value="' + p + '"' + (r.payment === p ? " selected" : "") + '>' + p + '</option>'; }).join("");
       var stOpts = ["Scheduled", "Shot Done", "In Edit", "Delivered"].map(function (s) { return '<option value="' + s + '"' + (r.status === s ? " selected" : "") + '>' + s + '</option>'; }).join("");
 
+      var billSrc = r.billData || r.billUrl || "";
+      var billCell = '<td style="white-space:nowrap">' +
+        (billSrc ? '<a href="' + esc(billSrc) + '" download="' + esc((r.client || "client").replace(/[^a-z0-9]+/gi, "-").toLowerCase()) + '-bill.pdf" class="fc-adm-btn" style="min-height:28px;padding:0 10px;font-size:11px;margin-right:4px">Download Bill</a>' : '') +
+        '<label class="fc-adm-btn ghost" style="min-height:28px;padding:0 9px;font-size:11px;cursor:pointer">' + (billSrc ? 'Replace' : 'Upload PDF') + '<input type="file" accept=".pdf,image/*" class="js-bill-up" data-row="' + i + '" style="display:none"></label>' +
+      '</td>';
+
       return (
         '<tr>' +
           '<td><select class="cp-cell-sel js-sel" data-row="' + i + '" data-col="month">' + mOpts + '</select></td>' +
@@ -279,6 +289,7 @@
           '<td><select class="cp-cell-sel js-sel ' + payCls + '" data-row="' + i + '" data-col="payment">' + payOpts + '</select></td>' +
           '<td><select class="cp-cell-sel js-sel" data-row="' + i + '" data-col="status">' + stOpts + '</select></td>' +
           '<td contenteditable="true" data-row="' + i + '" data-col="notes">' + esc(r.notes) + '</td>' +
+          billCell +
           '<td style="white-space:nowrap;display:flex;gap:5px">' +
             '<button type="button" class="fc-adm-btn dark js-copy" data-row="' + i + '" style="min-height:28px;padding:0 10px;font-size:11px" title="Copy client to paste into another month">Copy</button>' +
             '<button type="button" class="fc-adm-btn ghost js-del" data-row="' + i + '" style="min-height:28px;padding:0 9px;font-size:11px">Del</button>' +
@@ -308,13 +319,15 @@
       ? dueRows.map(function (r) {
           var badgeCls = r.payment === "Advance" ? "pay-advance" : "pay-pending";
           var bDate = formatIndianDate(r.bookingDate || r.date || "");
+          var dBill = r.billData || r.billUrl || "";
           return (
             '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:#FAF8F5;border:1px solid #E5DDD5">' +
               '<div><strong style="font-size:14px">' + esc(r.client) + '</strong> <span style="font-size:12px;color:#55504A">(' + esc(r.month) + ' ' + esc(r.year) + ' · ' + esc(r.project) + ')</span>' + (bDate ? '<div style="font-family:\'JetBrains Mono\',monospace;font-size:11px;color:#55504A;margin-top:3px">Advance Booking Date: <strong>' + esc(bDate) + '</strong></div>' : '') + '</div>' +
-              '<div style="font-family:\'JetBrains Mono\',monospace;font-size:12px;display:flex;align-items:center;gap:10px">' +
+              '<div style="font-family:\'JetBrains Mono\',monospace;font-size:12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px">' +
                 '<span class="' + badgeCls + '" style="padding:3px 9px;border-radius:999px;font-weight:700;border:1px solid">' + esc(r.payment.toUpperCase()) + '</span>' +
                 '<span style="color:#B45309">Adv: <strong>' + formatINR(r.advance) + '</strong></span>' +
                 '<span style="color:#B91C1C">Pending: <strong>' + formatINR(getRowPending(r)) + '</strong></span>' +
+                (dBill ? '<a href="' + esc(dBill) + '" download="' + esc((r.client || "client").replace(/[^a-z0-9]+/gi, "-").toLowerCase()) + '-bill.pdf" class="fc-adm-btn dark" style="min-height:28px;padding:0 10px;font-size:11px">Bill PDF</a>' : '') +
               '</div>' +
             '</div>'
           );
@@ -374,8 +387,8 @@
 
       '<div class="cp-table-box">' +
         '<table class="cp-table">' +
-          '<thead><tr><th>Month</th><th>Year</th><th>Client Name</th><th>Project / Shoot</th><th>Shoot Date</th><th>Location</th><th>Deliverables</th><th>Fee (₹)</th><th>Advance (₹)</th><th>Adv. Booking Date</th><th>Pending (₹)</th><th>Payment</th><th>Status</th><th>Notes</th><th>Actions</th></tr></thead>' +
-          '<tbody>' + (trs || '<tr><td colspan="15" style="text-align:center;padding:36px;color:#55504A">No shoots match this filter. Click <strong>+ Add Shoot</strong> above to add one.</td></tr>') + '</tbody>' +
+          '<thead><tr><th>Month</th><th>Year</th><th>Client Name</th><th>Project / Shoot</th><th>Shoot Date</th><th>Location</th><th>Deliverables</th><th>Fee (₹)</th><th>Advance (₹)</th><th>Adv. Booking Date</th><th>Pending (₹)</th><th>Payment</th><th>Status</th><th>Notes</th><th>Bill PDF</th><th>Actions</th></tr></thead>' +
+          '<tbody>' + (trs || '<tr><td colspan="16" style="text-align:center;padding:36px;color:#55504A">No shoots match this filter. Click <strong>+ Add Shoot</strong> above to add one.</td></tr>') + '</tbody>' +
         '</table>' +
       '</div>' +
 
@@ -534,6 +547,20 @@
         state.pasteMonth = MONTHS[nextIdx];
         state.pasteYear = nextIdx === 0 ? String(Number(src.year) + 1) : src.year;
         renderPanel();
+      };
+    });
+    root.querySelectorAll(".js-bill-up").forEach(function (inp) {
+      inp.onchange = function (e) {
+        var file = e.target.files[0];
+        if (!file) return;
+        var ri = Number(inp.getAttribute("data-row"));
+        var reader = new FileReader();
+        reader.onload = function () {
+          rows[ri].billData = reader.result;
+          saveClients(rows);
+          renderPanel();
+        };
+        reader.readAsDataURL(file);
       };
     });
     root.querySelectorAll(".js-del").forEach(function (btn) {
