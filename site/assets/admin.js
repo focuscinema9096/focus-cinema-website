@@ -2,8 +2,17 @@
   var PASS_KEY = "fc_admin_pass_v1";
   var SESSION_KEY = "fc_admin_session_v1";
   var SHEET_KEY = "fc_admin_clients_v1";
-  var PAGE_KEY = "fc_admin_page_" + (location.pathname.replace(/[^a-z0-9]/gi, "_") || "home");
+  var PAGE_KEY = "fc_admin_page_v3_" + (location.pathname.replace(/[^a-z0-9]/gi, "_") || "home");
   var DEFAULT_PASS = "focus2026";
+
+  // Clean up legacy unversioned page text keys that could mismatch after redesigns
+  try {
+    Object.keys(localStorage).forEach(function (k) {
+      if (k.indexOf("fc_admin_page_") === 0 && k.indexOf("fc_admin_page_v3_") !== 0) {
+        localStorage.removeItem(k);
+      }
+    });
+  } catch (e) {}
 
   function getPass() {
     return localStorage.getItem(PASS_KEY) || DEFAULT_PASS;
@@ -32,7 +41,7 @@
     ].filter(Boolean);
     var out = [];
     roots.forEach(function (root) {
-      var list = root.querySelectorAll("h1, h2, h3, h4, p, li, blockquote, a, button, .fc-custom-btn");
+      var list = root.querySelectorAll("h1, h2, h3, h4, p, li, blockquote, .fc-custom-btn");
       Array.prototype.forEach.call(list, function (el) {
         if (el.closest("#fc-adm-backdrop") || el.closest("#fc-adm-bar")) return;
         if (el.hasAttribute("data-fc-admin-open")) return;
