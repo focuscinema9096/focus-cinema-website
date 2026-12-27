@@ -1,12 +1,15 @@
 (function () {
-  var PASS_KEY = "fc_admin_pass_v1";
+  var PASS_HASH_KEY = "fc_admin_pass_hash_v2";
+  var PASS_SALT = "fc_sec_2026_v2:";
+  var DEFAULT_HASH = "dd88e7c6c7390f3eb9c7d3c50fbc7ed432849621401c2112d649c0ece56fd5f8";
   var SESSION_KEY = "fc_admin_session_v1";
-  var SHEET_KEY = "fc_admin_clients_v1";
+  var LOCK_KEY = "fc_admin_lock_until_v1";
+  var FAIL_KEY = "fc_admin_fails_v1";
   var PAGE_KEY = "fc_admin_page_v3_" + (location.pathname.replace(/[^a-z0-9]/gi, "_") || "home");
-  var DEFAULT_PASS = "focus2026";
 
-  // Clean up legacy unversioned page text keys that could mismatch after redesigns
+  // Clean up legacy unversioned keys and any old plain-text password
   try {
+    localStorage.removeItem("fc_admin_pass_v1");
     Object.keys(localStorage).forEach(function (k) {
       if (k.indexOf("fc_admin_page_") === 0 && k.indexOf("fc_admin_page_v3_") !== 0) {
         localStorage.removeItem(k);
@@ -17,8 +20,16 @@
     });
   } catch (e) {}
 
-  function getPass() {
-    return localStorage.getItem(PASS_KEY) || DEFAULT_PASS;
+  function sha256Salted(str) {
+    var data = new TextEncoder().encode(PASS_SALT + str);
+    return crypto.subtle.digest("SHA-256", data).then(function (buf) {
+      return Array.from(new Uint8Array(buf)).map(function (b) {
+        return b.toString(16).padStart(2, "0");
+      }).join("");
+    });
+  }
+  function getPassHash() {
+    return localStorage.getItem(PASS_HASH_KEY) || DEFAULT_HASH;
   }
   function isAuthed() {
     return sessionStorage.getItem(SESSION_KEY) === "1";
@@ -269,16 +280,37 @@
     document.getElementById("fc-adm-close").onclick = closeModal;
     document.getElementById("fc-adm-login-form").onsubmit = function (e) {
       e.preventDefault();
-      var val = document.getElementById("fc-adm-pass").value;
-      if (val === getPass()) {
-        sessionStorage.setItem(SESSION_KEY, "1");
-        bar.classList.add("is-open");
-        toggleInlineEdit(true);
-        ensureFocusAi(false);
-        closeModal();
-      } else {
-        document.getElementById("fc-adm-err").style.display = "block";
+      var errEl = document.getElementById("fc-adm-err");
+      var now = Date.now();
+      var lockUntil = Number(localStorage.getItem(LOCK_KEY) || 0);
+      if (lockUntil > now) {
+        errEl.textContent = "Too many failed attempts. Wait " + Math.ceil((lockUntil - now) / 1000) + "s.";
+        errEl.style.display = "block";
+        return;
       }
+      var val = document.getElementById("fc-adm-pass").value;
+      sha256Salted(val).then(function (hash) {
+        if (hash === getPassHash()) {
+          localStorage.removeItem(FAIL_KEY);
+          localStorage.removeItem(LOCK_KEY);
+          sessionStorage.setItem(SESSION_KEY, "1");
+          bar.classList.add("is-open");
+          toggleInlineEdit(true);
+          ensureFocusAi(false);
+          closeModal();
+        } else {
+          var fails = Number(localStorage.getItem(FAIL_KEY) || 0) + 1;
+          localStorage.setItem(FAIL_KEY, String(fails));
+          if (fails >= 5) {
+            localStorage.setItem(LOCK_KEY, String(Date.now() + 60000));
+            localStorage.removeItem(FAIL_KEY);
+            errEl.textContent = "Locked for 60s due to 5 failed attempts.";
+          } else {
+            errEl.textContent = "Incorrect passcode (" + (5 - fails) + " attempts left).";
+          }
+          errEl.style.display = "block";
+        }
+      });
     };
   }
 
@@ -499,10 +531,15 @@
     document.getElementById("fc-pass-form").onsubmit = function (e) {
       e.preventDefault();
       var np = document.getElementById("fc-new-pass").value.trim();
-      if (np.length >= 4) {
-        localStorage.setItem(PASS_KEY, np);
-        alert("Passcode updated.");
-        document.getElementById("fc-new-pass").value = "";
+      if (np.length >= 8) {
+        sha256Salted(np).then(function (h) {
+          localStorage.setItem(PASS_HASH_KEY, h);
+          localStorage.removeItem("fc_admin_pass_v1");
+          alert("Passcode hashed & updated securely.");
+          document.getElementById("fc-new-pass").value = "";
+        });
+      } else {
+        alert("Use at least 8 characters for a secure passcode.");
       }
     };
     document.getElementById("fc-download-html").onclick = downloadCurrentHtml;

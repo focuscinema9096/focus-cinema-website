@@ -26,12 +26,25 @@
 
 <script>
 (function () {
-  var PASS_KEY = "fc_admin_pass_v1";
+  var PASS_HASH_KEY = "fc_admin_pass_hash_v2";
+  var PASS_SALT = "fc_sec_2026_v2:";
+  var DEFAULT_HASH = "dd88e7c6c7390f3eb9c7d3c50fbc7ed432849621401c2112d649c0ece56fd5f8";
   var SESSION_KEY = "fc_admin_session_v1";
+  var LOCK_KEY = "fc_admin_lock_until_v1";
+  var FAIL_KEY = "fc_admin_fails_v1";
   var PKG_PDF_KEY = "fc_admin_pkg_pdfs_v1";
-  var DEFAULT_PASS = "focus2026";
 
-  function getPass() { return localStorage.getItem(PASS_KEY) || DEFAULT_PASS; }
+  try { localStorage.removeItem("fc_admin_pass_v1"); } catch (e) {}
+
+  function sha256Salted(str) {
+    var data = new TextEncoder().encode(PASS_SALT + str);
+    return crypto.subtle.digest("SHA-256", data).then(function (buf) {
+      return Array.from(new Uint8Array(buf)).map(function (b) {
+        return b.toString(16).padStart(2, "0");
+      }).join("");
+    });
+  }
+  function getPassHash() { return localStorage.getItem(PASS_HASH_KEY) || DEFAULT_HASH; }
   function isAuthed() { return sessionStorage.getItem(SESSION_KEY) === "1"; }
   function esc(s) {
     return String(s || "").replace(/[&<>"']/g, function (c) {
@@ -72,13 +85,35 @@
     document.getElementById("cp-pass").focus();
     document.getElementById("cp-login-form").onsubmit = function (e) {
       e.preventDefault();
-      if (document.getElementById("cp-pass").value === getPass()) {
-        sessionStorage.setItem(SESSION_KEY, "1");
-        renderPanel();
-        ensureStudioFocusAi(false);
-      } else {
-        document.getElementById("cp-err").style.display = "block";
+      var errEl = document.getElementById("cp-err");
+      var now = Date.now();
+      var lockUntil = Number(localStorage.getItem(LOCK_KEY) || 0);
+      if (lockUntil > now) {
+        errEl.textContent = "Too many failed attempts. Wait " + Math.ceil((lockUntil - now) / 1000) + "s.";
+        errEl.style.display = "block";
+        return;
       }
+      var val = document.getElementById("cp-pass").value;
+      sha256Salted(val).then(function (hash) {
+        if (hash === getPassHash()) {
+          localStorage.removeItem(FAIL_KEY);
+          localStorage.removeItem(LOCK_KEY);
+          sessionStorage.setItem(SESSION_KEY, "1");
+          renderPanel();
+          ensureStudioFocusAi(false);
+        } else {
+          var fails = Number(localStorage.getItem(FAIL_KEY) || 0) + 1;
+          localStorage.setItem(FAIL_KEY, String(fails));
+          if (fails >= 5) {
+            localStorage.setItem(LOCK_KEY, String(Date.now() + 60000));
+            localStorage.removeItem(FAIL_KEY);
+            errEl.textContent = "Locked for 60s due to 5 failed attempts.";
+          } else {
+            errEl.textContent = "Incorrect passcode (" + (5 - fails) + " attempts left).";
+          }
+          errEl.style.display = "block";
+        }
+      });
     };
   }
 
@@ -231,15 +266,27 @@
       rd.onload = function () {
         try {
           var dump = JSON.parse(rd.result);
-          Object.keys(dump).forEach(function (k) { localStorage.setItem(k, dump[k]); });
+          Object.keys(dump).forEach(function (k) {
+            if (k.indexOf("fc_") === 0 && k !== "fc_admin_pass_v1") {
+              localStorage.setItem(k, dump[k]);
+            }
+          });
           renderPanel();
         } catch (err) { alert("Invalid backup JSON file."); }
       };
       rd.readAsText(f);
     };
     document.getElementById("cp-pass-btn").onclick = function () {
-      var np = prompt("Enter new Admin passcode (min 4 chars):");
-      if (np && np.length >= 4) { localStorage.setItem(PASS_KEY, np); alert("Passcode updated."); }
+      var np = prompt("Enter new strong Admin passcode (min 8 chars, include letters, numbers & #):");
+      if (np && np.length >= 8) {
+        sha256Salted(np).then(function (h) {
+          localStorage.setItem(PASS_HASH_KEY, h);
+          localStorage.removeItem("fc_admin_pass_v1");
+          alert("Passcode hashed & updated securely.");
+        });
+      } else if (np !== null) {
+        alert("Passcode must be at least 8 characters.");
+      }
     };
     document.getElementById("cp-dl-site").onclick = function () {
       window.location.href = "index.html";
